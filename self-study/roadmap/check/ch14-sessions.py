@@ -197,7 +197,7 @@ ok("question 1: 0.1 and 0.5 m/s, 0.3 m/s, 1.54 rad/s, twice the turn of 4 and 8 
 section("links")
 ANCHORS = {key: {a["id"]: a["heading"] for a in value["anchors"]} for key, value in json.loads((KIT.parent / "site" / "anchors.json").read_text(encoding="utf-8")).items()}
 HEADINGS: dict[str, str] = {}
-for name in ("path-tracking", "driving-stack", "ch14-sessions"):
+for name in ("path-tracking", "driving-stack", "ch14-sessions", "path-planning"):
     lesson = (KIT / "lessons" / f"{name}.md").read_text(encoding="utf-8")
     HEADINGS[name] = re.search(r"^title: (.+)$", lesson, re.MULTILINE).group(1)
     HEADINGS |= {i: title for title, i in re.findall(r"^#{3,4} (.+?) \{#([\w-]+)\}$", lesson, re.MULTILINE)}

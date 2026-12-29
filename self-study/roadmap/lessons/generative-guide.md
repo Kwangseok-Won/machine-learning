@@ -53,7 +53,7 @@ summary: 찾는 것이 이 페이지의 어디에 있는지, 교재 2권의 어�
 
 같은 \(x_1\)도 뜻이 다릅니다. DDPM에서는 잡음(noise)을 한 단계 섞은 값이고, 흐름 맞추기에서는 완성된 데이터입니다. 아래에 붙은 숫자가 DDPM에서는 단계이고 흐름 맞추기에서는 시각이기 때문입니다.
 
-\(\beta\)는 두 가지 뜻으로 나옵니다. [VAE](lesson:vae#beta)와 ACT에서는 손실(loss)에서 KL의 무게이고, [DDPM](lesson:ddpm#forward)과 확산 정책(diffusion policy)에서는 한 단계에 섞는 잡음의 분산(variance)입니다. \(z\)도 그렇습니다. VAE에서는 잠재 벡터(latent vector)이고, 거꾸로 가는 식에서는 새로 뽑은 잡음입니다. 시각의 방향은 글마다 확인해야 합니다. [π0의 코드](lesson:pi0#time)와 [MeanFlow의 논문](lesson:one-step-flow#meanflow)은 0이 데이터이고 1이 잡음입니다. [168번 문제](page:midterm3#q168)는 교재처럼 단계를 0부터 셉니다. 방향이 뒤집히면 속도의 부호도 뒤집힙니다.
+생성 모델에서 \(\beta\)는 두 가지 뜻으로 나옵니다. [VAE](lesson:vae#beta)와 ACT에서는 손실(loss)에서 KL의 무게이고, [DDPM](lesson:ddpm#forward)과 확산 정책(diffusion policy)에서는 한 단계에 섞는 잡음의 분산(variance)입니다. \(z\)도 그렇습니다. VAE에서는 잠재 벡터(latent vector)이고, 거꾸로 가는 식에서는 새로 뽑은 잡음입니다. 다른 장의 \(\beta\)는 또 다릅니다. 18장의 [DAgger](lesson:dagger#beta)에서는 전문가(expert)가 운전할 확률이고, 19장의 [FiLM](lesson:rt1#film)에서는 더하는 수입니다. 시각의 방향은 글마다 확인해야 합니다. [π0의 코드](lesson:pi0#time)와 [MeanFlow의 논문](lesson:one-step-flow#meanflow)은 0이 데이터이고 1이 잡음입니다. [168번 문제](page:midterm3#q168)는 교재처럼 단계를 0부터 셉니다. 방향이 뒤집히면 속도의 부호도 뒤집힙니다.
 
 ### 18장과 19장을 배우기 전에 {#generative-guide-before}
 

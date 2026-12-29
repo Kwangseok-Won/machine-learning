@@ -512,7 +512,7 @@ def project(point_camera: np.ndarray) -&gt; np.ndarray:
 <div class="math">\[Z \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f &amp; 0 &amp; c_x \\ 0 &amp; f &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = K \begin{bmatrix} X \\ Y \\ Z \end{bmatrix}\]</div>
 <p>입니다. 셋째 줄이 \(Z = Z\)라서, 행렬을 곱한 뒤 셋째 값으로 나누면 \((u, v)\)가 나옵니다.</p>
 <h3>9.2 내부 행렬 K: 구슬 다섯 개로 검산 (<span class="lab-deck-ref" data-deck="vision2" data-deck-page="9">교안 9쪽</span>, <code>vision_scene.py</code>의 <code>make_K</code>, <code>b03_K_check.py</code>)</h3>
-<p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. OpenCV의 함수와 보정 논문은 같은 이름으로 반대 방향, 곧 월드의 점을 카메라 기준으로 옮기는 \(T_{\text{camera}\,\text{world}}\)를 가리킵니다. 둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
+<p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. OpenCV의 함수와 보정 논문은 같은 이름으로 반대 방향, 곧 월드의 점을 카메라 기준으로 옮기는 \(T_{\text{camera}\,\text{world}}\)를 가리킵니다. 둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. 3장과 6장에서 고정축 회전을 가리킨 extrinsic과는 다른 뜻입니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
 <p>MuJoCo 카메라에는 \(K\) 대신 세로 시야각(field of view) <code>fovy</code>를 적습니다. 유도: 사진의 가운데에서 위쪽 끝까지는 \(H/2\) 픽셀이고, 그 끝으로 들어오는 빛은 렌즈 축과 \(\text{fovy}/2\)의 각을 이룹니다. 핀홀 식에서 \(\tan(\text{fovy}/2) = (H/2)/f\)이므로</p>
 <div class="math">\[f = \frac{H/2}{\tan(\text{fovy}/2)}\]</div>
 <p>입니다. \(\text{fovy} = 60°\)면 \(240 / \tan 30° = 240 / 0.5774 = 415.7\)px, \(45°\)면 579.4px, \(90°\)면 240.0px입니다. 시야각이 넓을수록 \(f\)가 작고 물체가 작게 찍힙니다. 가로 시야각은 같은 식을 거꾸로 써서 \(2\arctan(320 / 415.7) = 75.2°\)입니다. MuJoCo의 <code>fovy</code>는 세로 시야각이라는 점이 중요합니다. 너비로 \(f = 320 / \tan 30° = 554.3\)을 계산하면 틀립니다.</p>
@@ -3668,7 +3668,9 @@ TRUTH = {"K": K_TRUE, "dist": DIST_TRUE, "X": X_TRUE}
     const fitMath = () => {
       for (const m of document.querySelectorAll('mjx-container:not([display])')) {
         m.classList.remove('mjx-wide');
-        if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+        // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+        const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+        if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
       }
     };
     const mj = () => {

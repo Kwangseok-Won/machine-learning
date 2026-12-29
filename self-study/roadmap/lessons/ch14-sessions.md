@@ -46,7 +46,7 @@ summary: 21차시부터 25차시까지가 답하는 질문과 수업이 잰 숫�
 | 24 | 위치를 틀리게 알면 달리는 자리도 틀림 | [100쪽](deck:navi3#100)~[105쪽](deck:navi3#105) | 아래 [24차시](#ch14-sessions-24), [8장의 바퀴 로봇](page:ch8#s5), [NDT](lesson:driving-stack#ndt) |
 | 24 | odom 좌표와 map 좌표 | [106쪽](deck:navi3#106) | [11장의 실제 SLAM 도구](page:ch11#s13-7) |
 | 24 | 도착 판정, 진척 감시, 복구 | [107쪽](deck:navi3#107)~[110쪽](deck:navi3#110) | [막혔을 때](lesson:path-tracking#stuck), [안전하게 멈추기](lesson:driving-stack#gate) |
-| 24 | Nav2의 구조와 행동 트리 | [111쪽](deck:navi3#111)~[112쪽](deck:navi3#112) | [Nav2의 제어기](lesson:path-tracking#nav2), [Nav2의 용어 모음](page:hbkb#t-nav2) |
+| 24 | Nav2의 구조와 행동 트리 | [111쪽](deck:navi3#111)~[112쪽](deck:navi3#112) | 13장의 [행동 트리](lesson:path-planning#tree), [Nav2의 제어기](lesson:path-tracking#nav2), [Nav2의 용어 모음](page:hbkb#t-nav2) |
 | 24 | 지도를 만들고 그 위를 달리는 TurtleBot 4 | [113쪽](deck:navi3#113) | [11장의 slam_toolbox](page:ch11#slam12-12) |
 | 25 | 네 목적지를 도는 고리 | [128쪽](deck:navi3#128)~[134쪽](deck:navi3#134) | 아래 [25차시](#ch14-sessions-25), [수업의 로봇과 나란히 놓기](lesson:driving-stack#class) |
 | 25 | 길이 모두 막혔을 때 | [135쪽](deck:navi3#135)~[136쪽](deck:navi3#136) | 아래 [25차시](#ch14-sessions-25) |

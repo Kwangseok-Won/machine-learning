@@ -541,7 +541,7 @@ for kp, measured_deg in [(5, 30.9), (20, 49.3), (100, 57.6)]:
 <h3 id="s14-servo">12장 실물: SO-101 관절 서보 속의 PID (교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="54">54쪽</span>)</h3>
 <p>교안 <span class="lab-deck-ref" data-deck="slampid" data-deck-page="54">54쪽</span>은 실제 로봇 팔 안에 이 장의 PID가 들어 있음을 보입니다. 출처는 Hugging Face LeRobot의 SO-101 문서와 Waveshare의 ST 서보 메모리 표이고, 교안이 2026-11-29에 확인했다고 적었습니다.</p>
 <ul>
-<li>SO-101 팔로워 팔의 관절 여섯은 Feetech STS3215 서보(servo)입니다. 서보 하나가 모터, 기어(감속비(gear ratio) 1:345), 자기 엔코더(encoder, 12비트라서 한 바퀴 4096칸), 제어 칩을 한 상자에 넣은 작은 제어 시스템입니다. 7장에서 이 서보를 버스로 부리는 법을 배웠습니다. 팀 프로젝트의 팔도 SO-101입니다.</li>
+<li>SO-101 팔로워 팔은 관절 다섯과 집게 하나를 저마다 Feetech STS3215 서보(servo) 하나로 움직입니다. 서보는 모두 여섯입니다. 서보 하나가 모터, 기어(감속비(gear ratio) 1:345), 자기 엔코더(encoder, 12비트라서 한 바퀴 4096칸), 제어 칩을 한 상자에 넣은 작은 제어 시스템입니다. 7장에서 이 서보를 버스로 부리는 법을 배웠습니다. 팀 프로젝트의 팔도 SO-101입니다.</li>
 <li>서보 속 피드백 고리(feedback loop): PC는 버스로 목표 위치만 보냅니다. 서보 속 칩이 엔코더로 각도를 재고, 목표와 비교하고, PID로 모터 힘을 정합니다. 이 고리가 쉬지 않고 돕니다. 교안 그림에서 청록 칸(PID 계산)이 이 장에서 만드는 부분입니다.</li>
 <li>서보 메모리 표(memory table): 서보 안의 설정값 목록이고 주소로 읽고 씁니다. LeRobot이 SO-101에 쓰는 값은 위치 고리 P 계수(주소 21) 16, D 계수(주소 22) 32, I 계수(주소 23) 0입니다. P는 공장값 32에서 낮췄습니다. 교안은 떨림을 막으려고 낮췄다고 적고, 12.2절 "kp가 크면 흔들림이 커진다"가 실물에서 그대로 일어난 예라고 설명합니다.</li>
 <li>엔코더 한 칸은 \(360° \div 4096 = 0.088°\)입니다. 시뮬레이션과 달리 각도를 이 칸 단위로만 잽니다. 12.7절에서 이 한 칸이 미분에 만드는 가짜 속도를 계산합니다.</li></ul>
@@ -1426,7 +1426,7 @@ sum of ki times the error
   highest angle after the change: 60.1 deg</code></pre></div>
 <p>첫째 방법에서는 I 항이 한 박자 만에 4.30N·m에서 8.59N·m로 뜁니다. 4.30은 60도를 버티는 4.27로 자리 잡아 가는 값입니다. 지난 4초 동안 쌓은 합 전체에 새 이득이 곱해졌기 때문입니다. 가만히 있던 진자가 65.9도까지 올라갑니다. 둘째 방법에서는 I 항이 그대로입니다. 새 이득은 그 뒤에 들어오는 오차에만 곱해집니다.</p>
 <p><a href="#s14-6">12.6절</a>은 둘째 방법의 좋은 점으로 모터 한계와 바로 견줄 수 있다는 것을 들었습니다. 여기서 본 것이 또 하나의 좋은 점입니다. <code>control_toolbox</code>의 PID도 둘째 방법으로 쌓습니다.</p>
-<p><span class="nw">\(k_p\)와</span> <span class="nw">\(k_d\)는</span> 다릅니다. <span class="nw">\(k_p\)는</span> 지금의 오차에, <span class="nw">\(k_d\)는</span> 지금의 빠르기에 바로 곱합니다. 그래서 오차가 남아 있거나 움직이는 중에 바꾸면 어느 방법에서든 그만큼 토크가 뜁니다. 실제 팔에서는 멈춘 자세에서 조금씩 바꿉니다. <a href="#s15-8">12.8절</a>처럼 토크 한계를 낮춰 두고, 손은 비상 정지(emergency stop) 버튼에 둡니다. 한계는 팔의 무게를 버티는 토크보다는 커야 합니다. 더 낮으면 팔이 내려앉습니다.</p>
+<p><span class="nw">\(k_p\)와</span> <span class="nw">\(k_d\)는</span> 다릅니다. <span class="nw">\(k_p\)는</span> 지금의 오차에, <span class="nw">\(k_d\)는</span> 지금의 빠르기에 바로 곱합니다. 그래서 오차가 남아 있거나 움직이는 중에 바꾸면 어느 방법에서든 그만큼 토크가 뜁니다. 실제 팔에서는 멈춘 자세에서 조금씩 바꿉니다. <a href="#s15-8">12.8절</a>처럼 토크 한계를 낮춰 두고, 손은 비상 정지(emergency stop) 버튼에 둡니다. 한계는 팔의 무게를 버티는 토크보다는 커야 합니다. 더 낮으면 팔이 내려앉습니다. <span class="nw">SO-101</span>처럼 비상 정지 버튼이 없는 팔이면 손을 전원 스위치에 둡니다. 전원을 끊으면 팔이 떨어지므로 그 아래를 비워 둡니다.</p>
 <h3 id="pid-control-smooth">시간에 나누어 주는 목표</h3>
 <p>목표를 한 번에 60도로 바꾸면 첫 박자의 오차가 60도입니다. P 항만 31.4N·m입니다. <a href="#s15-try">15차시 과제 1</a>의 경사 목표는 이것을 시간에 나누어 줍니다. 여기서는 60도를 1초에 나눕니다. 목표가 60도/초로 고르게 올라갑니다. 그래도 출발하는 순간과 도착하는 순간에는 목표의 속도가 한 번에 바뀝니다.</p>
 <p><strong>minimum jerk</strong> 곡선에는 그런 모서리가 없습니다. 출발과 도착에서 속도와 가속도가 모두 0입니다. 저크(jerk)는 가속도가 변하는 빠르기이고, 이 곡선은 저크의 제곱을 가는 동안 모두 더한 값을 가장 작게 만듭니다. 식과 값은 <a href="../ch15/index.html#classical-pick-path">15장</a>에 있습니다.</p>
@@ -3259,7 +3259,9 @@ Saved: arm_pid_compare.png
     const fitMath = () => {
       for (const m of document.querySelectorAll('mjx-container:not([display])')) {
         m.classList.remove('mjx-wide');
-        if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+        // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+        const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+        if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
       }
     };
     const mj = () => {

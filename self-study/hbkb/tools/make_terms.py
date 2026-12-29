@@ -305,7 +305,7 @@ SPEC = [
     E("nav2", "teleop", "원격 조작", "사람이 조종기나 리더 팔로 로봇을 직접 움직이는 일입니다.",
       "우리 페이지는 풀어 쓴 teleoperation으로 씁니다. 교안은 주로 원격 조작으로 쓰고 28차시만 원격 조종으로 씁니다.",
       match=["teleoperation"], variants=["원격 조종"]),
-    E("nav2", "cmd_vel", "cmd_vel", "로봇에 보내는 속도 명령(Twist)의 표준 토픽 이름입니다.", exact=True),
+    E("nav2", "cmd_vel", "cmd_vel", "로봇에 보내는 속도 명령의 표준 토픽 이름입니다. 타입은 Twist나 머리말(header)이 붙은 TwistStamped이고, 5장의 판단 노드와 Lyrical의 Nav2는 TwistStamped를 씁니다.", exact=True),
     # modeling
     E("modeling", "robot description", "로봇 설명", "URDF 글 전체, 또는 그것을 담아 내보내는 /robot_description 토픽입니다.",
       "원고 1장은 URDF를 로봇 설명 파일로 소개하고, 원고 5장과 교안(ros2 52쪽)은 늦게 온 구독자에게도 주는 데이터의 예로 로봇 설명을 듭니다. 우리 6장은 토픽 이름 /robot_description으로 씁니다.",

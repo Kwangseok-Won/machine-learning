@@ -308,7 +308,7 @@ $$Z \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f & 0 & c_x \\ 0
 
 ### 9.2 내부 행렬 K: 구슬 다섯 개로 검산 (교안 9쪽, `vision_scene.py`의 `make_K`, `b03_K_check.py`)
 
-투영식의 네 숫자 $f_x, f_y, c_x, c_y$를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) $K$입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지($T_{\text{world}\,\text{camera}}$)는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. OpenCV의 함수와 보정 논문은 같은 이름으로 반대 방향, 곧 월드의 점을 카메라 기준으로 옮기는 $T_{\text{camera}\,\text{world}}$를 가리킵니다. 둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. $f_x$와 $f_y$를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.
+투영식의 네 숫자 $f_x, f_y, c_x, c_y$를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) $K$입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지($T_{\text{world}\,\text{camera}}$)는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. OpenCV의 함수와 보정 논문은 같은 이름으로 반대 방향, 곧 월드의 점을 카메라 기준으로 옮기는 $T_{\text{camera}\,\text{world}}$를 가리킵니다. 둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. 3장과 6장에서 고정축 회전을 가리킨 extrinsic과는 다른 뜻입니다. $f_x$와 $f_y$를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.
 
 MuJoCo 카메라에는 $K$ 대신 세로 시야각(field of view) `fovy`를 적습니다. 유도: 사진의 가운데에서 위쪽 끝까지는 $H/2$ 픽셀이고, 그 끝으로 들어오는 빛은 렌즈 축과 $\text{fovy}/2$의 각을 이룹니다. 핀홀 식에서 $\tan(\text{fovy}/2) = (H/2)/f$이므로
 

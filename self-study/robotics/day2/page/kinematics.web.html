@@ -1088,7 +1088,7 @@ J^\top(J\Delta q - e) + \lambda^2\Delta q = 0
           <li>수치 역기구학은 관절에 제한이 없다고 가정한다는 지적.</li>
           <li>clip 방법의 한계: 한계에 붙은 관절이 꼼짝 못 해 다른 답을 놓칠 수 있습니다. 더 정교한 방법은 한계를 제약 조건으로 넣은 최적화입니다.</li>
           <li>사람 팔은 어깨 3, 팔꿈치 1, 손목 3으로 7자유도라서 손끝을 둔 채 팔꿈치를 움직일 수 있습니다.</li>
-          <li>여유의 쓸모: 장애물 피하기, 관절을 한계에서 멀리 두기, 특이점 비켜 가기. 7자유도 협동 로봇이 많이 쓰이는 이유이고 15장(물건 잡기)에서도 씁니다.</li>
+          <li>여유의 쓸모: 장애물 피하기, 관절을 한계에서 멀리 두기, 특이점 비켜 가기. 7자유도 협동 로봇이 많이 쓰이는 이유입니다. 15장의 임피던스 제어에 관절이 일곱인 팔이 나옵니다. 15장 수업의 팔은 관절이 여섯이라, 손끝의 위치와 자세를 모두 정하면 남는 관절이 없습니다.</li>
           <li>영공간 걸음 뒤의 오차 보정 줄.</li>
         </ul>
       </div>
@@ -3694,7 +3694,9 @@ def clean(array: np.ndarray, decimals: int = 3) -> np.ndarray:
     const fitMath = () => {
       for (const m of document.querySelectorAll('mjx-container:not([display])')) {
         m.classList.remove('mjx-wide');
-        if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+        // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+        const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+        if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
       }
     };
     const mj = () => {

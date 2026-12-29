@@ -1524,7 +1524,7 @@ $$\rho_{\max} = \sqrt{0.38^2 - 0.05^2} = 0.377\ \text{m}$$
 - 오프셋이나 옆으로 비켜난 $d_4$(63.4 mm)를 빼먹음: 6cm 넘게 어긋납니다.
 - 숫자를 짧게 적음: origin을 6자리로 적으면 0.014 mm 오차. 검산 차이의 크기를 설명할 수 있어야 합니다.
 - 사양 숫자를 조건 없이 읽음: 가반하중은 가장 멀리 뻗은 자세 기준, 반복 정밀도는 정확도와 다릅니다. 정지 토크는 오래 낼 수 없습니다.
-- URDF의 limit이 지켜질 거라고 믿음: 아무도 대신 막아 주지 않습니다.
+- URDF의 limit이 저절로 지켜질 거라고 믿음: 이 장의 노드들은 막아 주지 않습니다. 7장의 ros2_control은 Lyrical의 기본 설정에서 이 limit으로 명령을 자르지만, Jazzy에서는 이 기능이 기본으로 꺼져 있습니다.
 - `arccos`가 한쪽 해만 준다는 것을 잊음, 그리고 `clip`이 닿지 않는 목표를 조용히 바꾼다는 것을 잊음: 벗어난 거리를 따로 검사해야 합니다(`lab28`의 1mm 검사).
 - 치수를 코드에 다시 적음: `SHOULDER_HEIGHT`처럼 xacro를 바꿀 때 함께 고쳐야 합니다.
 - 0도의 뜻을 확인하지 않음: SO-101은 보정 파일마다 0도 자세가 다릅니다.
@@ -1543,7 +1543,7 @@ Denavit-Hartenberg parameters, Law of cosines, Atan2, Inverse kinematics, Servom
 - 25차시: visual은 보이는 모양, collision은 부딪히는 단순한 모양, inertial은 질량·무게중심·관성. inertial이 틀리면 모양은 같아도 움직임이 틀립니다. MuJoCo는 URDF를 바로 읽되 visual을 버리고 고정 몸체를 합치며, inertial이 없으면 물의 밀도로 질량을 지어냅니다.
 - 26차시: xacro(property, macro, arg, `${식}`)로 반복을 줄이고, `robot_state_publisher`가 URDF와 `/joint_states`로 움직이는 관절은 `/tf`, 고정 관절은 `/tf_static`에 보냅니다. launch에서는 `Command`와 `ParameterValue(value_type=str)`.
 - 27차시: `T_A_B` = `lookup_transform("A", "B")` = `tf2_echo A B`, "앞이 기준, 뒤가 대상". 정적·동적 변환, 시각과 함께 쌓는 버퍼, 보간과 외삽 오류. 화면은 RViz, 없으면 tf를 받아 그리거나 MuJoCo로.
-- 28차시: 실물 URDF는 `axis` z + `rpy` 방식. URDF가 없으면 DH 표로 뼈대를 만들고 다른 자료로 맞춰 봅니다. xacro → 역기구학 → `/joint_states` → tf로 손끝 궤적을 기록하고, URDF의 limit은 아무도 대신 지켜 주지 않는다는 것을 봤습니다.
+- 28차시: 실물 URDF는 `axis` z + `rpy` 방식. URDF가 없으면 DH 표로 뼈대를 만들고 다른 자료로 맞춰 봅니다. xacro → 역기구학 → `/joint_states` → tf로 손끝 궤적을 기록하고, `robot_state_publisher`는 URDF의 limit을 지켜 주지 않는다는 것을 봤습니다.
 - 검산: 3장 순기구학 = URDF 순기구학(차이 0) = tf2(4.4e-16) = MuJoCo. 모두 같은 손끝을 냈습니다.
 
 이 장의 팔은 아직 소프트웨어 속에만 있습니다. `/joint_states`의 각도는 우리가 지어낸 숫자였고, 손끝은 tf2 버퍼 안에서만 움직였습니다. 다음 7장(하드웨어, 2026-11-23 오전 28차시 뒤부터)은 그 숫자 뒤의 부품을 다룹니다: 서보 모터와 센서, 직렬 통신, 라즈베리파이와 Jetson. 실물 서보가 알려 주는 각도를 `/joint_states`로 내보내기만 하면 이 장의 `robot_state_publisher`와 tf2는 아무것도 고치지 않고 그 팔의 TF tree를 그립니다(원고). 보강 45의 숙제(선택)는 직접 실행 중 못 한 것, 특히 `lab28.py`의 반지름 실험이고, Docker 이미지는 다음 날에도 쓰니 지우지 말라고 했습니다.

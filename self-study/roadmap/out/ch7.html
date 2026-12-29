@@ -1764,8 +1764,8 @@ pitch = np.arctan2(-accel[0], np.hypot(accel[1], accel[2]))</code></pre></div>
 <tr><td>1 포트 찾기</td><td><code>lerobot-find-port</code></td><td>서보 제어 보드를 USB로 꽂고 실행한 뒤 안내에 따라 케이블을 뽑으면 어느 포트였는지 알려 준다</td></tr>
 <tr><td>2 ID 정하기</td><td><code>lerobot-setup-motors</code></td><td>그리퍼부터 거꾸로 서보를 하나씩만 보드에 연결하라고 안내하고, 연결할 때마다 6, 5, 4... 번 ID와 보드레이트를 EEPROM에 써 준다. 새 서보는 모두 ID 1이라 한 버스에 둘 이상 있으면 구분할 수 없다</td></tr>
 <tr><td>3 조립</td><td>없음</td><td>관절 1부터 서보를 끼우고, 3핀 케이블로 줄줄이 잇고, 1번을 보드에 연결한다</td></tr>
-<tr><td>4 보정</td><td><code>lerobot-calibrate</code></td><td>모든 관절을 범위의 한가운데에 두고 Enter, 그다음 관절마다 끝에서 끝까지(23차시와 같은 두 단계). 손목 회전은 한 바퀴를 다 쓰는 관절이라 범위를 기록하지 않는다. 리더도 같은 방법으로</td></tr>
-<tr><td>5 원격 조작</td><td><code>lerobot-teleoperate</code></td><td>리더를 움직이면 팔로워가 따라 한다</td></tr>
+<tr><td>4 보정</td><td><code>lerobot-calibrate</code></td><td>모든 관절을 범위의 한가운데에 두고 Enter, 그다음 관절마다 끝에서 끝까지(23차시와 같은 두 단계). 손목 회전은 한 바퀴를 다 쓰는 관절로 보고 범위를 기록하지 않는다. 6장 28차시의 URDF가 적는 범위는 -157~163도이고, 서보의 위치 한계는 이 범위에서 막아 주지 않는다. 리더도 같은 방법으로</td></tr>
+<tr><td>5 원격 조작</td><td><code>lerobot-teleoperate</code></td><td>두 팔을 같은 자세로 두고 시작한다. 첫 목표부터 리더의 자세를 그대로 보내므로, 자세가 다르면 팔로워가 한 번에 뛴다. 그 뒤로는 리더를 움직이면 팔로워가 따라 한다</td></tr>
 </tbody></table></div>
 <div class="snip"><span class="snip-label">터미널</span><pre data-lang="bash"><code>lerobot-calibrate --robot.type=so101_follower --robot.port=/dev/ttyACM0 --robot.id=my_follower</code></pre></div>
 <p>이 명령들은 키트와 LeRobot(<code>feetech</code> 추가 기능 포함)이 있어야 뜻이 있어서 원고도 출력을 싣지 않았고, 이 노트도 돌리지 않았습니다. 포트 이름은 <code>lerobot-find-port</code>가 알려 준 것으로 바꾸고, <code>id</code>는 팔마다 붙이는 이름(보정 값이 이 이름으로 저장됨)입니다. 원고에 따르면 집필 시점의 PyPI판은 0.6.1이고, 개발 중인 0.6.2는 서보 통신을 rustypot에 맡기는 <code>SerialMotorsBus</code>로 옮겨 가는 중이며 <code>FeetechMotorsBus</code>는 앞으로 없어질 예정입니다. 명령과 이름은 판마다 바뀔 수 있으니 따라 할 때는 LeRobot 문서의 SO-101 안내를 함께 펼쳐 둡니다.</p>
@@ -1878,7 +1878,7 @@ _JOINT_RANGE_DEG = [110, 100, 95, 100, 180, 50]</code></pre></div>
 <li>모든 서보의 토크를 끄고 영점 보정을 0으로 쓴다(예전 영점을 지움).</li>
 <li>모든 관절을 한가운데(0도)에 두고 <code>sync_read</code>로 읽은 값에서 2047을 뺀 영점을 쓴다.</li>
 <li>관절을 -범위부터 +범위까지 21단계로 돌리며(<code>np.linspace(-1, 1, 21)</code>) 읽은 값의 최소·최대를 기록한다.</li>
-<li>손목 회전(5번)은 한 바퀴를 다 쓰니 0~4095로 둔다.</li>
+<li>손목 회전(5번)은 LeRobot처럼 한 바퀴를 다 쓰는 관절로 보고 0~4095로 둔다.</li>
 <li>최소·최대를 위치 한계로 쓰고, 팔을 쉬는 자세로 내려놓는다.</li></ol>
 <p><code>trajectory.py</code>의 <code>target_pose(t)</code>는 시각마다 팔이 있어야 할 관절 각도(도)를 줍니다. 0~1.5초에 쉬는 자세 <code>[0, -95, 90, 70, 0, 0]</code>에서 준비 자세 <code>[30, -20, 30, 50, 0, 40]</code>으로 부드럽게 가고, 1.5~4.5초에 손목을 \(45\sin(2\pi(t - 1.5)/2)\)로 돌려 손을 흔들고(주기 2초, 1.5번), 4.5~6초에 다시 쉬는 자세로 돌아옵니다. "부드럽게"는 S자 곡선입니다.</p>
 <p>\[\sigma(u) = \frac{1 - \cos(\pi u)}{2}, \quad u = \frac{t}{1.5} \in [0, 1], \qquad \sigma'(u) = \frac{\pi}{2}\sin(\pi u)\]</p>
@@ -2711,7 +2711,7 @@ servo at a wall, tolerances set PATH_TOLERANCE_VIOLATED   0.88s    0.052rad    0
 <p><strong>띄우기 전에</strong></p>
 <ol>
 <li>팔이 닿는 자리와 팔 아래를 비우고, 한 사람이 전원 스위치를 맡습니다. 전원을 끊으면 팔이 떨어집니다. 그래서 팔은 처음부터 쉬는 자세로 내려놓습니다.</li>
-<li>ros2_control 없이 7장의 <code>ServoBus</code>나 LeRobot으로 여섯 관절의 현재 위치와 목표 위치를 읽습니다. 둘이 다르면 토크가 꺼진 채로 목표를 현재 위치로 맞춥니다. 위 드라이버는 띄우는 순간 토크를 켜기 때문입니다. 그 뒤에 팔을 옮겼거나 전원을 껐다 켰다면 다시 확인합니다. 서보에 든 영점도 함께 읽어 적어 둡니다.</li>
+<li>ros2_control 없이 7장의 <code>ServoBus</code>로 여섯 관절의 현재 위치와 목표 위치를 읽습니다. 둘이 다르면 토크가 꺼진 채로 목표를 현재 위치로 맞춥니다. 위 드라이버는 띄우는 순간 토크를 켜기 때문입니다. LeRobot의 명령은 팔에 연결하면서 <a href="../ch20/index.html#real-robot-checklist">토크를 껐다 켜기</a> 때문에 여기에 쓰지 않습니다. 그 뒤에 팔을 옮겼거나 전원을 껐다 켰다면 다시 확인합니다. 서보에 든 영점도 함께 읽어 적어 둡니다.</li>
 <li>URDF의 <code>&lt;limit&gt;</code>이 rad인지 봅니다. 도는 관절의 한계에 90이나 2047 같은 숫자가 있으면 틀린 것입니다.</li>
 <li>드라이버가 서보에 써 넣을 <code>homing_offset</code>, <code>range_min</code>, <code>range_max</code>가 이 팔의 보정에서 나온 값인지, 앞에서 읽은 영점과 같은지 봅니다. 영점이 다르면 그 차이만큼 팔이 움직일 수 있습니다. 다른 팔의 파일을 그대로 쓰면 7장의 말대로 "정확하게 틀린 곳"에 갑니다.</li>
 <li>모든 관절에 <code>trajectory</code>와 <code>goal</code>을 적습니다.</li>
@@ -5199,7 +5199,9 @@ Saved: lab_wave.png
     const fitMath = () => {
       for (const m of document.querySelectorAll('mjx-container:not([display])')) {
         m.classList.remove('mjx-wide');
-        if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+        // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+        const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+        if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
       }
     };
     const mj = () => {

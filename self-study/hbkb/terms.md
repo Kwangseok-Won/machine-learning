@@ -43,7 +43,7 @@
 | 영어 | 한국어 | 뜻 | 지식 베이스의 다른 꼴 | 지식 베이스 글 | 우리 페이지 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- |
 | node | 노드 | 한 가지 일을 맡아 메시지를 주고받는 ROS 2 프로그램의 단위입니다. | Nodes 1 | software/writing-rclpy-nodes/<br>software/writing-rclcpp-nodes/<br>software/lifecycle-nodes-and-managed-startup/ | ch4#next (처음)<br>team#draft-architecture (중심) | 우리 11장은 같은 노드를 포즈 그래프의 꼭짓점에도 씁니다. 지식 베이스의 행동 트리 글에 나오는 node는 나무의 마디라는 다른 뜻입니다. |
-| topic | 토픽 | 발행자가 보내고 구독자가 받는, 이름이 붙은 메시지 통로입니다. | `TOPIC` 1 | foundations/ros2-topics-and-pub-sub-patterns/<br>navigation/nav2-architecture-and-tuning-guide/<br>perception/vision-depth-and-lidar-pipelines/ | ch4#next (처음)<br>ch5#s20 (중심) |  |
+| topic | 토픽 | 발행자가 보내고 구독자가 받는, 이름이 붙은 메시지 통로입니다. | `TOPIC` 1 | foundations/ros2-topics-and-pub-sub-patterns/<br>navigation/nav2-architecture-and-tuning-guide/<br>perception/vision-depth-and-lidar-pipelines/ | ch4#next (처음)<br>ch5#next (중심) |  |
 | service | 서비스 | 요청 한 번에 응답 한 번을 돌려주는 ROS 2의 통신 방식입니다. |  | software/ros2-services-without-deadlocks/<br>foundations/ros2-core-communication-and-execution/<br>software/custom-ros2-interfaces/ | day2#inverse-kinematics-moveit (처음)<br>ch5#s21 (중심) | QoS(Quality of Service)와 DDS(Data Distribution Service)의 Service는 이름의 일부입니다. 지식 베이스의 systemd 글에 나오는 service는 운영체제가 띄워 관리하는 프로그램이라는 다른 뜻입니다. |
 | action | 액션 | 목표를 받아 오래 걸리는 일을 하며 중간 피드백과 결과를 돌려주고 취소도 받는 통신 방식입니다. | Action 1, Actions 1 | software/ros2-actions-for-long-running-robot-tasks/<br>foundations/ros2-core-communication-and-execution/<br>navigation/rviz-goals-bt-navigator-and-nav2-flow/ | ch4#next (처음)<br>ch5#s22 (중심) | 지식 베이스의 BT action node(행동 트리의 행동 노드)와 GitHub Actions는 다른 뜻입니다. |
 | parameter | 파라미터 | 노드를 다시 짓지 않고 바꿀 수 있는 이름 붙은 설정값입니다. |  | software/parameter-handling-and-runtime-reconfiguration/<br>navigation/nav2-yaml-parameter-structure/<br>navigation/nav2-costmap-architecture-and-plugin-order/ | ch5#before (처음)<br>ch5#s21 (중심) | 우리 페이지는 파이썬 함수의 인자에는 매개변수를 씁니다. 교안도 ROS 2에서는 파라미터로 씁니다. 3장의 DH 매개변수(DH parameters)처럼 다른 뜻으로 쓰는 페이지는 세지 않았습니다. |
@@ -57,7 +57,7 @@
 | executor | 실행기 | 준비된 콜백을 골라 스레드에서 실행하는 객체입니다. |  | software/executors-callback-groups-and-concurrency/<br>foundations/ros2-core-communication-and-execution/<br>software/ros2-tracing-and-performance-analysis/ | ch5#before (처음)<br>ch5#s22 (중심) | 교안과 5.7절 제목은 rclpy의 클래스 이름 그대로 Executor로 씁니다. SingleThreadedExecutor와 MultiThreadedExecutor는 코드 이름입니다. |
 | GIL | GIL | 파이썬 인터프리터가 한 번에 한 스레드만 파이썬 코드를 실행하게 하는 잠금입니다. |  | software/executors-callback-groups-and-concurrency/<br>software/writing-rclpy-nodes/ | midterm2#q104 (처음)<br>midterm2#q109 (중심) | 지식 베이스는 rclpy의 여러 스레드 실행기가 계산을 나눠도 빨라지지 않는 까닭으로 말합니다. 우리 페이지는 시험 대비 파이썬 문항에서 다룹니다. |
 | rclpy | rclpy | ROS 2 노드를 파이썬으로 짜는 클라이언트 라이브러리입니다. |  | software/writing-rclpy-nodes/ | ch5#before (처음)<br>ch5#s19 (중심) | C++ 판은 rclcpp입니다. |
-| QoS | QoS | 신뢰성, 기록 깊이, 지속성처럼 메시지를 어떻게 전할지 정하는 약속의 묶음입니다. |  | foundations/qos-profiles-and-compatibility/<br>software/message-filters-and-time-synchronized-sensors/<br>foundations/ros2-core-communication-and-execution/ | ch5#s19 (처음)<br>ch5#s20 (중심) | 우리 5장은 QoS(Quality of Service, 서비스 품질)로 풉니다. |
+| QoS | QoS | 신뢰성, 기록 깊이, 지속성처럼 메시지를 어떻게 전할지 정하는 약속의 묶음입니다. |  | foundations/qos-profiles-and-compatibility/<br>software/message-filters-and-time-synchronized-sensors/<br>foundations/ros2-core-communication-and-execution/ | ch5#s19 (처음)<br>ch5#next (중심) | 우리 5장은 QoS(Quality of Service, 서비스 품질)로 풉니다. |
 | reliability | 신뢰성 | 메시지를 다시 보내서라도 꼭 전할지(RELIABLE), 놓쳐도 될지(BEST_EFFORT) 정하는 QoS 정책입니다. |  | foundations/qos-profiles-and-compatibility/ | ch5#s21 (처음) | 우리 페이지는 정책의 값을 rclpy의 이름 RELIABLE, BEST_EFFORT로 씁니다. 지식 베이스도 QoS 글에서 코드 이름 BEST_EFFORT로 씁니다. 다른 글의 reliability는 믿을 만하다는 일반적인 뜻이어서 글 목록에 넣지 않았습니다. |
 | durability | 지속성 | 늦게 온 구독자에게 지난 메시지를 줄지(TRANSIENT_LOCAL) 말지(VOLATILE) 정하는 QoS 정책입니다. |  | foundations/qos-profiles-and-compatibility/<br>navigation/nav2-static-layer-and-map-ingestion/ | ch5#s21 (처음) | 우리 페이지는 값을 rclpy의 이름 TRANSIENT_LOCAL, VOLATILE로 씁니다. 지식 베이스도 코드 이름 TRANSIENT_LOCAL로 쓰고, 본문에는 transient-local이 한 번 나옵니다. |
 | namespace | 네임스페이스<br>다른 한국어: 이름공간 1줄 | 노드와 토픽의 이름 앞에 붙여 같은 이름끼리 섞이지 않게 나누는 이름입니다. |  | foundations/ros2-topics-and-pub-sub-patterns/<br>navigation/nav2-yaml-parameter-structure/<br>software/launch-files-patterns-and-pitfalls/ | ch5#s20 (처음) | 교안은 네임스페이스로, 원고는 이름공간으로 씁니다. 로봇 교안과 파이썬 교안이 모두 쓰는 네임스페이스를 따릅니다. |
@@ -165,7 +165,7 @@
 | Hybrid-A* | Hybrid-A* | 로봇의 방향까지 상태에 넣어 차가 실제로 갈 수 있는 길을 찾는 A*의 변형입니다. |  | navigation/smac-planner-hybrid-a-star/<br>navigation/nav2-planner-selection-guide/ | ch13#path-planning (처음)<br>ch13#path-planning-hybrid (중심) | 수업 자료에 한국어 용어가 없어 영어로 씁니다. 교안은 Nav2 Smac Hybrid-A*로 이름을 듭니다. |
 | MPPI | MPPI | 무작위로 뽑은 여러 궤적을 비용으로 평가해 속도 명령을 고르는 Nav2의 제어기입니다. |  | navigation/mppi-controller-basics-and-tuning/<br>navigation/mppi-trajectory-visualization-and-debugging/<br>navigation/mppi-critics-explained/ | ch13#s18-3 (처음)<br>ch14#path-tracking-nav2 (중심) | 원고 16장은 MPPI(Model Predictive Path Integral, 경로 적분 MPC)로 풀어 MuJoCo 모델을 예측기로 쓰는 제어로 다룹니다. 지식 베이스는 Nav2의 MPPI 제어기를 다룹니다. |
 | teleop | 원격 조작 | 사람이 조종기나 리더 팔로 로봇을 직접 움직이는 일입니다. |  | navigation/assisted-teleop-for-shared-control/<br>navigation/nav2-behavior-server-and-recovery-actions/ | ch6#terms (처음)<br>ch7#s25 (중심) | 우리 페이지는 풀어 쓴 teleoperation으로 씁니다. 교안은 주로 원격 조작으로 쓰고 28차시만 원격 조종으로 씁니다. |
-| cmd_vel | cmd_vel | 로봇에 보내는 속도 명령(Twist)의 표준 토픽 이름입니다. |  | navigation/velocity-smoother-for-cmd-vel/<br>navigation/collision-monitor-and-safety-polygons/<br>hardware/differential-drive-kinematics/ | ch5#s23 (처음) |  |
+| cmd_vel | cmd_vel | 로봇에 보내는 속도 명령의 표준 토픽 이름입니다. 타입은 Twist나 머리말(header)이 붙은 TwistStamped이고, 5장의 판단 노드와 Lyrical의 Nav2는 TwistStamped를 씁니다. |  | navigation/velocity-smoother-for-cmd-vel/<br>navigation/collision-monitor-and-safety-polygons/<br>hardware/differential-drive-kinematics/ | ch5#s23 (처음) |  |
 
 ## 로봇 모델과 상태 추정 (Robot Modeling and State Estimation)
 
@@ -243,9 +243,9 @@
 | replay | 재생 | 녹화한 메시지를 같은 시각 간격으로 다시 내보내는 일입니다. |  | devops/rosbag2-analysis-workflows/<br>navigation/bt-logging-replay-and-trace-analysis/ | ch5#s23 (처음) | 우리 페이지의 다른 재생(애니메이션, 실습 장면의 재생)은 세지 않고 5장만 셉니다. |
 | Docker | Docker | 프로그램과 환경을 이미지로 묶어 어디서나 같게 돌리는 컨테이너 도구입니다. | `docker` 1 | devops/docker-for-ros2-development/<br>devops/simulation-testing-and-deployment-for-ros2/ | ch5#s19 (처음) | 명령 이름은 docker입니다. 수업은 Docker 컨테이너 안에서 ROS 2를 돌립니다. |
 | container | 컨테이너 | 이미지로 찍어 낸, 격리된 채 실행 중인 환경입니다. |  | devops/docker-for-ros2-development/<br>devops/simulation-testing-and-deployment-for-ros2/ | ch5#s19 (처음)<br>team#draft-env (중심) | 시험 대비 Ⅱ의 컨테이너(container)는 리스트, 집합처럼 값을 담는 파이썬 자료형이라는 다른 뜻입니다. 지식 베이스의 component container(여러 컴포넌트를 한 프로세스에 담아 돌리는 노드)도 다른 뜻입니다. |
-| DDS | DDS | ROS 2가 노드 사이 메시지를 실어 나르는 데 쓰는 통신 표준입니다. | `dds` 1 | devops/ros2-multi-machine-networking-and-discovery/<br>software/intra-process-zero-copy-communication/<br>devops/docker-for-ros2-development/ | ch5#s19 (처음) | 우리 5장은 DDS(Data Distribution Service)로 풉니다. 태그 용어집은 dds를 운영과 도구 묶음에 둡니다. |
+| DDS | DDS | ROS 2가 노드 사이 메시지를 실어 나르는 데 쓰는 통신 표준입니다. | `dds` 1 | devops/ros2-multi-machine-networking-and-discovery/<br>software/intra-process-zero-copy-communication/<br>devops/docker-for-ros2-development/ | ch5#s19 (처음)<br>ch5#next (중심) | 우리 5장은 DDS(Data Distribution Service)로 풉니다. 태그 용어집은 dds를 운영과 도구 묶음에 둡니다. |
 | discovery | 디스커버리 | 같은 네트워크의 노드들이 중앙 없이 서로를 찾는 일입니다. | `Discovery` 1 | devops/ros2-multi-machine-networking-and-discovery/ | ch5#s19 (처음) | 팀 프로젝트의 01 Discovery는 진행 단계의 이름이어서 세지 않았습니다. |
-| ROS_DOMAIN_ID | ROS_DOMAIN_ID | 같은 네트워크의 ROS 2 노드들을 번호로 나눠 같은 번호끼리만 서로 찾게 하는 환경 변수입니다. |  | devops/ros2-multi-machine-networking-and-discovery/ | ch5#s19 (처음) |  |
+| ROS_DOMAIN_ID | ROS_DOMAIN_ID | 같은 네트워크의 ROS 2 노드들을 번호로 나눠 같은 번호끼리만 서로 찾게 하는 환경 변수입니다. |  | devops/ros2-multi-machine-networking-and-discovery/ | ch5#s19 (처음)<br>ch5#next (중심) |  |
 
 ## 시뮬레이션: MuJoCo와 Gazebo (Simulation with MuJoCo)
 
@@ -257,8 +257,8 @@
 | simulator | 시뮬레이터 | 시뮬레이션을 하는 프로그램입니다. |  | hardware/urdf-and-gazebo-plugins/<br>devops/gazebo-sim-setup-for-ros2/<br>hardware/ros2-control-design-patterns-in-jazzy/ | ch1#friction (처음)<br>ch5#s23 (중심) |  |
 | Gazebo | Gazebo | ROS와 함께 많이 쓰는 로봇 시뮬레이터입니다. | `gazebo` 2 | devops/gazebo-sim-setup-for-ros2/<br>hardware/urdf-and-gazebo-plugins/<br>devops/physics-tuning-in-gazebo/ | ch4#s13 (처음) | 수업은 MuJoCo를 씁니다. 지식 베이스는 Gazebo 플러그인과 ros_gz 다리를 다룹니다. |
 | sim time | 시뮬레이션 시간 | 벽시계 대신 시뮬레이터가 /clock으로 알리는 시각입니다. | sim-time 1 | devops/sim-time-management/<br>foundations/ros2-time-duration-and-sim-time/ | ch4#s17 (처음)<br>ch11#slam12-12 (중심) | 노드는 use_sim_time 파라미터로 켭니다. 우리 5장의 용어 표는 simulation time으로 씁니다. |
-| contact | 접촉 | 두 물체가 닿아 서로 힘을 주고받는 일입니다. |  | devops/physics-tuning-in-gazebo/<br>hardware/collision-geometry-in-urdf/ | ch1#s3 (처음)<br>ch4#s17 (중심) | MuJoCo라는 이름은 Multi-Joint dynamics with Contact의 줄임말입니다. |
-| friction | 마찰 | 닿은 면이 미끄러지지 않게 버티는 힘입니다. |  | devops/physics-tuning-in-gazebo/ | ch1#friction (처음)<br>ch15#terms (중심) |  |
+| contact | 접촉 | 두 물체가 닿아 서로 힘을 주고받는 일입니다. |  | devops/physics-tuning-in-gazebo/<br>hardware/collision-geometry-in-urdf/ | ch1#s3 (처음)<br>ch4#next (중심) | MuJoCo라는 이름은 Multi-Joint dynamics with Contact의 줄임말입니다. |
+| friction | 마찰 | 닿은 면이 미끄러지지 않게 버티는 힘입니다. |  | devops/physics-tuning-in-gazebo/ | ch1#friction (처음)<br>ch4#next (중심) |  |
 | real-time | 실시간성 | 정해진 시간 안에 반드시 끝나야 하는 성질입니다. | real time 1 | software/component-composition-for-high-bandwidth-pipelines/<br>software/performance-profiling-in-ros2/ | ch7#s24 (처음) | 지식 베이스는 real time과 real-time을 함께 씁니다. 우리 7장은 꾸미는 꼴 real-time으로 씁니다. 실시간 실험 장면처럼 그때그때 보여 준다는 뜻의 실시간은 세지 않았습니다. |
 
 ## 기구학 (Kinematics)
@@ -324,4 +324,4 @@
 
 ## 우리 수업이 다루지 않는 지식 베이스의 용어
 
-지식 베이스 글에서 뽑은 용어 699개 가운데 우리 페이지가 한 번도 쓰지 않고 이 표에도 넣지 않은 것은 392개입니다. 주로 Nav2의 세부 설정, 바퀴 로봇의 하드웨어, 배포와 운영의 도구입니다. 예: keepout zones, costmap filters, Groot2, Foxglove, udev rules, systemd, NTRIP, COBS, LTTng, Husarnet.
+지식 베이스 글에서 뽑은 용어 699개 가운데 우리 페이지가 한 번도 쓰지 않고 이 표에도 넣지 않은 것은 388개입니다. 주로 Nav2의 세부 설정, 바퀴 로봇의 하드웨어, 배포와 운영의 도구입니다. 예: keepout zones, costmap filters, Groot2, Foxglove, udev rules, systemd, NTRIP, COBS, LTTng, Husarnet.

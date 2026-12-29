@@ -621,7 +621,7 @@ def project(point_camera: np.ndarray) -&gt; np.ndarray:
 <div class="math">\[Z \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} f &amp; 0 &amp; c_x \\ 0 &amp; f &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = K \begin{bmatrix} X \\ Y \\ Z \end{bmatrix}\]</div>
 <p>입니다. 셋째 줄이 \(Z = Z\)라서, 행렬을 곱한 뒤 셋째 값으로 나누면 \((u, v)\)가 나옵니다.</p>
 <h3>9.2 내부 행렬 K: 구슬 다섯 개로 검산 (<span class="lab-deck-ref" data-deck="vision2" data-deck-page="9">교안 9쪽</span>, <code>vision_scene.py</code>의 <code>make_K</code>, <code>b03_K_check.py</code>)</h3>
-<p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. OpenCV의 함수와 보정 논문은 같은 이름으로 반대 방향, 곧 월드의 점을 카메라 기준으로 옮기는 \(T_{\text{camera}\,\text{world}}\)를 가리킵니다. 둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
+<p>투영식의 네 숫자 \(f_x, f_y, c_x, c_y\)를 3×3 행렬 하나로 묶은 것이 내부 행렬(intrinsic matrix) \(K\)입니다. 카메라가 어디에 놓였는지와 상관없이 렌즈와 센서가 정하는 값이라 "내부"라고 부릅니다. 카메라가 어디에 어떤 자세로 놓였는지(\(T_{\text{world}\,\text{camera}}\))는 extrinsics(extrinsic parameters, 카메라 밖에서 정해지는 값)라고 부릅니다. OpenCV의 함수와 보정 논문은 같은 이름으로 반대 방향, 곧 월드의 점을 카메라 기준으로 옮기는 \(T_{\text{camera}\,\text{world}}\)를 가리킵니다. 둘은 서로 역변환이니, 값을 받으면 어느 쪽인지부터 확인합니다. 3장과 6장에서 고정축 회전을 가리킨 extrinsic과는 다른 뜻입니다. \(f_x\)와 \(f_y\)를 따로 두는 것은 픽셀이 정사각형이 아닌 센서가 있었기 때문인데, 요즘 카메라는 거의 같습니다.</p>
 <p>MuJoCo 카메라에는 \(K\) 대신 세로 시야각(field of view) <code>fovy</code>를 적습니다. 유도: 사진의 가운데에서 위쪽 끝까지는 \(H/2\) 픽셀이고, 그 끝으로 들어오는 빛은 렌즈 축과 \(\text{fovy}/2\)의 각을 이룹니다. 핀홀 식에서 \(\tan(\text{fovy}/2) = (H/2)/f\)이므로</p>
 <div class="math">\[f = \frac{H/2}{\tan(\text{fovy}/2)}\]</div>
 <p>입니다. \(\text{fovy} = 60°\)면 \(240 / \tan 30° = 240 / 0.5774 = 415.7\)px, \(45°\)면 579.4px, \(90°\)면 240.0px입니다. 시야각이 넓을수록 \(f\)가 작고 물체가 작게 찍힙니다. 가로 시야각은 같은 식을 거꾸로 써서 \(2\arctan(320 / 415.7) = 75.2°\)입니다. MuJoCo의 <code>fovy</code>는 세로 시야각이라는 점이 중요합니다. 너비로 \(f = 320 / \tan 30° = 554.3\)을 계산하면 틀립니다.</p>
@@ -1968,7 +1968,7 @@ with T_robot_hand, as in 9.7    : 175.57 deg, 1098.3 mm</code></pre></div>
 <div class="box only"><p><strong>오해</strong> 흩어짐이 작으면 손눈 보정이 맞은 것입니다.</p>
 <p><strong>사실</strong> 흩어짐이 측정 오차보다 뚜렷이 크면 틀린 것이지만, 작다고 맞은 것은 아닙니다. 마지막에는 실제 점을 짚어 봐야 합니다.</p></div>
 <p>8차시에 적힌 "1mm 이하면 잘된 보정"도 표식을 얼마나 정확히 재느냐에 따라 달라집니다. 이 절의 잡음에서는 제대로 푼 <span class="nw">\(X\)의</span> 흩어짐도 1mm를 넘기도 합니다.</p>
-<p><strong>끝으로: 짚어 보기(touch test).</strong> 표식을 새 자리에 놓고 카메라로 자리를 구합니다. 그다음 손끝을 그 점의 몇 cm 위까지만 천천히 보내고, 어긋난 거리를 자로 잽니다. 손눈 보정, 순기구학, 손끝의 길이에 든 오차가 모두 더해진 값입니다. 집게(gripper)로 물건을 쥘 때의 <a href="../ch15/index.html#classical-pick-errors">여유</a>와 견줄 수 있는 것도 이 값입니다. 처음에는 속도를 낮추고 비상 정지(emergency stop)에 손을 올려 둡니다. <span class="nw">\(X\)가</span> 뒤집혔거나 축이 90도 돌아가 있으면 팔이 엉뚱한 쪽으로 가기 때문입니다.</p>
+<p><strong>끝으로: 짚어 보기(touch test).</strong> 표식을 새 자리에 놓고 카메라로 자리를 구합니다. 그다음 손끝을 그 점의 몇 cm 위까지만 천천히 보내고, 어긋난 거리를 자로 잽니다. 손눈 보정, 순기구학, 손끝의 길이에 든 오차가 모두 더해진 값입니다. 집게(gripper)로 물건을 쥘 때의 <a href="../ch15/index.html#classical-pick-errors">여유</a>와 견줄 수 있는 것도 이 값입니다. 처음에는 속도를 낮추고 비상 정지(emergency stop)에 손을 올려 둡니다. <span class="nw">\(X\)가</span> 뒤집혔거나 축이 90도 돌아가 있으면 팔이 엉뚱한 쪽으로 가기 때문입니다. <span class="nw">SO-101</span>처럼 비상 정지 버튼이 없는 팔이면 전원 스위치에 손을 둡니다.</p>
 <p>카메라를 다시 달았거나 부딪혔다면 보정도 다시 합니다.</p>
 <details class="fold"><summary>심화: 세 가지를 확인한 코드</summary><div class="inner">
 <div class="snip"><div class="snip-label"><span class="fname">check_result.py</span><span>짝마다의 각도, 새 자세의 흩어짐, 고정 카메라에 넣는 값을 확인하는 코드</span></div><pre data-lang="python" tabindex="0"><code><span class="tok-s">"""Three checks around a hand-eye calibration, with a known answer. T_a_b: b seen from a."""</span>
@@ -5518,7 +5518,9 @@ TRUTH = {"K": K_TRUE, "dist": DIST_TRUE, "X": X_TRUE}
     const fitMath = () => {
       for (const m of document.querySelectorAll('mjx-container:not([display])')) {
         m.classList.remove('mjx-wide');
-        if (m.getBoundingClientRect().width > m.parentElement.clientWidth) m.classList.add('mjx-wide');
+        // the block around it: a formula inside <strong> or <a> has an inline parent, whose clientWidth is 0
+        const line = m.closest('p, li, td, th, dt, dd, summary, figcaption, h2, h3, h4, div').clientWidth;
+        if (line && m.getBoundingClientRect().width > line) m.classList.add('mjx-wide');
       }
     };
     const mj = () => {
