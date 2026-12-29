@@ -3,3 +3,5 @@
 - text edits done (mine/edit1.py, edit2.py applied; do not run again), limits.py fixed, checks OK. NEXT: build, read rendered page, look at figures, records section 5, STATE, shared-changes, join/
 - rendered page read at 1280 light + 400 dark, 6 figures both themes ok; edit3 applied. NEXT: link check, base unchanged, look.js, tests, leaks, records sec 5, STATE, shared-changes, join/
 - final.py applied (records sec 5, STATE, shared-changes, join). NEXT: all tests again, delete src and mine
+- 2026-12-29 all done: numbers recomputed (all hold), 8 corrections of substance (LeRobot weight = 0.1 in our formula, limits.py freezing 265 -> 268, avoid_collisions, UR only, backlash condition, axes, 15장, search_resolution), records section 5 in check/{forward,inverse}-kinematics.md, STATE.md, shared-changes.md, join/links.json (8), join/keywords.json; no notes.tsv. test_roadmap ALL CHECKS PASSED, both checks OK, look.js 2 fails only on <dt> of the base page. src/ deleted; own scripts in <job>/mine.
+complete

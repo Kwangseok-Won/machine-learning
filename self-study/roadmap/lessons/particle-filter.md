@@ -33,7 +33,7 @@ AMCL은 지도를 만들지 않습니다. [12교시](page:ch11#slam12-12)처럼 
 
 ![왼쪽의 네 가지가 AMCL로 들어갑니다. 라이다의 스캔, map_server가 낸 지도, 바퀴가 내는 TF odom에서 base_footprint, RViz에서 찍은 처음 포즈입니다. 오른쪽으로 세 가지가 나갑니다. TF map에서 odom, 가장 무거운 무리의 평균과 모든 입자의 공분산을 담은 amcl_pose, RViz에 그릴 입자들입니다.](figures/particle-filter/pf-amcl.svg "AMCL이 받는 것과 내는 것. 기본 설정의 이름입니다")
 
-내보내는 TF가 `map` → `odom`인 까닭은 [11.7절](page:ch11#s13-7)에서 보았습니다. 이름 하나는 확인해야 합니다. 로봇 쪽 좌표계의 기본값이 `base_footprint`입니다. 12교시의 재생 노드처럼 바퀴가 `odom` → `base_link`를 내는 로봇이면 `base_frame_id`를 `base_link`로 바꿉니다.
+내보내는 TF가 `map` → `odom`인 까닭은 [11.7절](page:ch11#s13-7)에서 보았습니다. 이름 하나는 확인해야 합니다. 로봇 쪽 좌표계의 기본값이 `base_footprint`입니다. 12교시의 재생 노드처럼 바퀴가 `odom` → `base_link`를 내는 로봇이면 `base_frame_id`를 `base_link`로 바꿉니다. 바퀴와 IMU를 합치는 [ekf_node](lesson:kalman-filter#map)가 이 변환을 대신 내는 로봇도 있습니다.
 
 **처음 포즈(pose)를 줍니다.** 기본 설정의 AMCL은 처음 포즈가 올 때까지 기다립니다. 그동안은 `map` → `odom`이 나오지 않아서 Nav2도 움직이지 못합니다. RViz의 "2D Pose Estimate"로 로봇이 있는 자리를 누르고, 보는 쪽으로 끌었다가 놓습니다. 그러면 토픽(topic) `/initialpose`로 포즈가 갑니다. RViz는 표준편차(standard deviation)도 함께 보냅니다. x와 y가 0.5m, 방향이 15도입니다. AMCL은 이 정규 분포(normal distribution)에서 입자 2000개를 뽑습니다.
 
