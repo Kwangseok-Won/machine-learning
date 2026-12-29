@@ -169,6 +169,8 @@ window.__chk = {
         run.canvas = await ev('(async () => { await __chk.frames(3); const c = document.querySelector("canvas"); return c ? __chk.stats(c) : null; })()');
         await shot(`smoke_${tag}.png`);
       } else {
+        // formulas first: while MathJax still sets them, the page grows and a view scrolled to slides out of sight before it starts
+        await ev('(async () => { for (let i = 0; i < 60 && document.querySelector("script[src*=mathjax]") && !(window.MathJax && MathJax.startup && MathJax.startup.promise); i++) await new Promise((r) => setTimeout(r, 250)); if (window.MathJax && MathJax.startup) await MathJax.startup.promise; return true; })()');
         // scroll through the page so that every view starts (lazy start), then wait until all are ready
         const figs = await ev('[...document.querySelectorAll(".fig3d[data-fig]")].map((e) => e.dataset.fig)');
         const wanted = figs.map((f, i) => [f, i]).filter(([f]) => !only || only.includes(f));
@@ -177,10 +179,12 @@ window.__chk = {
           await ev(`document.querySelectorAll('.fig3d[data-fig]')[${i}].scrollIntoView({block: 'center'})`);
           await sleep(400);
         }
+        // a view starts only while it is in sight: on the first load the modules may arrive after the scroll has passed it, so go back to it
         for (let i = 0; i < 80; i++) {
-          const ok = await ev(`(() => { const v = (window.__fig3d && window.__fig3d.views) || {};
-            return ${JSON.stringify(wanted.map(([f]) => f))}.every((f) => v[f] && v[f].ready); })()`);
-          if (ok) break;
+          const left = await ev(`(() => { const v = (window.__fig3d && window.__fig3d.views) || {};
+            return ${JSON.stringify(wanted.map(([f]) => f))}.filter((f) => !(v[f] && v[f].ready)); })()`);
+          if (!left.length) break;
+          await ev(`document.querySelector('.fig3d[data-fig="${left[i % left.length]}"]').scrollIntoView({block: 'center'})`);
           await sleep(500);
         }
         run.page = await ev(`(() => { const de = document.documentElement;

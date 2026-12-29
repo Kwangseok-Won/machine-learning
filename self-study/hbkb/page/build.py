@@ -88,8 +88,9 @@ OTHER_SECTIONS = ["home", "contributing", "article-template", "tag-glossary", "t
 KIND_BADGE = {"hub": "입구 글", "demo": "시연", "meta": "사이트 안내"}
 
 # Short names of our pages in link labels.
-PAGE_SHORT = {"day2": "3장", "team": "팀프로젝트", "depth": "10.6절 그림 풀이"}
-PAGE_SHORT.update({f"ch{n}": f"{n}장" for n in (1, 2, *range(4, 14))})
+PAGE_SHORT = {"day2": "3장", "team": "팀프로젝트", "depth": "10.6절 그림 풀이", "dwa": "14.5절 그림 풀이", "cone": "15.2절 그림 풀이",
+              "nn": "딥러닝 기초", "transformer": "트랜스포머", "generative": "생성 모델"}
+PAGE_SHORT.update({f"ch{n}": f"{n}장" for n in (1, 2, *range(4, 21))})
 PAGE_SHORT.update({f"midterm{n}": "예상문제" for n in range(1, 6)})
 
 HERO = ("ROS 2 글 모음 HB Robotics Knowledge Base를 이 자습서의 영어 용어 기준과 더 읽을 글로 씁니다. "
