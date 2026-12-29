@@ -25,3 +25,30 @@
 - from ch11 (particle-filter, the part on Nav2's AMCL) to kalman-filter#map: "바퀴와 IMU를 합친 odom은 8장의 ekf_node가 냅니다".
 - from ch7 ros2-control#others (or wherever diff_drive_controller is named) to kalman-filter#noise: "공분산의 기본값이 0입니다".
 - from ch14 driving-stack#ekf to kalman-filter#node, if a reader asks how the EKF is started in ROS 2.
+
+# Changes by the check stage (2026-12-29)
+
+- STATE.md: one section at the end ("8장의 더 알아보기의 확인"), and the last bullet of the two sections before it (what was left is done). README.md, terms.tsv, converted.json, links.json, sources.md: not touched.
+- Files of this job changed: lessons/*.md, code/kalman-filter/fuse_settings.{py,txt}, figures/probability/covariance-ellipse.svg, check/{probability,derivatives,kalman-filter}.md, check/kalman-filter.py, check/kalman-filter-ekf.{sh,txt}, out/ch8.html.
+
+## pointers (base section id > id of an added part)
+
+The subsections of the base page have no ids, so a pointer can only stand at the end of a session.
+
+- s1 > probability-averaging   (평균하면 잡음은 줄고 치우침은 남는다: when readings share an error)
+- s3 > probability-covariance  (the off-diagonal cells, computed from a table)
+- s3 > derivatives-window      (1.406 m/s from differencing: which interval is best)
+- s4 > kalman-filter-node      (session 4 names robot_localization)
+- s5 > kalman-filter-faults    (diagnosis: what NIS and sigma say when a sensor is off or lies)
+
+If a section takes one pointer only: s3 > probability-covariance.
+
+## links to add after the merge (more)
+
+- from kalman-filter#start (사람이 직접 천천히 조종할 때만) to ch12, the integral term that winds up when the measured speed stays 0: page:ch12, if one of its parts says it.
+- from ch9 lidar-perception (range errors, black and glass surfaces) to probability#margin, if it speaks of a safety distance.
+
+## sentences of the base page (robotics/ch8/page) for the main session
+
+- nothing wrong found in s1 to s5. Session 3 says "대각선 밖은 한 값이 틀리면 다른 값도 함께 틀리는 정도" and goes on with formulas; the pointer s3 > probability-covariance gives the example with numbers.
+- h3 headings have no ids: links of other pages reach only the session.

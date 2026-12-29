@@ -33,7 +33,7 @@ Read to their ends: base page kalman.html (sections before, s1 to s5, terms, qui
 | part of the lesson | what the site says already | in / shortened / out | reason |
 | --- | --- | --- | --- |
 | rate of change, table, tangent, limit | detgrad, lesson:linear-regression#gradient | out | known; the reader has used difference quotients since chapter 3 |
-| jerk | ch13 19차시 | out | |
+| jerk | ch13 19차시 only names it (check stage); lesson:trajectory-generation of ch13 explains it | out | |
 | encoder steps, 10/100/1000 Hz | ch12#s15-7b: one step at 100 Hz, 0.15 rad/s | shortened: starts there; period table, average of 20 = longer interval, delay | the servo of chapter 7 (4096 steps) in place of the lesson's XM430 (same 4096) |
 | low-pass filter | ch8#s2, ch12#s15-7b | out, link | |
 | forward and central difference, order of the error | ch8#s4 (8.5), day2#s35 | link | |

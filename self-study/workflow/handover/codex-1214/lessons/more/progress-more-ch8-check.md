@@ -5,3 +5,6 @@
 - 3 edits in lessons/*.md + fuse_settings.py made (chk/ed1.py, ed2.py). next: check .py/.md rows, reread built section, figures, plan, base unchanged, tests, STATE, join
 - 4 real Ekf class confirms turning case; check records + scripts updated (chk/ed3, ed4). next: test_roadmap, look, base unchanged, widgets, leaks, STATE, shared-changes, join, delete <job>/src
 - 5 STATE.md, shared-changes.md, join/ written. next: final tests, delete src, report
+- 6 final build of all pages, test_roadmap, check/*.py, look.js, leaks, base unchanged, widgets: all pass; <job>/src deleted.
+Report: numbers all right; fixed: wheel variance 0 and gyro (condition + program), 58 points (sigma 30), heading of derivatives-encoder, figure title, links (dwa#discard, ch11#s11-1b, #s12-field, #s12-4b, #s13-5); added: IMU covariance 0, launch file reads own params, do not switch off the controller's encoder. Pointers and base-page remarks in <job>/shared-changes.md; join/ has links.json (7), keywords.json, no notes.tsv.
+complete
