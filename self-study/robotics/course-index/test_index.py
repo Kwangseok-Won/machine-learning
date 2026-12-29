@@ -76,6 +76,24 @@ class CourseIndex(unittest.TestCase):
         first_day = next(d for d in data["decks"] if d["id"] == "learn5b")
         self.assertEqual([s["n"] for s in first_day["sessions"]], [21, 22, 23])
 
+    def test_team_project_decks_link_to_their_own_lessons(self):
+        data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
+        team = [d for d in data["decks"] if d["course"] == "team"]
+        self.assertEqual([d["id"] for d in team], [f"team{i}" for i in range(1, 17)])
+        self.assertEqual(sum(d["pages"] for d in team), 310)
+        source = anchors.source_of(self.pages["team"]).read_text(encoding="utf-8")
+        for day, deck in enumerate(team, 1):
+            with self.subTest(day=day):
+                self.assertTrue(deck["slides"])
+                self.assertRegex(deck["study"]["url"], rf"[/#]day{day}$")
+                self.assertEqual(source.count(f'id="day{day}"'), 1)
+                self.assertIn(f'data-checks="day{day}"', source)
+                if day >= 11:
+                    self.assertTrue(deck["redrawn"])
+        final = source.split('id="day16"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('data-deck="team13" data-deck-page="10"', final)
+        self.assertIn('data-deck="team16" data-deck-page="18"', final)
+
     def test_session_links_from_all_editions(self):
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
         decks = {d["id"]: d["sessions"] for d in data["decks"]}

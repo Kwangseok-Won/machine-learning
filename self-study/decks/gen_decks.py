@@ -474,9 +474,10 @@ def text_only_record(deck: dict) -> dict:
         page["tools"] = tools
         tally["pdftotext"][tools["pdftotext"]] += 1
         tally["ghostscript"][tools["ghostscript"]] += 1
-        text, n = gen_data.redact(page["text"])
+        text, n = gen_data.redact(gen_data.portable_paths(page["text"]))
+        page.update(text=text, chars=len(text))
         if n:
-            page.update(text=text, chars=len(text), redacted=n)
+            page["redacted"] = n
             redacted.append(page["n"])
             removed += n
     both = sum(1 for p in pages if p["tools"]["pdftotext"] == p["tools"]["ghostscript"] == "same")

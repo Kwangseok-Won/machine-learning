@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""Build team.html, the study page of the team-project set (team-project days 1 to 9), from the study notes and
+"""Build team.html, the study page of the team-project set (team-project days 1 to 16), from the study notes and
 the learner's project drafts.
 
 usage: python build.py      writes team.html, img/ and publish_files.json (the figures, published next to the page)
@@ -10,11 +10,11 @@ rendered and, folded, as its Markdown source) and
 R/course-index/data.json (the file, page count and class days of each team-project deck, and the study section of
 each chapter session).
 Adapted from R/ch5/page/build.py: the same template placeholders, section markup and question blocks. This page has
-no Python runner, no MuJoCo scene and no formulas. The code files named in CODE are shown folded, as they are in the
+no Python runner or MuJoCo scene. The template loads MathJax. The code files named in CODE are shown folded, as they are in the
 repository; links of the drafts and `repo/<file>` names of the notes lead to them.
 
 Days 7 to 9 have no drafts yet (2026-12-02): DRAFTS and CODE name no file for them, and their part "프로젝트 초안"
-is a list of what the project already has and what is left. Such a day gets its own opening line (Page.day).
+is a list of what the project already has and what is left. Days 10 to 16 use exercises instead of project status reports.
 
 Slide references. The notes write "교안 N쪽" (the deck of the day the section is about) and "M일차 교안 N쪽"; the
 drafts always write the day. Each becomes <span class="lab-deck-ref" data-deck data-deck-page>, the marker the lab
@@ -74,12 +74,10 @@ OWN_SAVED = {"docs/requirements.md": "2026-12-01 20:34"}
 
 # notes.md wording meant for the build stages -> page wording (each must still be found in notes.md)
 NOTES_TEXT = {}
-# The h3 headings a day section must have, in this order.
-DAY_PARTS = ["한눈에", "교안의 흐름", "내야 할 것", "프로젝트 초안", "스스로 확인"]
-DAYS = range(1, 10)
-# The notes section with the table of all days. Its column "내는 것" gives the check boxes of each day.
-PLAN_TABLE = "아홉 날 한눈에"
-# The line under a day's heading "프로젝트 초안": for a day with drafts, and for a day without.
+DAYS = range(1, 17)
+# The fourth column of the plan supplies the check boxes; keep existing item IDs stable.
+PLAN_TABLE = "열여섯 날 한눈에"
+PRACTICE_LEDE = "robo-cleaner에 적용해 보는 연습입니다. 실제 구현이나 시험 결과는 자신의 기록에서 확인합니다."
 DRAFT_LEDE = "여기부터는 교안의 내용이 아닙니다. 학습자의 프로젝트 robo-cleaner에 맞춰 써 둔 문서와 그 설명입니다."
 NO_DRAFT_LEDE = "여기부터는 교안의 내용이 아닙니다. 학습자의 프로젝트 robo-cleaner에 이미 있는 것과 남은 것을 적었습니다."
 # The line of a deck that no class day names (course index data).
@@ -91,7 +89,7 @@ TEXT_FIRST_LINE = [("FROM ", "Dockerfile")]
 LIST_RE = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)")
-SLIDE_RE = re.compile(r"(?<!\d)(?:(\d)일차 )?교안 (\d+)쪽")
+SLIDE_RE = re.compile(r"(?<!\d)(?:(\d+)일차 )?교안 (\d+)쪽")
 # "5장 23차시" or "12장 15차시": a session of a chapter page. The link goes to the session's study section as the
 # course index data names it; the site build rewrites it to a link inside the site. A session without a study
 # section there (chapters 11 and 12 on 2026-12-02) stays plain words, and the build reports it.
@@ -487,7 +485,8 @@ class Page:
         if labels != deck["dates"]:
             stop(f"class days of team{day} in the slots {labels} differ from the deck's dates {deck['dates']}")
         date = ", ".join(used) if used else NO_CLASS_DAY
-        return (f'<p class="where">교안 파일 <code>{esc(deck["file"])}</code> · {deck["pages"]}쪽</p>\n'
+        cover = " · " + self.notes.inline("교안 1쪽") if deck["text_only"] else ""
+        return (f'<p class="where">교안 파일 <code>{esc(deck["file"])}</code> · {deck["pages"]}쪽{cover}</p>\n'
                 f'<p class="date"><span class="date-k">수업일</span><span>{esc(date)}</span></p>')
 
     def draft(self, file: str, kind: str) -> str:
@@ -593,21 +592,25 @@ class Page:
         self.notes.day = day
         subs = split_h(body, "###")
         heads = [h for h, _l in subs[1:]]
-        if heads != DAY_PARTS or any(x.strip() for x in subs[0][1]):
-            stop(f"notes.md: day {day} has the parts {heads}, wanted {DAY_PARTS} and nothing before them")
+        practice = day >= 10
+        heading = "적용 연습" if practice else "프로젝트 초안"
+        expected = ["한눈에", "교안의 흐름", "내야 할 것", heading, "스스로 확인"]
+        if heads != expected or any(x.strip() for x in subs[0][1]):
+            stop(f"notes.md: day {day} has the parts {heads}, wanted {expected} and nothing before them")
         part = dict(subs[1:])
         cards = self.drafts_of(f"day{day}")
         if not cards:
             self.no_drafts.append(day)
+        lede = PRACTICE_LEDE if practice else DRAFT_LEDE if cards else NO_DRAFT_LEDE
         html = ['<section class="chapter day">',
                 f'<h2 id="day{day}" data-short="{day}일차 {esc(name)}"><span class="num">{day}일차</span>{esc(name)}</h2>',
                 self.deck_lines(day),
                 "<h3>한눈에</h3>", self.notes.html(part["한눈에"]),
                 "<h3>교안의 흐름</h3>", self.notes.html(part["교안의 흐름"]),
                 "<h3>내야 할 것</h3>", self.checklist(day, hand_in), self.notes.html(part["내야 할 것"]),
-                "<h3>프로젝트 초안</h3>",
-                f'<p class="draft-lede">{DRAFT_LEDE if cards else NO_DRAFT_LEDE}</p>',
-                self.notes.html(part["프로젝트 초안"]), cards,
+                f"<h3>{heading}</h3>",
+                f'<p class="draft-lede">{lede}</p>',
+                self.notes.html(part[heading]), cards,
                 "<h3>스스로 확인</h3>", self.quiz(part["스스로 확인"]),
                 "</section>"]
         self.notes.day = None

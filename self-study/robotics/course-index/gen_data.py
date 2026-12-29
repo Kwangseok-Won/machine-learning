@@ -133,13 +133,6 @@ COURSES = {
 # the run site-1208 until stage kit:text of site-1208b on the same day entered it in DECKS as path2, after the
 # learner had asked for it between about 12:20 and 13:20: text only, and the class of that morning from its page 83.)
 EXCLUDED_PDFS = [
-    # 2026-12-29: pending a separate review of the team project, outside the learning and field release.
-    "팀프로젝트 11일차 통합과 데모.pdf",
-    "팀프로젝트 12일차 30회 평가.pdf",
-    "팀프로젝트 13일차 결함 수정과 v1.0.pdf",
-    "팀프로젝트 14일차 인수 시험과 파일럿 제안.pdf",
-    "팀프로젝트 15일차 배포와 운영 문서.pdf",
-    "팀프로젝트 16일차 운영과 최종 정리.pdf",
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
     # The sixteen PDFs that stood here from 2026-12-15 to 2026-12-22 are decks now. While a name stands here, no page,
@@ -191,6 +184,11 @@ def private_data(text: str) -> list[str]:
     found = [m.group(0) for m in EMAIL.finditer(text) if m.group(0) not in EXAMPLE_EMAILS]
     found += [m.group(0) for m in INVITE.finditer(text)]
     return found + ["name"] * len(private_names(text))
+
+
+def portable_paths(text: str) -> str:
+    """Keep only the final component of absolute example paths on the slides."""
+    return re.sub(r"(?<![\w/])/(?:home|tmp)/(?:[\w.-]+/)+(?=[\w.-])", "", text)
 
 
 def redact(text: str) -> tuple[str, int]:
@@ -1040,13 +1038,12 @@ DECKS = [
         ],
     },
     # Team-project day 10 ("팀프로젝트 10일차 모듈 구현.pdf", saved between 2026-12-16 and 2026-12-22; the learner's
-    # commit ac01e7b of 2026-12-17 says "project-day10"). Text-only by the rule of 2026-12-08. The study page team stops
-    # at day 9.
+    # commit ac01e7b of 2026-12-17 says "project-day10"). Text-only by the rule of 2026-12-08.
     {
         "id": "team10", "course": "team", "file": "팀프로젝트 10일차 모듈 구현.pdf", "pages": 34,
         "text_only": True, "saved": "2026-12-17",
         "name": "팀프로젝트 10일차: 모듈 구현", "short": "팀프로젝트 10일차",
-        "note": "팀프로젝트 3주차의 첫 교안입니다. 스테이지 04 Development를 시작합니다. 구조 대응표로 저장소를 만들고, 테스트와 코드 명세를 먼저 쓴 뒤, 함수 내용은 에이전트에게 맡기고, 명세로 코드를 점검합니다.",
+        "note": "팀프로젝트 3주차입니다. 스테이지 04 Development를 시작합니다. 구조 대응표로 저장소를 만들고, 테스트와 코드 명세를 먼저 쓴 뒤, 함수 내용은 에이전트에게 맡기고, 명세로 코드를 점검합니다.",
         "parts": [
             ("오늘 할 일과 이유", 4, "10일차"),
             ("V모델: 설계 단계마다 짝이 되는 시험", 6, "10일차"),
@@ -1061,6 +1058,93 @@ DECKS = [
             ("코드 지도와 저장소 읽는 순서", 28, "10일차"),
             ("개발 기록 예시문 (로봇 A, B, C)", 30, "10일차"),
             ("정리", 34, "10일차"),
+        ],
+    },
+    # Source commit dates (6e544a5 and e7f6224) are not class dates. Keep these decks out of DAYS.
+    {
+        "id": "team11", "course": "team", "file": "팀프로젝트 11일차 통합과 데모.pdf", "pages": 15,
+        "text_only": True, "saved": "2026-12-28",
+        "name": "팀프로젝트 11일차: 통합과 데모", "short": "팀프로젝트 11일차",
+        "note": "모듈을 하나씩 연결합니다. 로봇 B의 상태 전이 시각을 읽고 데모를 다시 돌리려면 무엇을 남길지 정합니다.",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "11일차"),
+            ("통합 순서와 모듈 사이의 약속", 6, "11일차"),
+            ("로봇 B의 데모와 로그", 8, "11일차"),
+            ("통합 기록 예시문", 9, "11일차"),
+            ("데모를 남기는 법", 12, "11일차"),
+            ("정리", 15, "11일차"),
+        ],
+    },
+    {
+        "id": "team12", "course": "team", "file": "팀프로젝트 12일차 30회 평가.pdf", "pages": 19,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "팀프로젝트 12일차: 30회 평가", "short": "팀프로젝트 12일차",
+        "note": "평가 조건을 먼저 정하고 30판을 비교합니다. 한 판에서 여러 요구사항을 어길 수 있으므로 판마다 결과를 모읍니다.",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "12일차"),
+            ("검증 조건", 6, "12일차"),
+            ("로봇 B의 30회 평가", 7, "12일차"),
+            ("로봇 A와 C의 평가 예시", 9, "12일차"),
+            ("결함 기록과 예시문", 13, "12일차"),
+            ("평가 스크립트 검토", 18, "12일차"),
+            ("정리", 19, "12일차"),
+        ],
+    },
+    {
+        "id": "team13", "course": "team", "file": "팀프로젝트 13일차 결함 수정과 v1.0.pdf", "pages": 19,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "팀프로젝트 13일차: 결함 수정과 v1.0", "short": "팀프로젝트 13일차",
+        "note": "결함이 난 시드에서 수정을 확인합니다. 전체 테스트와 다른 시드의 결과를 비교하고 v1.0에 남은 문제를 적습니다.",
+        "parts": [
+            ("4주차 안내와 3주차 돌아보기", 3, "13일차"),
+            ("오늘 할 일과 이유", 6, "13일차"),
+            ("수정 뒤 세 가지 확인", 8, "13일차"),
+            ("로봇 B의 수정 전후", 9, "13일차"),
+            ("결함 수정 기록 예시문", 11, "13일차"),
+            ("릴리스 노트와 알려진 문제", 14, "13일차"),
+            ("정리", 19, "13일차"),
+        ],
+    },
+    {
+        "id": "team14", "course": "team", "file": "팀프로젝트 14일차 인수 시험과 파일럿 제안.pdf", "pages": 17,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "팀프로젝트 14일차: 인수 시험과 파일럿 제안", "short": "팀프로젝트 14일차",
+        "note": "사용자 역할을 맡아 결과가 쓸 만한지 확인합니다. 시뮬레이션에 오차를 넣고 실물에서 먼저 확인할 조건을 정합니다.",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "14일차"),
+            ("검증과 인수 시험", 6, "14일차"),
+            ("인수 시험 기록 예시문", 8, "14일차"),
+            ("시뮬레이션의 한계와 오차", 11, "14일차"),
+            ("파일럿 제안 예시문", 13, "14일차"),
+            ("정리", 17, "14일차"),
+        ],
+    },
+    {
+        "id": "team15", "course": "team", "file": "팀프로젝트 15일차 배포와 운영 문서.pdf", "pages": 17,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "팀프로젝트 15일차: 배포와 운영 문서", "short": "팀프로젝트 15일차",
+        "note": "다른 팀원이 설치 안내만 보고 새 환경에서 실행해 봅니다. 런북에 증상과 확인할 로그, 대응 순서를 적습니다.",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "15일차"),
+            ("넘겨줄 것과 설치 시험", 6, "15일차"),
+            ("README 예시문", 8, "15일차"),
+            ("런북과 증상별 대응", 11, "15일차"),
+            ("배포와 문서 검토", 15, "15일차"),
+            ("정리", 17, "15일차"),
+        ],
+    },
+    {
+        "id": "team16", "course": "team", "file": "팀프로젝트 16일차 운영과 최종 정리.pdf", "pages": 18,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "팀프로젝트 16일차: 운영과 최종 정리", "short": "팀프로젝트 16일차",
+        "note": "운영 기록을 기간과 센서 방향으로 나누어 실패가 몰린 때를 찾습니다. 산출물 목록을 점검하고 다음 판의 요구사항을 정합니다.",
+        "parts": [
+            ("오늘 할 일과 이유", 4, "16일차"),
+            ("운영 지표와 로그 분석", 6, "16일차"),
+            ("운영 리포트 예시문", 9, "16일차"),
+            ("16일의 산출물과 돌아보기", 12, "16일차"),
+            ("프로젝트 역량과 다음 판", 16, "16일차"),
+            ("정리", 18, "16일차"),
         ],
     },
     {
@@ -1594,7 +1678,7 @@ PAGE_NOTES = {
     "rank": "열공간, 랭크(rank), 영공간, 노름(norm)을 특잇값 분해(SVD)로 잇고 LoRA와 로봇 팔의 특이 자세까지 가는 보고서 본문입니다. 수학 기초 세 편의 셋째 편입니다.",
     # 2026-12-02 (site:joinC): the team page has the notes of days 1 to 9; the project drafts stop at day 6. The
     # instructor's remark is the learner's message of 2026-12-02 15:39.
-    "team": "팀프로젝트 1일차부터 9일차까지의 노트와, 학습자의 프로젝트 robo-cleaner에 맞춰 쓴 문서, 2026-12-01까지 실제로 돌려 본 것을 모은 페이지입니다. 프로젝트 문서의 초안은 6일차까지 있고, 7일차부터 9일차까지는 교안이 내라는 것과 이미 있는 것을 날마다 적었습니다.",
+    "team": "팀프로젝트 1일차부터 16일차까지 교안과 제출 목록을 연결했습니다. robo-cleaner 초안은 6일차까지입니다. 10일차부터는 모듈 시험, 통합, 평가, 인수, 배포와 운영을 교안 예제로 연습합니다.",
     "guide": "파이썬 문제 풀이 사다리입니다. 따로 있는 페이지라 새 탭에서 열리고, 학습자만 열 수 있습니다. 「로봇까지」 탭에 3권 목차와 강의 코드 지도가 있습니다.",
     "trainer": "파이썬 코드의 꺼내는 순서를 연습하는 페이지입니다.",
     "midterm": "중간고사 예상문제 300문항의 「정답과 풀이」를 보충하고 증보한 페이지의 안내와 정답표입니다.",
@@ -1675,7 +1759,7 @@ STUDY_SECTIONS = {
 # A text-only deck with periods of its own can name one too: the part of a page that goes through the whole deck (the
 # two SLAM supplement decks, 2026-12-22). It gets no strip, and a day that used it as a whole links the part and,
 # after it, the periods.
-DECK_SECTIONS = {**{f"team{n}": ("team", f"day{n}") for n in range(1, 10)},
+DECK_SECTIONS = {**{f"team{n}": ("team", f"day{n}") for n in range(1, 17)},
                  **{deck: ("ch11", "slam12") for deck in ("slam12a", "slam12b")}}
 
 # Sessions taught from another version of the same deck: (deck, session) -> (deck, session) with the same content.
