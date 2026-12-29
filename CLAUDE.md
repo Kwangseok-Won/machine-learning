@@ -238,6 +238,9 @@ $PY -X utf8 test_roadmap.py     # last line ALL CHECKS PASSED
 node check/look.js out/ch17.html <empty scratch dir> --shots
 ```
 
+- All 58 lessons are in since 2026-12-29 (site version 66). The last twenty stand at the ends of the chapter pages `ch2`, `day2`, `ch4`, `ch5`, `ch7`, `ch8`, `ch9`, `ch11`, `ch12` and `ch13` as a section 「더 알아보기」 that holds only what the page lacked. `more/<page>.md` names the base page, the lessons and the `pointers:` (a line at the end of a section of the page that leads to the added part which goes on from there); `build.py` puts the section before the page's glossary and writes `out/<page>.html`, and `site/pages.json` takes that file as the page's `source`. So the class part of such a page is still changed in `robotics/<set>/`: build it there, then `roadmap/build.py <page>`, then the site (`site/rebuild_all.py` keeps this order).
+- A row of `terms.tsv` applies to every lesson of the kit: after adding one, build all pages. A link to an added part is `lesson:<id>#<part>`; after a merge run `site/anchors.py` before `test_roadmap.py`.
+- On 2026-12-29 three agents compared the 56 pages of the site with each other and a fourth tried to refute what they found (`workflow/handover/codex-1214/lessons/cross/`): a page that is right by itself can still contradict another. Do this again after a large addition.
 - The English code of chapter 17 is `robotics/en/17-reinforcement-learning/`. A class run differs from ours by the computer (five seeds, 46 percent on average on both): the page says so.
 
 ### The midterm practice set (`midterm/`)
@@ -272,7 +275,7 @@ Since 2026-12-10 (run `hbkb`, site version 43): the KB at https://wimblerobotics
 
 ```bash
 # hbkb/ (run from inside it); web/ is the git-ignored copy of the KB, fetched by tools/fetch_kb.py
-$PY -I -B -X utf8 tools/make_terms.py      # terms.json, terms.md (needs web/); last line OK
+$PY -I -B -X utf8 tools/make_terms.py      # terms.json, terms.md (needs web/; the pages it searches are KEYS in it); last line OK
 $PY -I -B -X utf8 tools/build_links.py <made> [<out dir>]   # links.json, links.md; <made> as in links.json
 # hbkb/page
 $PY -X utf8 build.py                       # ../out/hbkb.html; last line starts with OK
