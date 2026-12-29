@@ -202,7 +202,7 @@ command interface가 `position`이면 JTC는 계산한 목표 각도를 그대�
 @code code/ros2-control/interpolation.py | 세 점 사이를 직선과 3차 곡선으로 채우기
 @output code/ros2-control/interpolation.txt | 위 코드가 찍은 글
 
-[13장의 3차 스플라인](page:ch13#s19-2)은 길의 모양을 다듬는 곡선이었습니다. 여기의 3차 곡선은 시각이 정해진 두 점 사이를 채웁니다. 점에 시각을 매기는 일은 [13장의 시간 매기기](page:ch13#s19-4)에서 이미 끝났습니다. MoveIt 2의 기본 설정은 속도와 가속도까지 적어 보내므로 JTC는 5차 곡선으로 채웁니다.
+[13장의 3차 스플라인](page:ch13#s19-2)은 길의 모양을 다듬는 곡선이었습니다. 여기의 3차 곡선은 시각이 정해진 두 점 사이를 채웁니다. 점에 시각을 매기는 일은 [13장의 시간 매기기](page:ch13#s19-4)에서 이미 끝났습니다. MoveIt 2의 [기본 설정](lesson:trajectory-generation#moveit)은 속도와 가속도까지 적어 보내므로 JTC는 5차 곡선으로 채웁니다.
 
 움직이는 도중에 새 궤적이 오면 앞의 목표는 실패로 끝나고 새 궤적을 따릅니다. Lyrical의 JTC는 지금 가던 길에서 새 길로 속도가 끊기지 않게 이어 줍니다. 신경망(neural network)으로 만든 정책(policy)에는 위치만 적힌 [행동 덩어리(action chunk)](lesson:act#chunk)를 내는 것이 많습니다. 토픽으로 보내는 이런 점들을 부드러운 곡선으로 바꿔 주는 설정 `positions_upsampling`도 Lyrical에 있습니다. 기본값은 꺼짐입니다.
 

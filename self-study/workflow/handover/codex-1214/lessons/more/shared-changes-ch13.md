@@ -34,3 +34,13 @@
 - s19-4 > trajectory-generation-corner (stopping at every corner, and what it takes not to stop)
 - s20-3 > motion-planning-acm (the ten pairs of the checker)
 - s20-6 > motion-planning-moveit (its last paragraph names the steps of MoveIt 2)
+
+## Changes of the check (2026-12-29)
+
+- terms.tsv, converted.json, README.md, build.py, links.json, sources.md: not changed by the check.
+- STATE.md: only the section of ch13 (two sentences corrected, three points added).
+- This job's own files changed: the three lessons, their records (a section 5 in each), code/motion-planning/rrt_connect.py (the path now always runs from start to goal), code/path-planning/corridor.py and .txt (a fifth line), check/motion-planning.py, check/path-planning.py, the two figure scripts, figures corridor.svg and pipeline.svg.
+- `terms:` in the heads of the lessons (step=, padding=; padding=; layer=, damping=): those rows of the table explain another meaning, and the box of terms at the end showed it.
+- None of the links from other lessons leads to these three lessons yet, so none had to be moved (grep over lessons/, pages/, more/). Correction to the wishes above: the part is lesson:pid-control#time, page ch12 #pid-control-time.
+- The proposal under "pointers" was checked: all six parts exist and fit.
+- For the merge: chapter 9 brought its own row "voxel" into terms.tsv of the main checkout. Leave out the row of this job, or build.py stops on a word that stands twice.

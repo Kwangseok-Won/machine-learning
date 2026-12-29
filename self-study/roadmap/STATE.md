@@ -604,7 +604,8 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | `ch9`의 끝 (「더 알아보기」) | camera-geometry, lidar-perception, hand-eye-calibration | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch11`의 끝 (「더 알아보기」) | visual-slam, particle-filter, lidar-slam | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 4장 mujoco-sim. 5장 ros2-basics. 13장 motion-planning, trajectory-generation, path-planning. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
+| `ch13`의 끝 (「더 알아보기」) | motion-planning, trajectory-generation, path-planning | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| 있는 장 페이지의 끝 (「더 알아보기」) | 4장 mujoco-sim. 5장 ros2-basics. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
@@ -690,3 +691,16 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - MoveIt 2 2.15.2, TRAC-IK 2.2.0, pick_ik 1.1.3은 코드를 읽었고 돌리지 않았습니다. PickNik이 pick_ik를 더 쓰지 않는다고 알린 것은 2026년 9월의 README입니다. 판이 바뀌면 이 표부터 다시 봅니다.
 - 글을 쓰지 않은 쪽이 확인했습니다(2026-12-29). 고친 것: LeRobot의 자세 가중치 0.01은 제곱한 오차에 곱하는 수라서 우리 식으로는 0.1, 막힌 관절을 빼는 프로그램이 굳는 경우, `/compute_ik`는 `avoid_collisions`를 적어야 충돌을 본다는 말, 조건이 없던 일반적인 문장 몇 개. 두 기록의 5절에 있습니다.
 - 남은 것: 2장, 7장, 9장, 13장, 15장, 18장, 20장과 잇는 링크는 합친 뒤에 넣습니다. MoveIt 2와 풀이기들, 실제 팔에서는 돌리지 않았습니다. `check/look.js`가 1280 px에서 알리는 넓은 수식 열 곳은 모두 본문의 기호 설명(`<dt>`)이고 더한 절에는 없습니다.
+
+## 13장의 더 알아보기: motion-planning, trajectory-generation, path-planning (2026-12-28, 2026-12-29)
+
+- `more/ch13.md`가 세 강의를 13장 페이지(`robotics/ch13/page/ch13.html`)의 용어집 앞에 넣습니다. 무엇을 넣고 뺐는지는 강의마다 `check/<강의>.md`의 1절과 3절에 있습니다.
+- 강의의 그림은 하나도 쓰지 않았습니다. 강의의 팔(링크 1m 둘, 기둥 둘)이 수업의 팔과 달라서 숫자를 모두 수업의 팔과 장면으로 다시 냈습니다. 두 강의의 그림 여덟은 `check/motion-planning-figures.py`(NumPy)와 `check/path-planning-figures.py`(NumPy와 SciPy)가 그립니다. `convert.py`를 `--force`로 다시 돌리면 강의의 그림이 되살아나 시험이 멈춥니다.
+- 직접 쓴 코드 여섯: RRT-Connect와 RRT의 비교, 좁은 통로, 검사할 짝 고르기(`code/motion-planning/`), 부풀리기와 길, Hybrid-A*, 작은 행동 트리(`code/path-planning/`). 모두 5초 안에 끝나고 브라우저에서도 돕니다. `corridor.py`만 SciPy를 씁니다.
+- 판은 Lyrical에 풀린 MoveIt 2.15.2, OMPL 2.0.2, Nav2 1.5.4입니다. 강의에서 틀렸거나 Lyrical에서 달라진 것: OMPL의 RRT*는 기본으로 가까운 k개를 봄, Smac Hybrid-A*의 원호는 기본으로 셋, Hybrid-A*에는 가장 짧다는 보장이 없음, Nav2의 기본 행동 트리는 목표 4m 안에서 있던 길을 씀.
+- 수업 코드에서 찾은 것: `lab_scene.py`의 `CollisionChecker`는 받침과 손목의 짝을 보지 않습니다. 받침과 손목만 닿은 자세를 비었다고 답하고, 무작위 자세 10,000개에서 22번 그랬습니다. 수업의 길에는 영향이 없습니다. 글에 상자로 적었습니다.
+- 다시 볼 때: Lyrical의 MoveIt이나 Nav2가 새 판으로 풀리면 두 글의 판 번호와 `check/`의 4절을 고칩니다. ROS 2와 실제 로봇에서 돌린 것은 없습니다.
+- trajectory-generation(2026-12-29): 코드 셋(`code/trajectory-generation/`: 저크의 한계와 남은 흔들림, 첫 구간을 함께 가기와 따로 가기, 20차시의 길을 멈추지 않고 지나기)과 그림 넷(`check/trajectory-generation-figures.py`)을 새로 만들었습니다. 답은 PyPI의 `toppra` 0.6.11, `ruckig` 0.19.4와 견주어 같았습니다. 강의에서 틀린 것: 원호 안에서 한계선을 따라간다는 말, 2.59초(2.60초). 더한 것: 메시지의 scaling 값 0은 최대 속도라는 것, `ValidateSolution`은 0.1초 간격의 점만 본다는 것(motion-planning의 문장도 고침).
+- 뺀 것과 그 자리: 구성 공간(13장 16차시), 격자와 A*(17차시), 칸의 수와 PRM과 RRT(18차시), 지름길과 사다리꼴과 특이점(19차시), 여유의 크기(20차시), 관절 공간과 작업 공간의 길(15장 `classical-pick#path`), 점 사이를 채우는 곡선(7장 `ros2-control#spline`), 비용의 식(13장 18차시, 교안 navi3 77쪽), 제어기(14장 `path-tracking`).
+- 확인 끝(2026-12-29, 글을 쓰지 않은 쪽). 숫자를 모두 다른 코드로 다시 냈고, 기록 셋의 5절에 무엇을 고쳤는지 있습니다. 크게 고친 것: `maximum_waypoint_distance`는 ROS 1의 설정이고 MoveIt 2.15.2가 읽지 않음, 부풀린 띠가 넓어도 감쇠가 크면 길이 벽에 다시 붙음(처음 글은 띠의 넓이만 정한다고 적음), 복구의 순서에 대한 풀이, Pilz의 LIN에서는 scaling 값이 손끝의 속도에 곱해짐, 자동차 꼴 로봇은 `Spin`을 뺀 트리와 맞는 제어기가 필요함.
+- 이 절의 `step`, `padding`, `layer`, `damping`은 표의 뜻과 달라서 강의 머리의 `terms:`로 용어 상자에서 뺐습니다.
