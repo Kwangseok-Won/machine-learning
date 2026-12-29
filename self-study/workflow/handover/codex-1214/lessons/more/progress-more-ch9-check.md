@@ -8,3 +8,4 @@
 - sources re-opened: Zhang, CameraInfo, REP103/118, cameracalibrator, realsense, OpenCV hand-eye + calib, Tsai, Enebuse, moveit ros2, easy_handeye2, PP, PointPainting, VoxelNet, AB3DMOT, Autoware conf, VLP. links ok. next: edit lessons (script edit1.py), figures, plan check
 - edits applied (check2/edit1.py, edit2.py), figures seen in both themes (ok). waiting for lidar run log; next: numbers of 200/100 noises into lesson+record, records update, tests, look.js, base compare, leaks, STATE, shared-changes, join/
 - join/ written; waiting only for lidar run
+- all edits, records, check scripts done; test_roadmap run; next: look.js, base compare, leaks, STATE, shared-changes, report

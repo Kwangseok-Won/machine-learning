@@ -20,8 +20,9 @@ for a in ('more', *lessons): assert f'id="{a}"' in built, a
 # ---- site/pages.json
 P = R / 'site/pages.json'; s = P.read_text(encoding='utf-8'); d = json.loads(s); e = next(p for p in d['pages'] if p['key'] == KEY)
 assert e['source'] in (meta['base'], f'roadmap/out/{KEY}.html'), e['source']; e['source'] = f'roadmap/out/{KEY}.html'
-k = load(J / 'keywords.json') if (J / 'keywords.json').exists() else {}; words = k if isinstance(k, list) else k.get('keywords', []); add = '' if isinstance(k, list) else next((v for n, v in k.items() if n not in ('key', 'keywords') and isinstance(v, str)), '')
+k = load(J / 'keywords.json') if (J / 'keywords.json').exists() else {}; words = k if isinstance(k, list) else k.get('keywords', []); add = '' if isinstance(k, list) else k.get('summary_add', '')
 new = [w for w in words if w.lower() not in {x.lower() for x in e['keywords']} and not re.search('[\uac00-\ud7a3]', w)]; e['keywords'] += new
+if not add: print('NO summary_add; the proposal has', [n for n in k] if isinstance(k, dict) else 'a list')
 if add and add not in e['summary']: e['summary'] = e['summary'].rstrip() + ' ' + add
 write_like(P, d, s); print('pages.json:', len(new), 'keywords;', e['summary'][-160:])
 # ---- links and slide notes

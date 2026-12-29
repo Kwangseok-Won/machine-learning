@@ -440,6 +440,9 @@ dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
 /* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
    which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
 .rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm-on{margin:14px 0 18px;padding:9px 13px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:14.5px;line-height:1.7;max-width:none}
+.rm-on span{margin-right:8px;font-weight:600;color:var(--ink)}
+.rm-on a+a{margin-left:14px}
 .rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
 .rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
 .rm .where{font-size:13px;color:var(--ink-2)}
@@ -4707,7 +4710,7 @@ print(<span class="tok-s">"False alarms:"</span>, false_alarms)</code></pre></di
 <p>π0의 두 부분은 트랜스포머 하나에서 층마다 만납니다. Helix는 큰 부분이 장면과 지시를 숫자 묶음 하나로 정리해 작은 부분에 넘깁니다. GR00T N1의 구조는 <a href="#groot-two-systems">다음 절</a>에서 다룹니다.</p>
 </div></details>
 <div class="box slide"><p><strong>수업에서</strong> 교안은 VLA의 계산을 큰 모델 하나를 제어 주기(control period)마다 돌리는 것으로 적습니다(<a class="lab-deck-ref" href="../decks/learn4/index.html#p62" data-deck="learn4" data-deck-page="62">교안 62쪽</a>). OpenVLA에는 맞습니다. π0는 제어 주기가 20ms인데 추론은 0.5초마다 합니다. 25주기에 한 번입니다.</p></div>
-<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch14/index.html#driving-stack-modules" data-site-key="ch14" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch14/driving-stack-modules" data-site-path="ch14/index.html#driving-stack-modules">14장 3절: 모듈마다 다른 주기<span class="snav-out">새 탭</span></a><span class="salso-why">자율주행에서도 느린 계획이 궤적을 정하고 빠른 제어가 자주 따라갑니다. 1초에 10번과 0.03초마다 도는 두 모듈을 봅니다.</span></li></ul></aside>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch14/index.html#driving-stack-modules" data-site-key="ch14" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch14/driving-stack-modules" data-site-path="ch14/index.html#driving-stack-modules">14장 3절: 모듈마다 다른 주기<span class="snav-out">새 탭</span></a><span class="salso-why">자율주행에서도 느린 계획이 궤적을 정하고 빠른 제어가 자주 따라갑니다. 1초에 10번과 0.03초마다 도는 두 모듈을 봅니다.</span></li><li class="salso-item"><a class="salso-a" href="../ch12/index.html#pid-control-rate" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12/pid-control-rate" data-site-path="ch12/index.html#pid-control-rate">12장 더 알아보기: PID가 정책보다 빨라야 하는 까닭<span class="snav-out">새 탭</span></a><span class="salso-why">같은 이득을 1000Hz와 30Hz로 돌려 견줍니다. 단단히 붙잡는 관절은 30Hz에서 멈추지 못하고 흔들립니다.</span></li></ul></aside>
 <h3 id="pi0-training">넓게 배우고, 하나를 깊게 배우기<a class="snav-anchor" href="#pi0-training" aria-label="넓게 배우고, 하나를 깊게 배우기 링크" title="이 단원의 링크"></a></h3>
 <p>π0는 두 번 배웁니다. 먼저 여러 로봇과 여러 과제의 데이터를 섞어 사전학습(pretraining)을 합니다. 그다음 과제 하나의 꼼꼼한 시연으로 미세조정(fine-tuning)을 합니다. 논문은 뒤의 것을 post-training이라고도 부릅니다.</p>
 <figure class="lf" id="pi0-fig-train-recipe" style="--w:780px"><div class="lf-scroll"><svg role="img" aria-label="π0의 두 단계 학습. 왼쪽의 사전학습은 PaliGemma와 무작위 값의 action expert에서 출발해 직접 모은 로봇 7가지, 과제 68가지의 데이터로 배우고 공개 데이터는 학습의 9.1%입니다. 실수에서 돌아오는 법을 배웁니다. 오른쪽의 미세조정은 과제 하나의 꼼꼼한 시연으로, 쉬운 과제는 5시간, 어려운 과제는 100시간 이상입니다. 매끄럽고 빠르게 하는 법을 배웁니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 270" width="780" height="270">

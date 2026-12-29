@@ -440,6 +440,9 @@ dl.terms dd{margin:0;color:var(--ink-2);line-height:1.6}
 /* One adapted lesson. The rules stand under .rm and .lf, because the same lesson can go to the end of a chapter page,
    which brings the colours (--ink, --sheet, --rule, --accent, --note-soft ...) but not always these parts. */
 .rm h2 .en,.rm h3 .en{margin-left:10px;font-size:.62em;font-weight:400;color:var(--ink-2)}
+.rm-on{margin:14px 0 18px;padding:9px 13px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:14.5px;line-height:1.7;max-width:none}
+.rm-on span{margin-right:8px;font-weight:600;color:var(--ink)}
+.rm-on a+a{margin-left:14px}
 .rm .credit{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 12px;max-width:none}
 .rm .lede{font-size:17px;font-weight:600;margin:4px 0 14px}
 .rm .where{font-size:13px;color:var(--ink-2)}
@@ -3348,7 +3351,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <p>ANYmal C의 평지 보행 정책은 작은 신경망입니다. 몸의 상태와 속도 명령을 나타내는 숫자 48개가 들어갑니다. 뉴런(neuron)이 128, 64, 32개인 은닉층 셋을 지나, 관절 12개의 값이 0.02초마다 나옵니다. 이 출력은 연속된 숫자라서 행동마다 확률을 적을 수 없습니다. 대신 평균 <span class="nw">\(\mu\)(뮤)와</span> 표준편차 <span class="nw">\(\sigma\)(시그마)로</span> 정해지는 종 모양의 정규 분포에서 행동을 뽑습니다. 이런 정책을 <strong>가우시안 정책</strong>(Gaussian policy)이라고 합니다. 정규 분포를 가우시안 분포(Gaussian distribution)라고도 부르는 데서 온 이름입니다.</p>
 <p>legged_gym이 쓰는 PPO 구현은 rsl_rl입니다. 그 1.0.2판의 <code>ActorCritic</code>은 신경망의 출력 12개를 관절마다의 평균 <span class="nw">\(\mu_j\)로</span> 씁니다. <span class="nw">\(\sigma\)는</span> 신경망의 출력에 들어 있지 않습니다. 관절마다 하나씩 따로 둔 파라미터 12개라서 상태와 상관없습니다. legged_gym의 기본값 <code>init_noise_std = 1.0</code>에 따라 모두 1에서 시작하고, 다른 파라미터와 함께 학습합니다.</p>
 <p>학습하는 동안에는 0.02초에 한 번씩 관절마다 난수 <span class="nw">\(\epsilon_j\)(엡실론)를</span> 뽑습니다. 평균 0, 표준편차 1인 정규 분포에서 뽑습니다. 그리고 <span class="nw">\(a_j = \mu_j + \sigma_j \epsilon_j\)를</span> 행동으로 씁니다.</p>
-<p>legged_gym은 행동에 <code>action_scale = 0.5</code>를 곱하고 기본 자세의 관절 각도를 더해 목표 각도로 씁니다. 실제 로봇에서는 모터의 PD 제어기(PD controller)가 그 목표 각도를 토크(torque)로 바꿉니다. PD 제어기는 목표 각도와 지금 각도의 차이로 토크를 정하고, <a href="../ch12/index.html#s14">PID 제어</a>에서 볼 수 있습니다.</p>
+<p>legged_gym은 행동에 <code>action_scale = 0.5</code>를 곱하고 기본 자세의 관절 각도를 더해 목표 각도로 씁니다. 실제 로봇에서는 모터의 PD 제어기(PD controller)가 그 목표 각도를 토크(torque)로 바꿉니다. PD 제어기는 목표 각도와 지금 각도의 차이로 토크를 정하고, <a href="../ch12/index.html#s14-3">PID 제어</a>에서 볼 수 있습니다.</p>
 <p>그래서 <span class="nw">\(\sigma = 1\)인</span> 학습 초기에는 목표 각도가 평균 둘레로 표준편차 <span class="nw">\(0.5 \times 1 = 0.5\)rad(약</span> 28.6°)만큼 흩어집니다. 이 흔들림이 연속된 행동의 탐험입니다. 왼쪽 앞다리 무릎의 기본 각도는 −0.8rad입니다. 신경망이 예를 들어 <span class="nw">\(\mu = 0.2\)를</span> 냈을 때의 한 걸음은 아래와 같습니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col">단계</th><th scope="col">계산</th><th scope="col">값</th></tr></thead>
