@@ -762,7 +762,7 @@ window.MathJax = {
 </div></details>
 <details class="fold"><summary>심화: 시뮬레이션의 기록 주기</summary><div class="inner">
 <p>시연을 실물 팔 대신 시뮬레이션에서 모을 때의 이야기입니다. 시뮬레이션은 시간을 같은 크기로 잘게 잘라 한 칸씩 계산합니다. 프레임 간격이 이 칸의 배수가 아니면 기록한 시각이 어긋납니다.</p>
-<p>MuJoCo Menagerie의 <span class="nw">SO-101</span> 모델은 한 칸이 5ms입니다. 30fps의 프레임 하나는 33.3ms라서 <span class="nw">\(33.3 \div 5 \approx 6.67\)칸이고,</span> 정수로 떨어지지 않습니다. 프레임마다 6칸만 계산하면 300프레임이 기록에는 <span class="nw">\(300 \div 30 = 10\)초로</span> 적힙니다. 시뮬레이션은 <span class="nw">\(300 \times 6 \times 5 = 9000\)ms,</span> 곧 9초만 나아갑니다. 이 행동을 실물 팔에 30fps로 다시 보내면 9초짜리 움직임에 10초가 걸립니다.</p>
+<p>MuJoCo Menagerie의 <span class="nw">SO-101</span> 모델은 한 칸이 5ms입니다. 30fps의 프레임 하나는 33.3ms라서 <span class="nw">\((1000/30) \div 5 \approx 6.67\)칸이고,</span> 정수로 떨어지지 않습니다. 프레임마다 6칸만 계산하면 300프레임이 기록에는 <span class="nw">\(300 \div 30 = 10\)초로</span> 적힙니다. 시뮬레이션은 <span class="nw">\(300 \times 6 \times 5 = 9000\)ms,</span> 곧 9초만 나아갑니다. 이 행동을 실물 팔에 30fps로 다시 보내면 9초짜리 움직임에 10초가 걸립니다.</p>
 <figure class="lf" id="teleop-dataset-fig-sim-steps" style="--w:600px"><div class="lf-scroll"><svg role="img" aria-label="프레임 하나의 시간. 30fps의 33.3ms를 5ms 칸으로 채우면 6칸이 30ms에서 멈춰 3.3ms가 모자랍니다. 25fps의 40ms는 8칸으로 정확히 채워집니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 262" width="600" height="262">
 <rect x="1" y="1" width="598" height="260" rx="12" fill="var(--lf-bg)" stroke="var(--lf-line)"/>
 <text x="20" y="70" fill="var(--lf-text)" font-size="13" text-anchor="start">30fps, 6칸</text>
@@ -6242,7 +6242,7 @@ window.MathJax = {
 <p>과제가 열 배가 되면 시연과 학습 시간도 열 배가 됩니다. 그동안 로봇은 새 과제를 하지 못합니다.</p>
 <div class="box slide"><p><strong>수업에서</strong> 수업의 정책(policy)은 상자 하나를 집어 정해진 자리에 놓는 일을 배웁니다. 시연 200개로 배운 정책이 처음 보는 상자 위치 50곳에서 모두 성공합니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="18">교안 18쪽</span>). 할 줄 아는 일은 그 하나뿐입니다. 수업은 여기서 말로 시키는 로봇으로 넘어갑니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="42">교안 42쪽</span>). 사진과 말을 받아 행동을 내는 모델인 VLA도 새 로봇에서 쓰려면 그 로봇의 시연으로 미세조정합니다(<span class="lab-deck-ref" data-deck="learn4" data-deck-page="62">교안 62쪽</span>). 이 절은 같은 문제를 푸는 다른 길입니다.</p></div>
 <h3 id="in-context-imitation-context">예시를 입력으로 넣기</h3>
-<p>과제의 정보를 가중치 대신 입력에 넣을 수 있다면, 새 과제가 생겨도 가중치를 고칠 필요가 없습니다. 큰 언어 모델(language model)이 이렇게 합니다. "사과 → apple, 고양이 → cat, 책상 → ?"처럼 예시 몇 개를 물음 앞에 붙이면, 번역을 따로 가르치지 않아도 예시의 규칙을 따라 "desk"라고 답합니다. 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/14-llm-lora.md" target="_blank" rel="noopener">14.4절</a>에도 예시를 보여 주며 묻는 방법이 나옵니다.</p>
+<p>과제의 정보를 가중치 대신 입력에 넣을 수 있다면, 새 과제가 생겨도 가중치를 고칠 필요가 없습니다. 큰 언어 모델(language model)이 이렇게 합니다. "사과 → apple, 고양이 → cat, 책상 → ?"처럼 예시 몇 개를 물음 앞에 붙이면, 번역을 따로 가르치지 않아도 예시의 규칙을 따라 "desk"라고 답합니다. 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/14-llm-lora.md#144-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%B1%84%ED%8C%85-%ED%85%9C%ED%94%8C%EB%A6%BF" target="_blank" rel="noopener">14.4절</a>에도 예시를 보여 주며 묻는 방법이 나옵니다.</p>
 <p>물음과 함께 넣는 예시를 <strong>context</strong>라고 합니다. 가중치를 고치지 않고 context만 보고 새 일을 하는 것이 <strong>in-context learning</strong>입니다. 예시가 하나면 one-shot, 몇 개면 few-shot이라고 부릅니다. 로봇의 시연을 context로 넣는 것이 in-context imitation learning입니다. 앞으로는 줄여서 ICIL이라고 적겠습니다.</p>
 <p>가중치가 그대로인데 하는 일이 어떻게 바뀔까요? 가장 작은 예를 봅시다. 물체와 집게(gripper)가 자 위에 한 줄로 놓여 있습니다. 규칙은 하나입니다. "시연에서 집게가 물체에서 얼마나 떨어져 멈췄는지 보고, 지금의 물체에서도 그만큼 떨어진 곳으로 갑니다." 이 규칙에 시연 두 개를 하나씩 넣어 봅니다.</p>
 <div class="tbl"><table>

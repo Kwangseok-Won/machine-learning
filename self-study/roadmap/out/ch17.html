@@ -771,7 +771,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 </ol>
 <p>마지막 줄의 4는 옛 평균이고, <span class="nw">\(\frac{0 - 4}{4}\)는</span> 차이 <span class="nw">\((0 - 4)\)의</span> <span class="nw">\(\frac{1}{4}\)입니다.</span> 어느 <span class="nw">\(n\)에서나</span> 똑같이 바꿔 쓸 수 있으므로, 이렇게 고쳐 간 값은 언제나 보통의 평균과 같습니다. <span class="nw">\(n\)이</span> 커질수록 같은 차이에도 조금만 옮깁니다. 이미 많은 표본이 쌓인 평균은 새 표본 하나로 크게 흔들리지 않아야 하기 때문입니다.</p>
 </div></details>
-<div class="box slide"><p><strong>수업에서</strong> bandit은 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/01-what-is-ml.md" target="_blank" rel="noopener">1.3절</a>에 먼저 나왔습니다. 당첨 확률이 0.3, 0.5, 0.7인 뽑기 기계 세 대를 1000번 누르는 예입니다. 대부분은 지금까지 당첨률이 가장 높은 기계를, 열 번에 한 번쯤은 아무 기계나 눌렀습니다. 그 결과 1000번 가운데 885번을 가장 좋은 기계에 썼습니다. 이번 장의 교안은 bandit을 따로 다루지 않고, 같은 생각을 Q-러닝의 코드에 씁니다(<span class="lab-deck-ref" data-deck="learn3c" data-deck-page="37">교안 37쪽</span>).</p></div>
+<div class="box slide"><p><strong>수업에서</strong> bandit은 교재 2권 <a href="https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/01-what-is-ml.md#13-%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%EC%9D%98-%EC%84%B8-%EA%B0%88%EB%9E%98" target="_blank" rel="noopener">1.3절</a>에 먼저 나왔습니다. 당첨 확률이 0.3, 0.5, 0.7인 기계 세 대 중 하나를 골라 누르는 일을 1000번 반복합니다. 세 대를 모두 한 번 이상 눌러 볼 때까지는 매번 세 대 중에서 무작위로 고릅니다. 그 뒤에는 10%의 확률로 무작위로 고르고, 나머지 경우에는 지금까지 당첨률이 가장 높은 기계를 고릅니다. 난수 시드(seed)를 0으로 둔 교재 예제에서 가장 좋은 기계를 고른 횟수는 885번입니다. 세 기계에서 당첨된 횟수의 합은 672번입니다. 이번 장의 교안은 bandit을 따로 다루지 않고, 같은 생각을 Q-러닝의 코드에 씁니다(<span class="lab-deck-ref" data-deck="learn3c" data-deck-page="37">교안 37쪽</span>).</p></div>
 <h4 id="bandit-mdp-greedy">greedy와 탐험</h4>
 <p>추정값이 생겼을 때 가장 단순한 방법은 추정값이 가장 큰 arm을 고르는 것입니다. 지금 아는 것 가운데 가장 좋은 쪽을 고르는 일을 <strong>활용</strong>(exploitation)이라 하고, 활용만 하는 방법을 <strong>greedy</strong>라고 합니다.</p>
 <p>greedy에는 함정이 있습니다. 처음에 기계 A와 B를 한 번씩 당겼더니 A는 동전 1개를 주고 B는 0개를 줬다고 합시다. 그러면 <span class="nw">\(Q(A) = 1\),</span> <span class="nw">\(Q(B) = 0\)입니다.</span></p>
@@ -3236,7 +3236,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <div class="tbl"><table>
 <thead><tr><th scope="col"><span class="nw">\(\theta\)의</span> 변화</th><th scope="col">\(\pi_\theta(B)\)</th><th scope="col">\(\pi_\theta(A)\)</th><th scope="col">A의 확률이 몇 배가 되었나</th></tr></thead>
 <tbody>
-<tr><td>\(0 \to 1\)</td><td>\(0.5 \to 0.7311\)</td><td>\(0.5 \to 0.2689\)</td><td>\(0.2689 \div 0.5 = 0.5379\)</td></tr>
+<tr><td>\(0 \to 1\)</td><td>\(0.5 \to 0.7311\)</td><td>\(0.5 \to 0.2689\)</td><td>\(0.268941 \div 0.5 \approx 0.5379\)</td></tr>
 <tr><td>\(4 \to 5\)</td><td>\(0.9820 \to 0.9933\)</td><td>\(0.0180 \to 0.0067\)</td><td>0.3721</td></tr>
 </tbody></table></div>
 <figure class="lf" id="ppo-fig-sigmoid-steps" style="--w:680px"><div class="lf-scroll"><svg role="img" aria-label="θ를 0에서 1로, 4에서 5로 똑같이 1씩 옮긴 모습. 뒤의 경우 B의 확률은 0.0113만 오르지만 A의 확률은 0.3721배가 됩니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340">
@@ -3294,12 +3294,12 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <p>같은 자료로 여러 번 고치려면 두 정책을 구분해야 합니다. 자료를 모을 때 쓴 파라미터를 <span class="nw">\(\theta_\text{old}\),</span> 지금 고치고 있는 파라미터를 <span class="nw">\(\theta\)라고</span> 합시다. 표본(sample) 하나에서 고른 행동을 새 정책이 고를 확률을, 옛 정책이 고를 확률로 나눈 값이 <strong>확률 비율</strong>(probability ratio)입니다.</p>
 <div class="math">\[r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_\text{old}}(a_t \mid s_t)}\]</div>
 <p><span class="nw">\(a_t\)는</span> <span class="nw">\(t\)번째</span> 표본에서 고른 행동이고, <span class="nw">\(s_t\)는</span> 그때의 상태입니다. 글자 <span class="nw">\(r\)은</span> 보상과 상관없습니다. 이 절에서 비율은 늘 <span class="nw">\(r_t(\theta)\)처럼</span> 괄호를 붙여 적고, 보상은 <span class="nw">\(r_{t+1}\)로</span> 적습니다. <span class="lab-deck-ref" data-deck="learn3c" data-deck-page="145">교안 145쪽</span>도 비율을 <span class="nw">\(r\)로</span> 적습니다.</p>
-<p><span class="nw">\(\theta_\text{old} = 0\)으로</span> 자료를 모았고, 몇 번 고쳐 <span class="nw">\(\theta = 0.5\)가</span> 되었다면 비율은 아래와 같습니다.</p>
+<p><span class="nw">\(\theta_\text{old} = 0\)으로</span> 자료를 모았고, 몇 번 고쳐 <span class="nw">\(\theta = 0.5\)가</span> 되었다면 비율은 아래와 같습니다. 비율을 계산할 때는 표의 새 확률보다 자릿수를 더 남깁니다.</p>
 <div class="tbl"><table>
 <thead><tr><th scope="col">행동</th><th class="n" scope="col">옛 확률</th><th class="n" scope="col">새 확률</th><th scope="col">비율</th></tr></thead>
 <tbody>
-<tr><td>A</td><td class="n">0.5</td><td class="n">0.3775</td><td>\(0.3775 \div 0.5 = 0.7551\)</td></tr>
-<tr><td>B</td><td class="n">0.5</td><td class="n">0.6225</td><td>\(0.6225 \div 0.5 = 1.2449\)</td></tr>
+<tr><td>A</td><td class="n">0.5</td><td class="n">0.3775</td><td>\(0.377541 \div 0.5 \approx 0.7551\)</td></tr>
+<tr><td>B</td><td class="n">0.5</td><td class="n">0.6225</td><td>\(0.622459 \div 0.5 \approx 1.2449\)</td></tr>
 </tbody></table></div>
 <figure class="lf" id="ppo-fig-ratio-bars" style="--w:640px"><div class="lf-scroll"><svg role="img" aria-label="θ_old = 0인 옛 정책은 A와 B가 0.5씩이고, θ = 0.5인 새 정책은 A가 0.3775, B가 0.6225입니다. 비율은 A가 0.7551, B가 1.2449입니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
 <rect x="1" y="1" width="638" height="318" rx="12" fill="var(--lf-bg)" stroke="var(--lf-line)"/>
@@ -3740,7 +3740,7 @@ seed 4 with the nudge: success rate of 20 test episodes 30%</code></pre></div>
 <tr><td><span class="nw">\(\lambda = 0.95\)인</span> 이점</td><td class="n">0.212</td><td class="n">0.202</td><td class="n">0.095</td><td class="n">0.1</td></tr>
 <tr><td><span class="nw">\(\lambda = 1\)인</span> 이점</td><td class="n">0.229</td><td class="n">0.21</td><td class="n">0.1</td><td class="n">0.1</td></tr>
 </tbody></table></div>
-<p>둘째 걸음의 <span class="nw">\(\delta\)는</span> <span class="nw">\(0 + 0.9 \times 0.8 - 0.6 = 0.12\)입니다.</span> <span class="nw">\(\lambda = 0.95\)의</span> 줄은 <span class="nw">\(\gamma\lambda = 0.9 \times 0.95 = 0.855\)를</span> 곱해 가며 뒤에서부터 쌓습니다. 넷째가 0.1이고, 셋째는 <span class="nw">\(0.01 + 0.855 \times 0.1 = 0.0955\)입니다.</span> 둘째는 <span class="nw">\(0.12 + 0.855 \times 0.0955 \approx 0.2017\),</span> 첫째는 <span class="nw">\(0.04 + 0.855 \times 0.2017 \approx 0.2124\)입니다.</span></p>
+<p>둘째 걸음의 <span class="nw">\(\delta\)는</span> <span class="nw">\(0 + 0.9 \times 0.8 - 0.6 = 0.12\)입니다.</span> <span class="nw">\(\lambda = 0.95\)의</span> 줄은 <span class="nw">\(\gamma\lambda = 0.9 \times 0.95 = 0.855\)를</span> 곱해 가며 뒤에서부터 쌓습니다. 넷째가 0.1이고, 셋째는 <span class="nw">\(0.01 + 0.855 \times 0.1 = 0.0955\)입니다.</span> 둘째는 <span class="nw">\(0.12 + 0.855 \times 0.0955 = 0.2016525\),</span> 첫째는 \(0.04 + 0.855 \times 0.2016525 \approx 0.2124\)입니다.</p>
 <p>보상은 넷째 걸음에만 있는데도, <span class="nw">\(\lambda\)를</span> 키울수록 앞 걸음의 이점이 커집니다. 뒤의 좋은 소식이 앞의 행동까지 전해지는 것입니다. <span class="nw">\(\lambda = 1\)의</span> 줄은 실제로 받은 할인된 보상 합에서 가치를 뺀 값이고, 수업은 <span class="nw">\(G - V\)로</span> 적습니다. 식은 <span class="lab-deck-ref" data-deck="learn3c" data-deck-page="144">교안 144쪽</span>에 있습니다. 거기서는 걸음 <span class="nw">\(t\)의</span> 행동 바로 뒤에 받은 보상을 <span class="nw">\(r_t\)로</span> 적습니다. 이 절의 <span class="nw">\(r_{t+1}\)과</span> 같은 보상입니다.</p>
 <h4 id="ppo-lambda">λ를 얼마로 둘까</h4>
 <p>PPO 논문의 MuJoCo와 Atari(비디오 게임) 실험은 모두 <span class="nw">\(\gamma = 0.99\),</span> <span class="nw">\(\lambda = 0.95\)를</span> 썼습니다. legged_gym과 Isaac Lab의 보행 설정도, 수업의 PPO도 같은 값입니다. <span class="nw">\(\gamma\lambda = 0.9405\)라서</span> 10걸음 뒤의 <span class="nw">\(\delta\)는</span> <span class="nw">\(0.9405^{10} \approx 0.54\)배로,</span> 50걸음 뒤의 <span class="nw">\(\delta\)는</span> 약 0.047배로 칩니다. 수업은 이것을 약 17걸음 앞까지 주로 본다고 적습니다. <span class="nw">\(1 \div (1 - 0.9405) \approx 17\)입니다(</span><span class="lab-deck-ref" data-deck="learn3c" data-deck-page="72">교안 72쪽</span>). GAE 논문의 저자들은 수레에 막대를 세우는 실험에서 <span class="nw">\(\gamma\)가</span> 0.96에서 0.99, <span class="nw">\(\lambda\)가</span> 0.92에서 0.99일 때 결과가 가장 좋았다고 적었습니다.</p>

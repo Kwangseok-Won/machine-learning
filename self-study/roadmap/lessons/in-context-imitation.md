@@ -38,7 +38,7 @@ ACT와 확산 정책은 시연의 관측(observation)과 행동(action)을 입�
 
 ### 예시를 입력으로 넣기 {#in-context-imitation-context}
 
-과제의 정보를 가중치 대신 입력에 넣을 수 있다면, 새 과제가 생겨도 가중치를 고칠 필요가 없습니다. 큰 언어 모델(language model)이 이렇게 합니다. "사과 → apple, 고양이 → cat, 책상 → ?"처럼 예시 몇 개를 물음 앞에 붙이면, 번역을 따로 가르치지 않아도 예시의 규칙을 따라 "desk"라고 답합니다. 교재 2권 [14.4절](https://github.com/Kwangseok-Won/python-book/blob/main/manuscript-vol2/chapters/14-llm-lora.md)에도 예시를 보여 주며 묻는 방법이 나옵니다.
+과제의 정보를 가중치 대신 입력에 넣을 수 있다면, 새 과제가 생겨도 가중치를 고칠 필요가 없습니다. 큰 언어 모델(language model)이 이렇게 합니다. "사과 → apple, 고양이 → cat, 책상 → ?"처럼 예시 몇 개를 물음 앞에 붙이면, 번역을 따로 가르치지 않아도 예시의 규칙을 따라 "desk"라고 답합니다. 교재 2권 [14.4절](book2:14.4)에도 예시를 보여 주며 묻는 방법이 나옵니다.
 
 물음과 함께 넣는 예시를 **context**라고 합니다. 가중치를 고치지 않고 context만 보고 새 일을 하는 것이 **in-context learning**입니다. 예시가 하나면 one-shot, 몇 개면 few-shot이라고 부릅니다. 로봇의 시연을 context로 넣는 것이 in-context imitation learning입니다. 앞으로는 줄여서 ICIL이라고 적겠습니다.
 

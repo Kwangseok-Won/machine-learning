@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,7 +26,7 @@ import count_terms  # noqa: E402
 import figures  # noqa: E402
 import korean  # noqa: E402
 import render  # noqa: E402
-from links import Links  # noqa: E402
+from links import Links, heading_anchor  # noqa: E402
 from render import Lesson, LessonError, Renderer  # noqa: E402
 from terms import Terms  # noqa: E402
 
@@ -299,6 +300,9 @@ def test_pages() -> None:
         ok(out.is_file() and out.read_text(encoding="utf-8") == page, f"{out.name} is not built from the present sources (python build.py)")
         for key, anchor in re.findall(r'href="\.\./([a-z0-9]+)/index\.html(?:#([^"]+))?"', page):
             ok((key in keys and (not anchor or f'id="{anchor}"' in (HERE / "out" / f"{key}.html").read_text(encoding="utf-8"))) or (key in anchors and (not anchor or anchor in {a["id"] for a in anchors[key]["anchors"]})), f"{out.name}: ../{key}/#{anchor}")
+        for href, volume, section in re.findall(r'href="([^"]*/python-book/blob/main/manuscript-vol([23])/chapters/[^" ]*)"[^>]*>(\d+\.\d+)절</a>', page):
+            expected = LINKS.book_href(section, "book2" if volume == "2" else "book")
+            same(unquote(href), unquote(expected), f"{out.name}: link to section {section} of volume {volume}")
         refs = re.findall(r'<span class="lab-deck-ref" data-deck="([^"]+)" data-deck-page="(\d+)">([^<]*)</span>', page)
         ok(bool(refs) or "\nbook2: " in path.read_text(encoding="utf-8"), f"{out.name}: slides are named")
         for deck, number, label in refs:
@@ -319,6 +323,17 @@ def test_subject_page() -> None:
     """A page on a subject that is no chapter of the class: its own title, the chapters of volume 2 in place of the class."""
     same(LINKS.book_href("12.1", "book2").rpartition("/")[2].partition("#")[0], "12-transformer.md", "a section of volume 2")
     ok(LINKS.book_href("12.1", "book2") != LINKS.book_href("12.1"), "the volumes are kept apart")
+    same(unquote(heading_anchor("v = J q̇")), "v--j-q̇", "GitHub retains combining marks")
+    # GitHub removes circled digits and superscripts but preserves both surrounding spaces.
+    for place, fragment in {
+        "3.8": "38-회귀-모델-평가하기-mae-rmse-r",
+        "7.4": "74-직접-만든-dataset--csv-파일",
+        "7.5": "75-직접-만든-dataset--이미지-폴더",
+        "13.3": "133-토큰화--글자와-어절",
+        "13.4": "134-토큰화--형태소-분석",
+        "13.5": "135-토큰화--서브워드",
+    }.items():
+        same(unquote(LINKS.book_href(place, "book2").partition("#")[2]), fragment, f"GitHub heading for {place}")
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "deep.md"
 
