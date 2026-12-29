@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-29T01:23Z
-- now: the claude.ai site is still at version 64; version 66 is built and tested (45 files to send) and goes up when the browser check of its 32 changed pages has passed. The records for version 66 (HANDOFF.md, CLAUDE.md, site/REVIEW.md) are written ahead of it. Then the end of this run. GitHub Pages is published from main by the PC's side
+- last update (UTC): 2026-12-29T02:13Z
+- now: the claude.ai site is at version 66 (1798510029-fd5d) with all 58 lessons of the Robotics Roadmap; pull request 31 into main carries the same. Left: the last look at the controls of the changed pages and the end of this run. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -159,3 +159,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-29T00:52Z, watcher session: chapters 3, 8 and 13 have what they lacked from eight lessons (each checked by an agent that wrote none of it); mended on the way: chapter 13 named DWB as Nav2's default controller (MPPI in Lyrical), chapter 6 sent the reader to chapter 7 for link lengths. Static tests 151,013, 77,483 and 78 passed; chapter 11 passed in the browser
 - 2026-12-29T01:20Z, watcher session: chapters 4 and 5 are in: all 58 lessons of the Robotics Roadmap stand on our pages. Three readers compared the 56 pages with each other, a fourth tried to refute their 24 findings; all held and are mended (four of them concern a real arm). Static tests 151,602, 77,483 and 78 passed; chapters 3, 8 and 13 passed in the browser
 - 2026-12-29T01:23Z, watcher session: records written ahead for site version 66; the browser check of every changed page is running; 88 Python examples of chapters 4 and 5 run in the browser
+- 2026-12-29T02:13Z, watcher session: site version 66 is up on claude.ai: 45 files sent, all 491 served files have the sha256 of the build. Before it the browser check of 33 changed pages passed in seven groups, and the twelve 3D views of chapter 13 in four screens. A source note of the PC (Hermes) about a new deck, the first day of day 5, stands in HANDOFF.md; the PDF is not in the course repository yet, so no link was moved
