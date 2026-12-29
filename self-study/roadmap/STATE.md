@@ -599,13 +599,14 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 | 새 페이지 `transformer`(트랜스포머) | tokenizer, transformer, gpt, vit | 페이지에 넣고 확인 끝(2026-12-28, 직접 쓴 `transformer-guide`와 함께). 넣음 (판 64) |
 | `ch2`의 끝 (「더 알아보기」) | vectors-matrices, transforms | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `day2`의 끝 (「더 알아보기」) | forward-kinematics, inverse-kinematics | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch4`의 끝 (「더 알아보기」) | mujoco-sim | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
+| `ch5`의 끝 (「더 알아보기」) | ros2-basics | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch7`의 끝 (「더 알아보기」) | ros2-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch8`의 끝 (「더 알아보기」) | derivatives, probability, kalman-filter | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch9`의 끝 (「더 알아보기」) | camera-geometry, lidar-perception, hand-eye-calibration | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch11`의 끝 (「더 알아보기」) | visual-slam, particle-filter, lidar-slam | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch12`의 끝 (「더 알아보기」) | pid-control | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
 | `ch13`의 끝 (「더 알아보기」) | motion-planning, trajectory-generation, path-planning | 그 페이지에 없던 부분만 넣고 확인 끝 (판 66) |
-| 있는 장 페이지의 끝 (「더 알아보기」) | 4장 mujoco-sim. 5장 ros2-basics. | 하는 중. 그 페이지에 없는 것만 절로 더하고, 이미 있는 것은 그 절로 가는 링크를 적습니다 |
 
 사이트 한 판에는 파일이 511개까지 들어갑니다. 「더 알아보기」는 있던 페이지에 들어가므로 파일이 늘지 않습니다. 교안이 더 오면 그림 교안의 쪽 그림 묶음을 합쳐 자리를 만듭니다.
 
@@ -704,3 +705,20 @@ LeRobot의 판이 바뀌면 안전 부분을 다시 읽어야 합니다. 행 번
 - 뺀 것과 그 자리: 구성 공간(13장 16차시), 격자와 A*(17차시), 칸의 수와 PRM과 RRT(18차시), 지름길과 사다리꼴과 특이점(19차시), 여유의 크기(20차시), 관절 공간과 작업 공간의 길(15장 `classical-pick#path`), 점 사이를 채우는 곡선(7장 `ros2-control#spline`), 비용의 식(13장 18차시, 교안 navi3 77쪽), 제어기(14장 `path-tracking`).
 - 확인 끝(2026-12-29, 글을 쓰지 않은 쪽). 숫자를 모두 다른 코드로 다시 냈고, 기록 셋의 5절에 무엇을 고쳤는지 있습니다. 크게 고친 것: `maximum_waypoint_distance`는 ROS 1의 설정이고 MoveIt 2.15.2가 읽지 않음, 부풀린 띠가 넓어도 감쇠가 크면 길이 벽에 다시 붙음(처음 글은 띠의 넓이만 정한다고 적음), 복구의 순서에 대한 풀이, Pilz의 LIN에서는 scaling 값이 손끝의 속도에 곱해짐, 자동차 꼴 로봇은 `Spin`을 뺀 트리와 맞는 제어기가 필요함.
 - 이 절의 `step`, `padding`, `layer`, `damping`은 표의 뜻과 달라서 강의 머리의 `terms:`로 용어 상자에서 뺐습니다.
+
+## 4장의 더 알아보기: mujoco-sim (2026-12-29)
+
+- `more/ch4.md`가 4장 페이지(`robotics/ch4/page/mujoco.html`)의 용어집 앞에 강의 `mujoco-sim`을 넣습니다. MuJoCo의 수는 모두 수업의 4.0.1판으로 다시 구했습니다. 기록은 `check/mujoco-sim.md`, 실행은 `check/mujoco-sim_run.py`와 `check/mujoco-sim_runs.txt`입니다.
+- 넣은 것: 두 관절의 질량 행렬, armature, 두 모양의 접촉 설정이 섞이는 법, 시간 상수와 걸음 간격(`refsafe`), `condim`과 마찰의 세 숫자, Menagerie의 SO-101 모델과 MuJoCo 문서가 바꾸라고 권하는 기본값, 주기 셋을 걸음으로 세기, 모델에 없는 것의 표.
+- 뺀 것과 그 자리: 떨어지는 상자와 적분법(4장 14, 15, 17차시), 비탈과 마찰 한계(4장 15차시와 `cone`), 집은 큐브(`cone` 6절, 15장 `grasping`), 처짐과 중력 보상(4장 16차시, 12.9절), 무작위화와 system identification(20장).
+- 강의와 달라진 것: 시간 상수를 반으로 줄여도 깊이가 4분의 1이 되지 않는 까닭은 바닥의 값과 평균이 되기 때문입니다. 마찰의 큰 쪽을 쓰는 규칙은 `priority`가 같을 때만 맞습니다. URDF와 MJCF의 팔은 같고 손끝의 점만 옮겨져 있습니다.
+- 글을 쓰지 않은 쪽이 확인했습니다. 고친 것: 한 걸음에 도는 각도(3.8°는 관절의 감쇠를 뺀 값이라 0.47°와 1.13°로), 구르는 공과 비껴 집은 막대의 실행 조건, `discrete`의 흔들림 폭, 0.17°가 멈춰 있는 팔의 값이라는 것. 더한 것: 30° 목표를 한 번에 주면 4.6°를 지나친다는 실행, 접촉의 깊이가 무게와 무관하다는 말의 조건.
+- 남은 것: 본문의 문장 셋(접촉의 까닭을 모른다는 15차시의 문장, 무거운 공이라 더 파고들었다는 15차시의 문장, 용수철은 걸음을 줄이는 길뿐이라는 17차시와 문제 20)은 주 세션이 정합니다. 실물 팔과 뷰어로는 해 보지 않았습니다. Menagerie가 SO-101의 이득이나 사이트를 바꾸면 수를 다시 봅니다(커밋 `0b8773a`).
+
+## 5장의 더 알아보기: ros2-basics (2026-12-29)
+
+- `more/ch5.md`가 5장 페이지(`robotics/ch5/page/ros2.html`)의 용어집 앞에 강의 `ros2-basics`를 넣습니다. 강의는 Jazzy를 설명하고 수업은 Lyrical을 쓰므로 Lyrical 가지의 문서와 코드에서 다시 읽었습니다. ROS 2의 명령은 돌리지 않았고, 글의 첫머리에 그렇게 적었습니다. 기록은 `check/ros2-basics.md`입니다.
+- 넣은 것: 토픽이 1초에 나르는 양, 압축한 사진과 패킷, 깊이와 밀린 사진의 나이, `ROS_AUTOMATIC_DISCOVERY_RANGE`, `ROS_DOMAIN_ID`의 포트, Zenoh, 증상에서 시작하는 명령의 표.
+- 뺀 것과 그 자리: 노드, 토픽, 서비스, 액션, 파라미터, launch, QoS의 표, executor, 시뮬레이션 시간, bag(5장 19~23차시), ros2_control(7장), tf2(6장, 2장 `transforms`), 밀린 타이머(7장 `ros2-control#timing`, 12장 `pid-control#late`).
+- 글을 쓰지 않은 쪽이 확인했습니다. 고친 것: 명령줄에서 보인다고 내 노드의 이름과 타입까지 맞는 것은 아니라는 점(표, 설명, 문제 2). 더한 것: 컨테이너에서 `LOCALHOST`가 뜻하는 범위, intra-process communication이 C++ 노드의 기능이라는 것, 수업의 컨테이너에서 Zenoh를 깔 때의 조건.
+- 남은 것: 두 컴퓨터, WSL의 mirrored, Zenoh의 라우터는 학습자 PC에서 해 볼 수 있습니다. `LOCALHOST`로 띄운 두 컨테이너가 서로 보지 못한다는 말은 문서에서 이끌어 낸 것이라, 해 보면 확인됩니다.

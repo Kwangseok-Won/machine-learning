@@ -9,3 +9,5 @@
 - Next: ch5 (ros2-basics): sources at the Lyrical branch, convert.py, text. Do not rm with wildcards (blocked): write into fresh folders.
 - ch5: ros2-basics text, 3 figures, 2 programs, more/ch5.md written. Next: build clean, look, check record
 - ch5: check/ros2-basics.py written; record .md next, then tests
+- ch5 FINISHED: more/ch5.md, lessons/ros2-basics.md, 3 figures, 2 programs, check/ros2-basics{.md,.py,-figures.py}. test_roadmap ALL CHECKS PASSED, look.js on ch5 ALL CHECKS PASSED (ch4: only the base page's two wide formulas). shared-changes.md written. Clones deleted. STATE.md not touched (left to the check stage).
+complete
