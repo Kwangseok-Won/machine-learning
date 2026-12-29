@@ -2632,6 +2632,7 @@ print(round(100 * (simulation - real), 1))</code></pre>
 <li>처음보다 약 4.4° 작습니다. 이번에는 반대쪽 끝을 덜 돌렸으므로 반대로 밀립니다.</li>
 </ol>
 </div></details>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../day2/index.html#forward-kinematics-calibration" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2#forward-kinematics-calibration" data-site-path="day2/index.html#forward-kinematics-calibration">3장 더 알아보기: 재서 고칠 수 있는 것과 없는 것<span class="snav-out">새 탭</span></a><span class="salso-why">영점만 맞추는 보정과 달리, 손끝을 재서 영점과 링크 길이를 함께 찾는 프로그램입니다. 무게와 백래시가 남는 것도 봅니다.</span></li></ul></aside>
 <h3 id="real-robot-camera">카메라 위치와 조명<a class="snav-anchor" href="#real-robot-camera" aria-label="카메라 위치와 조명 링크" title="이 단원의 링크"></a></h3>
 <p>카메라가 시연 때와 조금만 달라져도 사진 속의 모든 것이 옮겨 갑니다. 카메라가 책상 0.5m 위에서 아래를 보다가 옆으로 1cm 밀렸다고 합시다. 카메라의 초점 거리(focal length)는 500픽셀입니다. 사진이 얼마나 확대되어 찍히는지를 픽셀로 적은 값입니다. <a href="../ch9/index.html#s6">9장</a>의 핀홀 식으로 계산하면, 책상 위의 점은 사진에서 <span class="nw">\(500 \times 0.01 \div 0.5 = 10\)픽셀</span> 옮겨 찍힙니다.</p>
 <p>18장의 <a href="../ch18/index.html#behavior-cloning-end-to-end">end-to-end 정책</a>은 물체가 사진의 어느 자리에 보이는지로 관절을 정했습니다. 거기서 든 예처럼, 100픽셀마다 팔을 20°씩 더 돌리도록 배웠다고 합시다. 큐브는 그대로인데 10픽셀 옮겨 보이면, 팔을 <span class="nw">\(10 \div 100 \times 20 = 2\)°</span> 틀리게 돌립니다. 아래는 카메라가 밀린 거리마다 생기는 어긋남입니다. 집게 끝은 회전축에서 30cm 앞에 있습니다.</p>
@@ -3109,7 +3110,7 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th><th scope="col">시뮬레이션</th><th scope="col">실물</th></tr></thead>
 <tbody>
-<tr><td>관절의 값</td><td>정확합니다</td><td>잴 때마다 조금 흔들리고, 기어 사이의 틈인 유격(backlash) 때문에 방향을 바꿀 때 늦습니다</td></tr>
+<tr><td>관절의 값</td><td>정확합니다</td><td>잴 때마다 조금 흔들리고, 기어 사이의 틈인 유격(backlash, 6장의 백래시) 때문에 방향을 바꿀 때 늦습니다</td></tr>
 <tr><td>추론하는 시간</td><td>시계를 세우고 기다릴 수 있습니다</td><td>팔이 버티며 기다리거나, 남은 목표로 계속 움직입니다</td></tr>
 <tr><td>성공을 세는 일</td><td>코드가 셉니다</td><td>사람이 보고 적습니다</td></tr>
 <tr><td>처음으로 되돌리기</td><td>명령 한 줄</td><td>사람이 손으로 다시 놓습니다</td></tr>

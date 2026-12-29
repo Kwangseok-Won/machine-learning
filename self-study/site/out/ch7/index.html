@@ -2853,7 +2853,7 @@ cubic
   at 1 s: speed 0.30 -&gt; 0.30 rad/s, acceleration -1.80 -&gt; -0.60 rad/s^2
   the change of speed within one cycle asks for 0 rad/s^2
 the first five commands (cubic): 0.00012 0.00047 0.00106 0.00188 0.00291</code></pre></div>
-<p><a href="../ch13/index.html#s19-2">13장의 3차 스플라인</a>은 길의 모양을 다듬는 곡선이었습니다. 여기의 3차 곡선은 시각이 정해진 두 점 사이를 채웁니다. 점에 시각을 매기는 일은 <a href="../ch13/index.html#s19-4">13장의 시간 매기기</a>에서 이미 끝났습니다. MoveIt 2의 기본 설정은 속도와 가속도까지 적어 보내므로 JTC는 5차 곡선으로 채웁니다.</p>
+<p><a href="../ch13/index.html#s19-2">13장의 3차 스플라인</a>은 길의 모양을 다듬는 곡선이었습니다. 여기의 3차 곡선은 시각이 정해진 두 점 사이를 채웁니다. 점에 시각을 매기는 일은 <a href="../ch13/index.html#s19-4">13장의 시간 매기기</a>에서 이미 끝났습니다. MoveIt 2의 <a href="../ch13/index.html#trajectory-generation-moveit">기본 설정</a>은 속도와 가속도까지 적어 보내므로 JTC는 5차 곡선으로 채웁니다.</p>
 <p>움직이는 도중에 새 궤적이 오면 앞의 목표는 실패로 끝나고 새 궤적을 따릅니다. Lyrical의 JTC는 지금 가던 길에서 새 길로 속도가 끊기지 않게 이어 줍니다. 신경망(neural network)으로 만든 정책(policy)에는 위치만 적힌 <a href="../ch18/index.html#act-chunk">행동 덩어리(action chunk)</a>를 내는 것이 많습니다. 토픽으로 보내는 이런 점들을 부드러운 곡선으로 바꿔 주는 설정 <code>positions_upsampling</code>도 Lyrical에 있습니다. 기본값은 꺼짐입니다.</p>
 <h3 id="ros2-control-tolerance">따라오지 못하면: 허용 오차<a class="snav-anchor" href="#ros2-control-tolerance" aria-label="따라오지 못하면: 허용 오차 링크" title="이 단원의 링크"></a></h3>
 <p>JTC는 바퀴마다 목표와 잰 위치의 차이를 봅니다. 얼마까지 봐줄지를 <strong>허용 오차</strong>(tolerance)라고 하고, <code>constraints</code> 아래에 적습니다.</p>
@@ -3028,6 +3028,7 @@ servo at a wall, tolerances set PATH_TOLERANCE_VIOLATED   0.88s    0.052rad    0
 <li><strong><code>PATH_TOLERANCE_VIOLATED</code>나 <code>GOAL_TOLERANCE_VIOLATED</code>가 왔습니다.</strong> JTC가 멈췄습니다. 무엇에 막혔는지, 서보가 느린지, 허용 오차가 너무 작은지 봅니다.</li>
 <li><strong>시간이 지나 취소됐습니다.</strong> MoveIt 2가 먼저 포기했습니다. <code>goal_time</code>을 MoveIt 2의 여유보다 길게 두면 이렇게 되기 쉽습니다. Lyrical의 기본값 10초가 그렇습니다.</li>
 </ul>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch13/index.html#motion-planning-errors" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13/motion-planning-errors" data-site-path="ch13/index.html#motion-planning-errors">13장 더 알아보기: 실패의 이름 읽기<span class="snav-out">새 탭</span></a><span class="salso-why">이 절은 실행이 실패하는 경우를 나눕니다. 그 앞에서 계획이 실패했을 때는 결과에 적힌 이름으로 멈춘 단계와 볼 곳을 찾습니다.</span></li></ul></aside>
 <h3 id="ros2-control-timing">박자가 늦으면: 실시간으로 돌리기<a class="snav-anchor" href="#ros2-control-timing" aria-label="박자가 늦으면: 실시간으로 돌리기 링크" title="이 단원의 링크"></a></h3>
 <p>7장은 리눅스의 박자가 가끔 몇 ms 밀린다고 했습니다(<a href="#s24">7.10절</a>). 얼마나 밀릴까요? 정해진 시각과 실제로 돈 시각의 차이를 jitter라고 합니다. 2018년의 한 논문은 작은 ARM 보드에서 한 시간 동안 이것을 쟀습니다. 가장 늦은 경우가 일반 커널(운영 체제의 핵심부)에서 13,197μs, 실시간 커널에서 110μs였습니다. 1kHz의 고리라면 앞의 것은 13바퀴를 놓치고, 뒤의 것은 한 주기의 11%라서 제 박자를 지킵니다. 보드와 커널이 다르면 숫자도 달라집니다.</p>
 <figure class="lf" id="ros2-control-fig-rc-jitter" style="--w:820px"><div class="lf-scroll"><svg role="img" aria-label="1kHz 고리의 박자입니다. 실시간 커널은 가장 늦은 경우가 110μs라서 바퀴를 모두 제때 돕니다. 일반 커널은 13.2ms 늦은 적이 있고, 그동안 13바퀴를 놓칩니다." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" width="820" height="330">

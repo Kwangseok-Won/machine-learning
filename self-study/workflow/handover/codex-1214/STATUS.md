@@ -4,8 +4,8 @@ The first block is read by machines (the watcher and the PC session): keep its l
 
 - state: RUNNING
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-29T00:32Z
-- now: the claude.ai site is at version 64 (38 of the 58 lessons); pull request 31 into main carries them. In the branch and not yet on claude.ai: the additions to chapters 2, 7, 9, 11 and 12 (48 lessons). Chapter 8 is written and checked and goes in next. Running: the checks of chapters 13 (more-pages-3) and 3 (more-page.js), and the text of chapters 4 and 5; then site version 66. GitHub Pages is published from main by the PC's side
+- last update (UTC): 2026-12-29T00:52Z
+- now: the claude.ai site is at version 64 (38 of the 58 lessons); pull request 31 into main carries them. In the branch and not yet on claude.ai: the additions to chapters 2, 3, 7, 8, 9, 11, 12 and 13 (56 lessons). Running: chapters 4 and 5 (more-page.js, the last two lessons) and a comparison of the pages with each other (lessons/cross/cross-page-check.js); then site version 66 and the records. GitHub Pages is published from main by the PC's side
 - question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
@@ -156,3 +156,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-29T00:06Z, watcher session: chapter 12 has what it lacked from the lesson pid-control (checked by an agent that wrote none of it); a sentence of its own text was wrong and is mended with runs of the class code. Lines in the pages' own sections now lead to the added parts. Static tests 149,250, 77,425 and 78 passed
 - 2026-12-29T00:18Z, watcher session: chapter 9 has what it lacked from the lessons camera-geometry, hand-eye-calibration and lidar-perception (checked by an agent that wrote none of it). The check found that the page said nothing on inverting the hand's pose for a fixed camera (about 1 m wrong without any error message): mended, with a note on the slide. Static tests 149,586, 77,437 and 78 passed; chapter 12 passed in the browser
 - 2026-12-29T00:32Z, watcher session: chapter 11 has what it lacked from the lessons lidar-slam, particle-filter and visual-slam (checked by an agent that wrote none of it; the AMCL numbers come from Nav2's own filter code run in the chapter's room). Static tests 149,990, 77,457 and 78 passed; chapter 9 passed in the browser
+- 2026-12-29T00:52Z, watcher session: chapters 3, 8 and 13 have what they lacked from eight lessons (each checked by an agent that wrote none of it); mended on the way: chapter 13 named DWB as Nav2's default controller (MPPI in Lyrical), chapter 6 sent the reader to chapter 7 for link lengths. Static tests 151,013, 77,483 and 78 passed; chapter 11 passed in the browser
