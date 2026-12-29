@@ -84,7 +84,7 @@ UPDATED = "2026-12-26"
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
 # 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, 2026-12-09 from their message of 2026-12-10, and
 # 2026-12-11 from their message of 2026-12-14; 2026-12-15 to 2026-12-22 from their commits, 2026-12-23 from their
-# message of that day and 2026-12-28 from their commit (see DAYS and DAY_NOTES).
+# message of that day and 2026-12-28 from their own words (see DAYS and DAY_NOTES).
 LAST_CLASS_DAY = "2026-12-28"
 SUMMARY_FILE = "2026년 11월 16~26일 로봇 AI 수업 정리.md"
 
@@ -1295,14 +1295,16 @@ DAYS = [
          [{"deck": "learn3c", "sessions": [13, 14, 15], "start": 58, "until": 145}]),
         ("오후", None, None, None, []),
     ]),
-    # 2026-12-28, from the learner's commit 946ed57 of that day 12:12 in the course repository: "`docs\\학습과 현장
-    # 4일차_Simple.pdf` 페이지 75부터 끝까지 진도 나갔음". That PDF (128 pages) is a newer edition of day 4 and is no deck of
-    # the site yet (the learner was asked on 2026-12-29); its page 75 is the title page of session 19 and its last session
-    # is 20. So the day stands on sessions 19 and 20 of learn4 until the new edition comes. When sessions 16 to 18 were
-    # taught is not recorded. The team deck of day 11 came into the repository at 20:30 of the same day (6e544a5).
+    # 2026-12-28, in the learner's own words (message passed on by the PC on 2026-12-29, the same words as the title of their
+    # commit 946ed57 in the course repository): "`학습과 현장 4일차_Simple.pdf` 페이지 75부터 끝까지 진도 나갔음". That PDF (128 pages,
+    # git blob 1a14884) is a newer edition of day 4 and is no deck of the site yet. Confirmed range: pages 75 to 128. Session 19
+    # starts on page 75, session 20 on page 99, the review of the day on page 122, the appendices on pages 123 to 128. The links go
+    # to the same sessions of learn4, a separate edition of 70 pages (its pages 43 to 70), until the new one comes. The time of day
+    # and the day of sessions 16 to 18 are not recorded: do not guess them. The team deck of day 11 came into the repository on the
+    # same day (6e544a5).
     ("2026-12-28", "월", [
         ("이날", "learning", "로봇 학습과 현장 4일차 19~20차시",
-         "책 19장 로봇 파운데이션 모델(foundation model)입니다. 사진에서 말로 물체를 찾고 깊이로 위치를 재는 법, 지시를 집기와 놓기의 계획으로 바꾸고 실행하기 전에 검사하는 법, 그리고 VLA(vision-language-action) 모델입니다. 학습자가 이날 낮에 새 판 교안(128쪽)의 75쪽부터 끝까지 나갔다고 적었습니다. 75쪽은 19차시의 첫 쪽입니다. 새 판은 아직 사이트에 없어서 앞서 받은 70쪽 교안의 같은 차시로 이었습니다. 16~18차시를 배운 날은 기록이 없습니다.",
+         "책 19장 로봇 파운데이션 모델(foundation model)입니다. 사진에서 말로 물체를 찾고 깊이로 위치를 재는 법, 지시를 집기와 놓기의 계획으로 바꾸고 실행하기 전에 검사하는 법, 그리고 VLA(vision-language-action) 모델입니다. 학습자가 「학습과 현장 4일차_Simple.pdf」(128쪽)의 75쪽부터 끝까지 나갔다고 적었습니다. 그 교안에서 19차시는 75쪽, 20차시는 99쪽에서 시작합니다. 그 교안은 아직 사이트에 없습니다. 아래의 링크는 따로 나온 70쪽짜리 교안의 같은 차시로 가고, 쪽 번호가 서로 다릅니다. 16~18차시를 배운 날은 기록이 없습니다.",
          [{"deck": "learn4", "sessions": [19, 20], "start": 43, "until": 70}]),
     ]),
 ]
@@ -1321,7 +1323,7 @@ DAY_NOTES = {
     "2026-12-21": "수업 정리에 없는 날입니다. 학습자가 이날 적은 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
     "2026-12-22": "수업 정리에 없는 날입니다. 학습자가 이날 적은 진도를 옮겼습니다.",
     "2026-12-23": "수업 정리에 없는 날입니다. 학습자가 이날 적은 오전의 진도를 옮겼습니다. 오후의 기록은 없습니다.",
-    "2026-12-28": "수업 정리에 없는 날입니다. 학습자가 이날 강의 저장소에 남긴 커밋의 제목이 근거입니다. 같은 날 저녁에 팀프로젝트 11일차 교안도 저장소에 올라왔지만, 그 수업이 이날이었는지는 기록이 없습니다.",
+    "2026-12-28": "수업 정리에 없는 날입니다. 학습자가 적은 이날의 진도를 옮겼습니다. 오전과 오후를 나눈 기록은 없습니다. 같은 날 팀프로젝트 11일차 교안도 강의 저장소에 올라왔지만, 그 수업이 이날이었는지는 기록이 없습니다.",
 }
 # Lines between class days: (the class day the line goes in front of, text).
 GAPS = [
@@ -1398,9 +1400,9 @@ CHAPTERS = [
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
      "12/22(11~12차시), 12/23 오전(13~15차시). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 12월 23일 판의 58쪽부터 끝까지입니다.", [("learn3c", [11, 12, 13, 14, 15]), ("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], ["ch17"]),
     (18, "모방 학습: 보고 따라 하는 로봇", "18-imitation-learning",
-     "배운 날의 기록이 없습니다. 12/28 수업이 19차시부터였으므로 그 전에 배운 것으로 짐작합니다.", [("learn4", [16, 17, 18])], ["ch18"]),
+     "배운 날의 기록이 없습니다.", [("learn4", [16, 17, 18])], ["ch18"]),
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
-     "12/28(19~20차시). 학습자가 적은 진도는 새 판 교안(128쪽)의 75쪽부터 끝까지입니다.", [("learn4", [19, 20])], ["ch19"]),
+     "12/28(19~20차시). 학습자가 적은 진도는 「학습과 현장 4일차_Simple.pdf」(128쪽)의 75~128쪽입니다. 링크는 따로 나온 70쪽짜리 교안으로 갑니다.", [("learn4", [19, 20])], ["ch19"]),
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
      "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
     (21, "운용 설계: 임무를 끝까지 해내는 로봇", "21-mission-design",

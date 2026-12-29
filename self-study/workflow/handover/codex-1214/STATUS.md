@@ -2,11 +2,11 @@
 
 The first block is read by machines (the watcher and the PC session): keep its lines, one value each. The line `pages` is read by the PC job that switches GitHub Pages on (since 2026-12-22).
 
-- state: RUNNING
+- state: DONE
 - owner: https://claude.ai/code/session_01DEkCU5nX6rLUjgJxQzNZAh (cloud session started by the watcher)
-- last update (UTC): 2026-12-29T02:13Z
-- now: the claude.ai site is at version 66 (1798510029-fd5d) with all 58 lessons of the Robotics Roadmap; pull request 31 into main carries the same. Left: the last look at the controls of the changed pages and the end of this run. GitHub Pages is published from main by the PC's side
-- question for the learner: two, no stage depends on them: which pages were taught on 2026-12-15, 12-16 and 12-17? Do the three new PDFs in the course repository (day 4 Simple, day 4 stage practice, team day 11) become decks?
+- last update (UTC): 2026-12-29T02:20Z
+- now: finished. The claude.ai site is at version 66 (1798510029-fd5d) with all 58 lessons of the Robotics Roadmap and the corrections from comparing the pages with each other; pull request 31 into main carries the same and waits for the learner. GitHub Pages is published from main by the PC's side
+- question for the learner: three, no stage of this run depends on them. Merge pull request 31? Do the eight new PDFs of the course repository (day 4 Simple, day 4 stage practice, team days 11 to 16), and the first-day deck of day 5 once it is there, become decks of the site? Which pages were taught on 2026-12-15, 12-16 and 12-17, and when sessions 16 to 18 of day 4? (HANDOFF.md, section on the 58 lessons)
 - pages: READY 19cfeb6ce679efeda56e07bd6329499ac7a5fd1e
 
 Cloud scheduled tasks: `trig_01Xt5uNsCBEv6cCvXfEmLS62` started the main session once (2026-12-22 10:52 KST, Fable 5.2); `trig_01DutcjsZeqFXEhkZYW8YdDy` ("codex-1214 watcher", every four hours at :17 KST, Opus 5.6) watches this file.
@@ -160,3 +160,4 @@ once an hour, together with a commit of the work so far; the watcher takes over 
 - 2026-12-29T01:20Z, watcher session: chapters 4 and 5 are in: all 58 lessons of the Robotics Roadmap stand on our pages. Three readers compared the 56 pages with each other, a fourth tried to refute their 24 findings; all held and are mended (four of them concern a real arm). Static tests 151,602, 77,483 and 78 passed; chapters 3, 8 and 13 passed in the browser
 - 2026-12-29T01:23Z, watcher session: records written ahead for site version 66; the browser check of every changed page is running; 88 Python examples of chapters 4 and 5 run in the browser
 - 2026-12-29T02:13Z, watcher session: site version 66 is up on claude.ai: 45 files sent, all 491 served files have the sha256 of the build. Before it the browser check of 33 changed pages passed in seven groups, and the twelve 3D views of chapter 13 in four screens. A source note of the PC (Hermes) about a new deck, the first day of day 5, stands in HANDOFF.md; the PDF is not in the course repository yet, so no link was moved
+- 2026-12-29T02:20Z, watcher session: DONE. The learner confirmed the progress of 2026-12-28 directly (day 4 Simple, pages 75 to 128; passed on by the PC): the one entry of that day now rests on their words, nothing was guessed on the time of day or on sessions 16 to 18. That text is in the branch and goes to claude.ai with the next version. Controls of all changed pages checked (22,744 on 25 pages, and the earlier runs). The cloud watcher is switched off; this session still follows pull request 31
