@@ -739,6 +739,7 @@ print(round(100 * (simulation - real), 1))</code></pre>
 </tbody></table></div>
 <p>세게 거를수록 떨림은 줄고 오차는 늘었습니다. 거른 신호는 늦어지기 때문입니다. 이미 지연에 약한 110, 8은 훨씬 나빠졌습니다.</p>
 <p>뒷부분은 카메라입니다. 9장의 코드는 색의 진하기와 밝기에 문턱(threshold)을 두고 컵을 찾았습니다. 찾은 자리가 얼마나 맞는지는 IoU로 잽니다. 찾은 자리와 진짜 자리가 겹친 넓이를, 둘을 합친 넓이로 나눈 값입니다. 꼭 맞으면 1이고 하나도 겹치지 않으면 0입니다. 방을 어둡게 하자 0.98이 0.33으로 떨어졌습니다(<a class="lab-deck-ref" href="../decks/learn5/index.html#p45" data-deck="learn5" data-deck-page="45">교안 45쪽</a>). 조명을 흔든 사진 40장으로 문턱을 다시 골랐더니, 어둡고 누런 방에서도 0.77이 나왔습니다. 9장의 문턱은 그 방에서 0.31이었습니다(<a class="lab-deck-ref" href="../decks/learn5/index.html#p46" data-deck="learn5" data-deck-page="46">교안 46쪽</a>).</p>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch9/index.html#lidar-perception-ap" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9/lidar-perception-ap" data-site-path="ch9/index.html#lidar-perception-ap">9장 더 알아보기: 검출기의 점수 mAP 읽기<span class="snav-out">새 탭</span></a><span class="salso-why">여기서 쓴 IoU로 상자가 맞았는지를 정하고, 정밀도와 재현율을 지나 AP와 mAP까지 작은 표 하나로 계산합니다.</span></li></ul></aside>
 <h3 id="ch20-sessions-25">25차시. 모터 앞의 안전층과 네 가지 방법<a class="snav-anchor" href="#ch20-sessions-25" aria-label="25차시. 모터 앞의 안전층과 네 가지 방법 링크" title="이 단원의 링크"></a></h3>
 <p><strong>질문.</strong> 모터를 반대로 달았다면 무슨 일이 생길까요? 이득을 고르는 방법 넷 가운데 무엇이 오래 버틸까요?</p>
 <p>교안은 팔꿈치 모터를 일부러 반대로 답니다. 제어기는 오차를 줄이려고 미는데 팔은 반대로 갑니다. 오차가 커지니 더 세게 밀고, 팔은 더 멀어집니다(<a class="lab-deck-ref" href="../decks/learn5/index.html#p52" data-deck="learn5" data-deck-page="52">교안 52쪽</a>). 그래서 모터 바로 앞에 <strong>안전감싸개</strong>를 끼웁니다. 관절이 정한 범위를 벗어나거나, 0.05초 동안 잰 속도가 1초에 3rad을 넘거나, 센서 값이 끊기면 힘을 뺍니다. 평소에는 토크를 모터가 낼 수 있는 힘의 절반까지만 보내고, 한 번에 바꾸는 크기도 묶습니다. rad은 각도의 단위로, 1rad은 약 57도입니다.</p>
@@ -3199,7 +3200,7 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 </section>
 <section class="chapter">
 <h2 id="terms" data-short="용어집"><span class="num">용어</span>용어집<a class="snav-anchor" href="#terms" aria-label="용어집 링크" title="이 단원의 링크"></a></h2>
-<p>이 페이지에 나온 말 112개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
+<p>이 페이지에 나온 말 113개입니다. 우리말은 수업 교안과 교재가 쓰는 말입니다. 영어로만 적은 말은 수업에 뚜렷한 우리말이 없습니다.</p>
 <dl class="terms">
 <div><dt>가우시안 정책<span class="en">Gaussian policy</span></dt><dd>정규 분포에서 연속된 행동을 뽑는 정책</dd></div>
 <div><dt>가중치<span class="en">weight</span></dt><dd>입력마다 곱하는 숫자</dd></div>
@@ -3301,6 +3302,7 @@ policy B: 15/25, interval 41% to 77%</code></pre></div>
 <div><dt>CVAE</dt><dd>조건을 받는 변분 오토인코더. ACT가 학습할 때 style을 숫자로 뽑는 장치</dd></div>
 <div><dt>end-to-end</dt><dd>센서 값에서 명령까지를 신경망 하나로 한 번에 배우는 방식</dd></div>
 <div><dt>IMU</dt><dd>가속도와 도는 빠르기를 재는 센서</dd></div>
+<div><dt>IoU</dt><dd>두 상자나 두 영역이 겹친 넓이를 합친 넓이로 나눈 값</dd></div>
 <div><dt>LSTM</dt><dd>지나온 입력의 흔적을 안에 있는 숫자에 담아 다음 계산으로 넘기는 신경망</dd></div>
 <div><dt>PPO</dt><dd>정책을 조금씩만 바꾸면서 같은 자료로 여러 번 고치는 정책 경사 방법</dd></div>
 <div><dt>privileged information</dt><dd>시뮬레이션에는 있지만 실제 로봇은 알 수 없는 정보</dd></div>
