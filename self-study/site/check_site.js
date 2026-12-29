@@ -813,6 +813,30 @@ else (async () => {
       await waitHash(hit);
       await checkLanding(tag, `deck ${id} search hit ${hit}`, hit);
       ok((await ev(`document.getElementById('dk-hits').hidden`)) === true, `${tag} deck ${id}: search results stay open over the slide`);
+      // A late editor resize must not pull a reader who has scrolled away back to the hit.
+      if (await ev(`!!document.querySelector('.rd .cm-reading') && scrollY > 250`)) {
+        // The browser can adjust scrollY to keep text visible as editors mount. Count script jumps instead.
+        const held = await ev(`(async () => {
+          const slide = document.querySelector(location.hash), list = document.querySelector('.dk-slides');
+          const scroll = slide.scrollIntoView, gap = list.style.rowGap;
+          let jumps = 0;
+          slide.scrollIntoView = function (...args) { jumps++; return scroll.apply(this, args); };
+          try {
+            window.dispatchEvent(new WheelEvent('wheel', {deltaY: -180}));
+            const before = scrollY;
+            scrollBy({top: -180, behavior: 'instant'});
+            const moved = before - scrollY;
+            // Resize the observed content box, not just the list padding.
+            list.style.rowGap = (parseFloat(getComputedStyle(list).rowGap) + 1) + 'px';
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            return {moved, jumps};
+          } finally {
+            delete slide.scrollIntoView;
+            list.style.rowGap = gap;
+          }
+        })()`);
+        ok(held && held.moved > 150 && held.jumps === 0, `${tag} deck ${id}: resize after a manual scroll ${JSON.stringify(held)}`);
+      }
       const sx = await ev(`document.documentElement.scrollWidth - innerWidth`);
       ok(sx <= 0, `${tag} deck ${id}: horizontal scroll ${sx}px after the checks`);
       ok(logs.length === 0, `${tag} deck ${id}: console errors after the checks: ${logs.join(' | ')}`);

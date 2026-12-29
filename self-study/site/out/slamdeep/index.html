@@ -1,0 +1,961 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-theme-key="robot-site-theme">
+// Runs inline before the page styles. Keep the light/dark stamp understood
+// by the course figures and CodeMirror, and layer the custom palettes on it.
+;(() => {
+  const key = document.currentScript.dataset.themeKey
+  const brightnessKey = "robot-site-brightness"
+  const root = document.documentElement
+  const selector = "#site-nav select[name=theme]"
+  const choices = new Set(["light", "dark", "black", "catppuccin"])
+  const stamp = () => root.getAttribute("data-theme")
+  const picker = () => document.querySelector(selector)
+  function save(name, value) {
+    try {
+      if (value === null) localStorage.removeItem(name)
+      else localStorage.setItem(name, value)
+    } catch {
+      // Private browsing can limit this choice to the current page.
+    }
+  }
+
+  function saveTheme(choice) {
+    save(key, choice === "system" ? null : choice)
+  }
+
+  let brightness = 100
+  let slider
+  function applyBrightness(value) {
+    const n = Number(value)
+    brightness = n >= 50 && n <= 125 && n % 5 === 0 ? n : 100
+    if (brightness === 100) root.style.removeProperty("--site-filter")
+    else
+      root.style.setProperty("--site-filter", "brightness(" + brightness + "%)")
+    if (!slider) return
+    slider.value = String(brightness)
+    slider.setAttribute("aria-valuetext", brightness + "%")
+    slider.parentElement.querySelector(".snav-light-value").textContent =
+      brightness + "%"
+  }
+
+  function connectBrightness(nav) {
+    const button = nav.querySelector(".snav-light-toggle")
+    const panel = nav.querySelector(".snav-light-panel")
+    slider = panel.querySelector("input")
+    applyBrightness(brightness)
+    function choose(value) {
+      applyBrightness(value)
+      save(brightnessKey, brightness === 100 ? null : String(brightness))
+    }
+    slider.addEventListener("input", () => choose(slider.value))
+    panel.querySelector("button").addEventListener("click", () => choose(100))
+    function toggle(open) {
+      panel.hidden = !open
+      button.setAttribute("aria-expanded", String(open))
+      if (open) slider.focus({ preventScroll: true })
+    }
+    button.addEventListener("click", () => toggle(panel.hidden))
+    function dismiss(event) {
+      if (
+        !panel.hidden &&
+        !panel.contains(event.target) &&
+        !button.contains(event.target)
+      )
+        toggle(false)
+    }
+    document.addEventListener("click", dismiss)
+    document.addEventListener("focusin", dismiss)
+    document.addEventListener("keydown", (event) => {
+      if (!panel.hidden && event.key === "Escape") {
+        toggle(false)
+        button.focus({ preventScroll: true })
+      }
+    })
+  }
+
+  // An embedding viewer can change the index's theme after it has loaded.
+  const viewer = new MutationObserver(() => {
+    delete root.dataset.palette
+    const choice =
+      stamp() === "light" || stamp() === "dark" ? stamp() : "system"
+    if (picker()) picker().value = choice
+    saveTheme(choice)
+  })
+
+  function apply(value) {
+    const choice = choices.has(value) ? value : "system"
+    const custom = choice === "black" || choice === "catppuccin"
+    if (custom) root.dataset.palette = choice
+    else delete root.dataset.palette
+    if (choice === "system") root.removeAttribute("data-theme")
+    else root.dataset.theme = custom ? "dark" : choice
+    // Do not treat our own stamp as a change from the viewer.
+    viewer.takeRecords()
+    if (picker()) picker().value = choice
+  }
+  function restore(changedKey) {
+    try {
+      if (!changedKey || changedKey === key) apply(localStorage.getItem(key))
+      if (!changedKey || changedKey === brightnessKey)
+        applyBrightness(localStorage.getItem(brightnessKey))
+    } catch {
+      // Retain any current selection when storage cannot be read.
+    }
+  }
+
+  const initial = stamp()
+  restore(initial ? brightnessKey : null)
+  document.addEventListener("DOMContentLoaded", () => {
+    const control = picker()
+    if (!control) return
+    connectBrightness(control.closest("#site-nav"))
+    control.value = root.dataset.palette || stamp() || "system"
+    control.addEventListener("change", () => {
+      apply(control.value)
+      saveTheme(control.value)
+    })
+    if (control.closest('[data-site-here="index"]')) {
+      if (initial) saveTheme(control.value)
+      viewer.observe(root, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      })
+    }
+  })
+  window.addEventListener("storage", (event) => {
+    restore(event.key)
+  })
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) restore()
+  })
+})()
+</script><title>11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *:not(:where(svg *)),.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+/* These palettes reuse the dark scheme for diagrams, syntax and feedback.
+   Their specificity beats the individual lesson styles loaded later. */
+:root[data-theme="dark"][data-palette="black"]{
+  --snav-bg:#101010; --snav-ink:#F5F5F5; --snav-muted:#BDBDBD; --snav-rule:#414141; --snav-soft:#000000;
+  --snav-accent:#7DD3FC; --snav-accent-soft:#102C3B; --code-bg:#080808; --grid:#303030;
+}
+:root[data-theme="dark"][data-palette="catppuccin"]{
+  --snav-bg:#313244; --snav-ink:#CDD6F4; --snav-muted:#BAC2DE; --snav-rule:#585B70; --snav-soft:#1E1E2E;
+  --snav-accent:#CBA6F7; --snav-accent-soft:#3A3150; --code-bg:#181825; --grid:#45475A;
+  --est:#FAB387; --team:#89B4FA; --special:#B4BEFE; --py:#A6E3A1; --learn:#F5C2E7; --field:#F9E2AF;
+}
+:root[data-theme="dark"][data-palette]:not([data-ui="bar"]){
+  color-scheme:dark;
+  --sheet:var(--snav-bg); --paper:var(--snav-soft); --ink:var(--snav-ink); --ink-2:var(--snav-muted);
+  --rule:var(--snav-rule); --accent:var(--snav-accent); --accent-soft:var(--snav-accent-soft);
+  /* Earlier maths and practice pages use these names. */
+  --panel:var(--sheet); --bg:var(--paper); --line:var(--rule); --muted:var(--ink-2); --c3:var(--accent);
+  --ground:var(--paper); --cell:var(--sheet); --unknown:var(--paper); --unknown-2:var(--code-bg); --free:var(--sheet);
+}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+/* Applying the filter at the root keeps fixed controls anchored to the viewport. */
+@media screen{
+  :root{filter:var(--site-filter,none)}
+}
+.snav .snav-appearance{position:relative;display:flex;gap:8px;align-items:center;margin-inline-start:auto}
+.snav .snav-theme{display:inline-flex;align-items:center;gap:7px;color:var(--snav-muted);font:inherit;font-size:13px}
+.snav .snav-theme select{cursor:pointer;color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);
+  border-radius:8px;font:inherit;padding:5px 8px;min-height:34px}
+.snav .snav-appearance :is(button,input,select):focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px}
+.snav .snav-appearance button{display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);border-radius:8px;
+  font:inherit;font-size:13px;font-weight:600;padding:4px 9px;min-height:34px}
+.snav .snav-appearance button:hover,.snav .snav-light-toggle[aria-expanded="true"]{
+  background:var(--snav-accent-soft);color:var(--snav-accent);border-color:var(--snav-accent)}
+.snav .snav-light-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.snav .snav-light-panel:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;
+  position:absolute;right:0;top:calc(100% + 6px);z-index:2;width:min(244px,100vw - 32px);padding:12px 14px;
+  color:var(--snav-ink);background:var(--snav-bg);box-shadow:var(--snav-shadow);border:1px solid var(--snav-rule);
+  border-radius:12px}
+.snav .snav-light-panel label{font-weight:600}
+.snav .snav-light-panel .snav-light-value{color:var(--snav-accent);font-variant-numeric:tabular-nums;font-weight:600}
+.snav .snav-light-panel input{grid-column:1/-1;width:100%;height:36px;margin:0;cursor:pointer;accent-color:var(--snav-accent)}
+.snav .snav-light-panel button{grid-area:1/2;min-height:36px}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:8em;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+  .snav .snav-appearance{order:1}
+  .snav .snav-appearance button{min-height:40px}
+  .snav .snav-theme select{min-height:40px;font-size:16px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+@media(max-width:480px){
+  .snav .snav-k,.snav .snav-theme span,.snav .snav-light-toggle span{display:none}
+  .snav .snav-light-toggle{min-width:40px}
+  .snav .snav-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .snav .snav-steps{grid-column:1/-1}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="stylesheet" href="../ui.css"></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Use the shared palette, including the high-contrast and dark themes. */
+body { margin:0; background:var(--snav-soft, #eef2f4); color:var(--snav-ink, #14202a); }
+.course-review {
+  max-width:50rem; margin:auto; padding:clamp(1rem, 4vw, 3rem) 1rem 4rem;
+  font:1.045rem/1.85 system-ui, sans-serif; word-break:keep-all; overflow-wrap:anywhere;
+}
+.course-review :is(h1, h2, p) { margin:0; }
+.course-review :is(h1, h2) { line-height:1.38; letter-spacing:-.025em; text-wrap:balance; }
+.course-review h1 { font-size:clamp(1.7rem, 4vw, 2.35rem); }
+.course-review h2 { font-size:clamp(1.28rem, 3vw, 1.7rem); }
+.course-review :is(header, h2) { scroll-margin-top:calc(var(--site-bar-h, 60px) + 1.4rem); }
+.course-review :is(a, h2 span, .topic, .check summary span, .exercise strong) { color:var(--snav-accent, #0f6b8c); }
+.course-review :is(.topic, .where, .guide) { font-size:.9rem; }
+.course-review .topic { font-weight:700; margin-bottom:.35rem; }
+.course-review :is(.where, .guide) { color:var(--snav-muted, #4b5a66); margin-top:.55rem; }
+.course-review nav { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap:1.35rem; margin-block:1.2rem; }
+.course-review nav div { display:flex; flex-direction:column; }
+.course-review nav p { flex:1; margin-bottom:.85rem; }
+.course-review ol { margin:0; padding:0; list-style:none; }
+.course-review nav a { display:flex; align-items:baseline; padding:.55rem .35rem; border-top:1px solid var(--snav-rule, #c9d3d9); text-decoration:none; line-height:1.55; font-weight:600; }
+.course-review nav a span { flex:0 0 3.65rem; font-size:.86rem; font-variant-numeric:tabular-nums; }
+.course-review nav a:hover, .course-review summary:hover { text-decoration:underline; }
+.course-review :focus-visible { outline:3px solid var(--snav-accent, #0f6b8c); outline-offset:3px; }
+.course-review .lesson { margin-block:1.6rem; border:1px solid var(--snav-rule, #c9d3d9); border-radius:1rem; padding:clamp(1.05rem, 4vw, 2.6rem); background:var(--snav-bg, white); }
+.course-review h2 span { white-space:nowrap; margin-right:.28em; }
+.course-review .lesson > p:not(.where) { margin-top:1.1rem; }
+.course-review .lede { font-weight:650; }
+.course-review .lab-deck-ref { margin-left:.1rem; font-size:.86rem; white-space:nowrap; text-underline-offset:.22em; }
+.course-review .exercise { background:var(--snav-soft, #eef2f4); padding:.8rem 1rem; border-radius:.6rem; }
+.course-review .exercise strong { display:block; font-size:.9rem; }
+.course-review .check { margin-top:1.1rem; border-top:1px solid var(--snav-rule, #c9d3d9); }
+.course-review .check summary { padding:.9rem 0 .4rem; cursor:pointer; font-weight:600; }
+.course-review .check summary span { font-size:.88rem; margin-right:.4rem; }
+.course-review .check p { border-left:.2rem solid var(--snav-accent, #0f6b8c); margin-top:.45rem; padding-left:1rem; }
+.course-review mjx-container { max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; padding-block:.2em; }
+.course-review footer { text-align:center; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas', 'select', 'input'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../" data-site-here="slamdeep"><div class="snav-bar"><a class="snav-home" href="../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지</b></span><div class="snav-appearance"><label class="snav-theme"><span>테마</span><select name="theme" aria-label="테마"><option value="system">System</option><option value="dark">Dark</option><option value="black">Black</option><option value="catppuccin">Catppuccin</option><option value="light">Light</option></select></label><button type="button" class="snav-light-toggle" aria-expanded="false" aria-controls="snav-light-panel" aria-label="밝기" title="밝기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><span>밝기</span></button><div id="snav-light-panel" class="snav-light-panel" hidden><label for="snav-light">밝기 <span class="snav-light-value" aria-hidden="true">100%</span></label><input type="range" name="brightness" id="snav-light" min="50" max="125" step="5" value="100"><button type="button" class="snav-light-reset" aria-label="밝기 100%로 복원">기본값</button></div></div><div class="snav-steps"><a data-step="prev" href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html" aria-label="이전 · 11장 SLAM" title="이전 · 11장 SLAM"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../index.html#site-pages" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#site-pages" data-site-path="index.html#site-pages" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html" aria-label="다음 · 12장 PID 제어" title="다음 · 12장 PID 제어">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../index.html" data-site-key="index" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../ch1/index.html" data-site-key="ch1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch2/index.html" data-site-key="ch2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../day2/index.html" data-site-key="day2" data-site-url="https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../ch4/index.html" data-site-key="ch4" data-site-url="https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../ch5/index.html" data-site-key="ch5" data-site-url="https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../ch6/index.html" data-site-key="ch6" data-site-url="https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../ch7/index.html" data-site-key="ch7" data-site-url="https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../ch8/index.html" data-site-key="ch8" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch9/index.html" data-site-key="ch9" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../ch10/index.html" data-site-key="ch10" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../depth/index.html" data-site-key="depth" data-site-url="https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch11/index.html" data-site-key="ch11" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="#" aria-current="page">11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지</a><span class="snav-cur">지금 페이지</span></li><li><a href="../ch12/index.html" data-site-key="ch12" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../ch13/index.html" data-site-key="ch13" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../ch14/index.html" data-site-key="ch14" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch14" data-site-path="ch14/index.html">14장 내비게이션: 바퀴 로봇을 목적지까지<span class="snav-out">새 탭</span></a></li><li><a href="../dwa/index.html" data-site-key="dwa" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch15/index.html" data-site-key="ch15" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch15" data-site-path="ch15/index.html">15장 매니퓰레이션: 물건을 잡고 옮기기<span class="snav-out">새 탭</span></a></li><li><a href="../cone/index.html" data-site-key="cone" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#cone" data-site-path="cone/index.html">15.2절 마찰 원뿔 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../ch16/index.html" data-site-key="ch16" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch16" data-site-path="ch16/index.html">16장 MPC 맛보기: 앞을 내다보며 움직이기<span class="snav-out">새 탭</span></a></li><li><a href="../ch17/index.html" data-site-key="ch17" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch17" data-site-path="ch17/index.html">17장 강화 학습: 시행착오로 배우는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch18/index.html" data-site-key="ch18" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch18" data-site-path="ch18/index.html">18장 모방 학습: 보고 따라 하는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch19/index.html" data-site-key="ch19" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch19" data-site-path="ch19/index.html">19장 로봇 파운데이션 모델과 언어 지시<span class="snav-out">새 탭</span></a></li><li><a href="../ch20/index.html" data-site-key="ch20" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch20" data-site-path="ch20/index.html">20장 sim2real: 시뮬레이션에서 현실로<span class="snav-out">새 탭</span></a></li><li><a href="../ch21/index.html" data-site-key="ch21" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch21" data-site-path="ch21/index.html">21장 운용 설계: 임무를 끝까지 해내는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../ch22/index.html" data-site-key="ch22" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch22" data-site-path="ch22/index.html">22장 카메라에서 바퀴까지: 실시간 비전과 제어<span class="snav-out">새 탭</span></a></li><li><a href="../ch23/index.html" data-site-key="ch23" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch23" data-site-path="ch23/index.html">23장 종합 프로젝트: 책상 정리 로봇 팔<span class="snav-out">새 탭</span></a></li><li><a href="../ch24/index.html" data-site-key="ch24" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch24" data-site-path="ch24/index.html">24장 ROS 2 시스템: 네 노드로 나눈 로봇<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../team/index.html" data-site-key="team" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../parts/index.html" data-site-key="parts" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#parts" data-site-path="parts/index.html">로봇 구성: 부품과 소프트웨어를 한 시스템으로 읽기<span class="snav-out">새 탭</span></a></li><li><a href="../glossary/index.html" data-site-key="glossary" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../wiki/index.html" data-site-key="wiki" data-site-url="https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../materials/index.html" data-site-key="materials" data-site-url="https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../hbkb/index.html" data-site-key="hbkb" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">딥러닝</p><ul><li><a href="../nn/index.html" data-site-key="nn" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#nn" data-site-path="nn/index.html">딥러닝 기초: 직선 하나에서 ResNet-18까지<span class="snav-out">새 탭</span></a></li><li><a href="../transformer/index.html" data-site-key="transformer" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#transformer" data-site-path="transformer/index.html">트랜스포머: 토큰에서 로봇의 정책까지<span class="snav-out">새 탭</span></a></li><li><a href="../generative/index.html" data-site-key="generative" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#generative" data-site-path="generative/index.html">생성 모델: 잡음에서 로봇의 움직임까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../detgrad/index.html" data-site-key="detgrad" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../symbols/index.html" data-site-key="symbols" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../linalg/index.html" data-site-key="linalg" data-site-url="https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../rank/index.html" data-site-key="rank" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a" target="_blank" rel="noopener" class="site-out" data-site-key="guide" data-site-url="https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../trainer/index.html" data-site-key="trainer" data-site-url="https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../pyreview/index.html" data-site-key="pyreview" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#pyreview" data-site-path="pyreview/index.html">파이썬과 Git: 열 가지 실습으로 복습하기<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks/index.html" data-site-key="notebooks" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks1/index.html" data-site-key="notebooks1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks2/index.html" data-site-key="notebooks2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks3/index.html" data-site-key="notebooks3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks4/index.html" data-site-key="notebooks4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../notebooks5/index.html" data-site-key="notebooks5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../solutions/index.html" data-site-key="solutions" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../midterm/index.html" data-site-key="midterm" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../midterm1/index.html" data-site-key="midterm1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../midterm2/index.html" data-site-key="midterm2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../midterm3/index.html" data-site-key="midterm3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../midterm4/index.html" data-site-key="midterm4" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../midterm5/index.html" data-site-key="midterm5" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise/index.html" data-site-key="exercise" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../exercise1/index.html" data-site-key="exercise1" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise2/index.html" data-site-key="exercise2" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../exercise3/index.html" data-site-key="exercise3" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../labcopy/index.html" data-site-key="labcopy" data-site-url="https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div><p class="snav-note">새 탭이라고 적힌 페이지는 원래 주소에서 따로 엽니다. 혼자 푸는 사다리의 원래 페이지는 학습자만 열 수 있습니다. <a class="public-copy" href="https://kwangseok-won.github.io/machine-learning/guide/index.html" target="_blank" rel="noopener">누구나 쓰는 판 (공개 사이트)</a></p></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<main class="course-review">
+  <header id="overview">
+    <p class="topic">장별 자습 · 12개 단원</p>
+    <h1>11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지</h1>
+    <nav aria-label="단원 바로 가기">
+<div><p>긴 복도에서는 두 스캔이 잘 겹쳐도 로봇이 얼마나 전진했는지 알기 어렵습니다. 스캔을 맞출 때 생긴 오차가 경로 전체에 어떻게 퍼지는지 살펴봅니다.</p><ol><li><a href="#s13"><span>13교시</span>벽을 따라 어긋난 두 점의 거리</a></li><li><a href="#s14"><span>14교시</span>복도에서 잔차가 작아도 위치가 틀리는 이유</a></li><li><a href="#s15"><span>15교시</span>짝을 정하지 않고 스캔 맞추기</a></li><li><a href="#s16"><span>16교시</span>스캔 무늬로 다시 온 장소 찾기</a></li><li><a href="#s17"><span>17교시</span>한 바퀴 돌며 쌓인 오차를 나누는 법</a></li><li><a href="#s18"><span>18교시</span>거짓 루프가 경로에 미치는 영향 줄이기</a></li></ol></div>
+<div><p>로봇이 같은 기둥을 다시 보면 어디까지 고칠 수 있을까요? 로봇의 위치와 지도를 추정하는 여러 방식을 비교하고 카메라로 구한 경로를 평가합니다.</p><ol><li><a href="#s19"><span>19교시</span>EKF-SLAM이 보이지 않는 상자까지 고치는 원리</a></li><li><a href="#s20"><span>20교시</span>AMCL이 입자 수와 새 입자 비율을 정하는 법</a></li><li><a href="#s21"><span>21교시</span>FastSLAM의 지도와 사라지는 경로 후보</a></li><li><a href="#s22"><span>22교시</span>카메라에 찍히는 점과 사라지는 거리 정보</a></li><li><a href="#s23"><span>23교시</span>사진 세 장으로 살펴보는 ORB-SLAM</a></li><li><a href="#s24"><span>24교시</span>단안 경로를 평가하는 두 가지 오차</a></li></ol></div>
+    </nav>
+    <p class="guide">교안 쪽 번호를 누르면 해당 슬라이드가 열립니다. 확인 질문을 눌러 풀이를 펼쳐 보세요.</p>
+  </header>
+<section class="lesson">
+<h2 id="s13" data-short="13교시 벽을 따라 어긋난 두 점의 거리"><span>13교시</span> 벽을 따라 어긋난 두 점의 거리<a class="snav-anchor" href="#s13" aria-label="13교시 벽을 따라 어긋난 두 점의 거리 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 3일차 · 3~10쪽</p>
+<p class="lede">같은 벽을 두 번 스캔해도 레이저가 닿는 자리는 달라집니다. 두 점을 꼭 겹쳐야 할까요?</p>
+<p>ICP(Iterative Closest Point)는 다른 스캔에서 가장 가까운 점을 짝으로 고릅니다. 점-대-점(point-to-point) 방식으로 짝 사이 거리를 줄이다 보면 벽이 겹친 뒤에도 스캔이 옆으로 끌려갈 수 있습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p4" data-deck="slam3" data-deck-page="4">교안 4쪽</a></p>
+<p>기준점 주변 5점의 공분산(covariance) 행렬을 구합니다. 가장 작은 고유값에 대응하는 고유벡터가 점들이 가장 덜 퍼진 방향입니다. 곧은 벽에서는 이를 법선(normal)으로 씁니다. 모서리에서는 이웃이 두 벽에 걸칠 수 있습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p5" data-deck="slam3" data-deck-page="5">교안 5쪽</a></p>
+<p>점-대-선(point-to-line) 방식은 두 점의 차이 중 단위 법선 방향만 셉니다. 옮긴 점을 \(p\), 기준점을 \(q\), 단위 법선을 \(n\)으로 두고 잔차(residual) \(r=n^\top(p-q)\)의 제곱합을 줄입니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p6" data-deck="slam3" data-deck-page="6">교안 6쪽</a></p>
+<p>교안의 0.25 m 간격 스캔 쌍에서 초기 이동량을 0으로 두면 점-대-점은 12회, 점-대-선은 5회 반복합니다. 위치 오차는 각각 8.5 mm와 1.7 mm입니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p7" data-deck="slam3" data-deck-page="7">교안 7쪽</a></p>
+<p>단위를 m로 두고 \(p=(2,1.1)\), \(q=(2.3,1)\), \(n=(0,1)\)을 대입합니다. 두 점의 거리는 \(\sqrt{0.3^2+0.1^2}\)로 약 0.316 m입니다. 수평인 벽까지는 0.1 m입니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p8" data-deck="slam3" data-deck-page="8">교안 8쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>원본 점의 높이만 1 m로 낮추고 두 거리를 다시 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 법선을 반대로 잡으면 잔차 제곱은 어떻게 바뀔까요?</summary>
+<p>잔차의 부호만 바뀝니다. 제곱하면 그 짝이 비용에 더하는 양은 같습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s14" data-short="14교시 복도에서 잔차가 작아도 위치가 틀리는 이유"><span>14교시</span> 복도에서 잔차가 작아도 위치가 틀리는 이유<a class="snav-anchor" href="#s14" aria-label="14교시 복도에서 잔차가 작아도 위치가 틀리는 이유 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 3일차 · 11~18쪽</p>
+<p class="lede">0.5 m 전진했는데 ICP는 뒤로 갔다고 추정합니다. 스캔은 잘 겹칩니다. 어떤 수치를 더 봐야 할까요?</p>
+<p>처음에 엉뚱한 벽에 짝을 지으면 그 벽에 맞춰 계산이 끝날 수 있습니다. 교안에서 초기 위치는 맞고 방향만 45도 틀릴 때 21쌍 중 13쌍만 위치 오차 5 cm 미만, 각도 오차 2도 미만을 모두 만족했습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p12" data-deck="slam3" data-deck-page="12">교안 12쪽</a></p>
+<p>복도를 따라가는 방향을 x축으로 둡니다. 교안의 빈 복도에서 추정한 이동량은 \(-0.034\) m로 오차가 0.534 m입니다. 사물함 옆면이 보이면 전진 거리를 구별할 단서가 생깁니다. 추정값은 0.489 m, 오차는 0.011 m입니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p13" data-deck="slam3" data-deck-page="13">교안 13쪽</a></p>
+<p>움직이는 물체가 만든 바깥점(outlier)도 짝을 흐트러뜨립니다. 벽에서 얻은 점 180개에 바깥점 60개를 섞으면 전체의 25%입니다. 먼 짝부터 20%를 빼면 48개뿐입니다. 가까운 바깥점 대신 좋은 짝이 빠질 수도 있습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p14" data-deck="slam3" data-deck-page="14">교안 14쪽</a></p>
+<p>빈 복도의 짝 비율은 1이고 짝 사이 평균 거리는 0.030 m로 사물함이 있을 때의 0.033 m보다 작습니다. 반면 이동 정보 행렬(information matrix) \(\sum_i n_i n_i^\top\)의 작은 고유값은 각각 4.2와 29.4입니다. 값이 작을수록 해당 고유벡터 방향의 이동을 구별하기 어렵습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p15" data-deck="slam3" data-deck-page="15">교안 15쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>평행한 두 벽과 사물함 옆면에 각각 법선을 그려 보세요. 사물함이 보태는 방향을 표시해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 모든 법선이 y축과 나란하면 x축 이동은 왜 알아내기 어려울까요?</summary>
+<p>x축으로 밀어도 법선 방향의 차이가 그대로입니다. 이때 x축 방향 고유값은 0입니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s15" data-short="15교시 짝을 정하지 않고 스캔 맞추기"><span>15교시</span> 짝을 정하지 않고 스캔 맞추기<a class="snav-anchor" href="#s15" aria-label="15교시 짝을 정하지 않고 스캔 맞추기 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 3일차 · 19~26쪽</p>
+<p class="lede">방향을 45도 잘못 짚었다면 점의 짝을 정하기 전에 여러 위치와 방향을 비교해 보면 어떨까요?</p>
+<p>상관 스캔 매칭(Correlative Scan Matching, CSM)은 기준점 근처에 높은 점수를 매긴 격자를 만듭니다. 위치와 방향을 묶은 포즈(pose)마다 스캔을 옮겨 보고 점들이 들어간 칸의 점수를 더해 후보를 비교합니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p20" data-deck="slam3" data-deck-page="20">교안 20쪽</a></p>
+<p>두 축에서 각각 양쪽 1 m를 2 cm씩, 회전은 양쪽 60도를 0.25도씩 살핍니다. 양 끝을 포함하면 \(101^2\times481=4{,}906{,}681\)번 평가합니다. 10 cm와 2도 간격으로 26,901번 살핀 뒤 최고점 주변만 2,873번 더 보면 총 29,774번입니다. 평가 횟수가 약 165분의 1로 줄어듭니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p21" data-deck="slam3" data-deck-page="21">교안 21쪽</a></p>
+<p>NDT(Normal Distributions Transform) 실습은 기준점이 5개 이상인 칸마다 평균과 공분산으로 정규분포(normal distribution)를 만듭니다. 벽을 따라 점들이 길게 퍼지면 평균에서 같은 거리라도 벽을 따라간 쪽의 점수가 높습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p22" data-deck="slam3" data-deck-page="22">교안 22쪽</a></p>
+<p>교안에서 방향이 45도 틀린 12쌍 중 ICP는 7쌍, CSM은 12쌍, NDT는 5쌍을 맞췄습니다. 초기값이 좋으면 빠른 ICP를 쓰고 방향이 불확실하면 CSM으로 넓게 찾아봅니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p23" data-deck="slam3" data-deck-page="23">교안 23쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>양쪽 12 cm를 2 cm씩, 양쪽 2도를 0.25도씩 나눠 두 번째 평가 횟수를 확인해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 두 단계로 찾으면 촘촘히 전부 살핀 결과와 항상 같을까요?</summary>
+<p>첫 후보와 멀리 떨어진 좁은 고득점 구간은 두 번째 탐색에서 빠질 수 있습니다.</p>
+</details>
+<aside class="salso" aria-label="다른 페이지에서 함께 보기"><p class="salso-h">다른 페이지에서 함께 보기</p><ul class="salso-list"><li class="salso-item"><a class="salso-a" href="../ch14/index.html#driving-stack-newton" data-site-key="ch14" data-site-url="https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch14/driving-stack-newton" data-site-path="ch14/index.html#driving-stack-newton">14장 더 알아보기: 점수가 커지는 쪽으로 옮기기<span class="snav-out">새 탭</span></a><span class="salso-why">NDT의 한 칸 안에서 뉴턴 방법으로 점수를 높일 때 시작 위치가 왜 중요한지 봅니다.</span></li></ul></aside>
+</section>
+<section class="lesson">
+<h2 id="s16" data-short="16교시 스캔 무늬로 다시 온 장소 찾기"><span>16교시</span> 스캔 무늬로 다시 온 장소 찾기<a class="snav-anchor" href="#s16" aria-label="16교시 스캔 무늬로 다시 온 장소 찾기 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 3일차 · 27~34쪽</p>
+<p class="lede">같은 길을 다시 도는데 바퀴로 추정한 위치는 지난 경로에서 멀어졌습니다. 방향도 달라졌다면 어떻게 같은 장소를 찾을까요?</p>
+<p>예전 위치와 지금 위치가 가까우면 두 시점을 잇는 루프(loop) 후보로 삼습니다. 바퀴의 회전 치우침을 2배로 키우면 끝점 오차가 3.58 m입니다. 추정 거리가 1 m 미만인 75쌍 중 실제 거리가 1 m 미만인 쌍은 없었습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p28" data-deck="slam3" data-deck-page="28">교안 28쪽</a></p>
+<p>평면용 Scan Context는 로봇 중심에서 8 m 미만의 거리를 1 m씩 나눠 8행에, 방향을 6도씩 나눠 60열에 담습니다. 한 칸에 점이 몇 개든 하나라도 있으면 1로 적습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p29" data-deck="slam3" data-deck-page="29">교안 29쪽</a></p>
+<p>표를 옆으로 밀어도 각 행에서 1의 비율은 같습니다. 이 비율로 후보 10개를 추린 뒤 열을 순환시켜 코사인 거리(cosine distance)를 비교합니다. 교안의 두 스캔은 같은 자리에서 방향만 90도 다르게 잰 결과입니다. 예전 표를 45칸 밀자 거리가 0.727에서 0.055로 줄었습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p30" data-deck="slam3" data-deck-page="30">교안 30쪽</a></p>
+<p>문맥 거리의 문턱을 0.3으로 두면 84곳 중 61곳에서 후보를 내고 57곳을 맞힙니다. 제안 중 맞힌 비율인 정밀도(precision)는 \(57/61\)로 약 93.4%입니다. 전체 질문 중 맞힌 비율인 재현율(recall)은 \(57/84\)로 약 67.9%입니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p31" data-deck="slam3" data-deck-page="31">교안 31쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>문턱 0.4에서 81곳을 제안하고 73곳을 맞혔습니다. 정밀도와 재현율을 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 문턱을 0.3에서 0.4로 높이면 틀린 후보는 몇 개 더 생길까요?</summary>
+<p>4개에서 8개로 늘어 4개 더 생깁니다. 더 많은 장소를 찾는 대신 잘못된 연결도 더 많이 걸러야 합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s17" data-short="17교시 한 바퀴 돌며 쌓인 오차를 나누는 법"><span>17교시</span> 한 바퀴 돌며 쌓인 오차를 나누는 법<a class="snav-anchor" href="#s17" aria-label="17교시 한 바퀴 돌며 쌓인 오차를 나누는 법 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 3일차 · 35~43쪽</p>
+<p class="lede">바퀴는 1 m씩 두 번 전진했다고 합니다. 처음과 끝의 스캔을 맞춰 보니 1.8 m 떨어져 있습니다. 중간 위치도 고쳐야 할까요?</p>
+<p>포즈 그래프(pose graph)의 노드(node)는 시점별 포즈입니다. 간선(edge)은 상대 포즈 측정값과 그 값을 얼마나 믿는지 나타냅니다. 출발 포즈를 기준으로 고정합니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p36" data-deck="slam3" data-deck-page="36">교안 36쪽</a></p>
+<p>출발점을 0으로 두고 세 측정을 똑같이 믿습니다. 최소제곱(least squares)으로 \((x_1-1)^2+(x_2-x_1-1)^2+(x_2-1.8)^2\)을 최소화하면 중간은 약 0.9333 m, 끝은 약 1.8667 m입니다. 두 걸음은 각각 약 0.0667 m 짧아지고 처음과 끝 사이는 루프 측정보다 그만큼 길어집니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p37" data-deck="slam3" data-deck-page="37">교안 37쪽</a></p>
+<p>평면에서는 상대 포즈에서 측정값을 뺍니다. 가우스-뉴턴(Gauss-Newton) 방법은 포즈에 따른 오차 변화를 야코비안(Jacobian)으로 근사합니다. 간선마다 얻은 식을 모아 \(H\Delta=-b\)를 풀고 보정량 \(\Delta\)만큼 포즈를 옮긴 뒤 다시 계산합니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p38" data-deck="slam3" data-deck-page="38">교안 38쪽</a></p>
+<p>교안의 84걸음 경로에서 출발점과 끝점을 연결하니 끝점 오차가 1.112 m에서 0.008 m로 줄었습니다. 이웃 간선을 따라 중간 포즈도 바뀌어 평균 위치 오차가 0.670 m에서 0.098 m로 줄었습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p39" data-deck="slam3" data-deck-page="39">교안 39쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>세 식의 잔차에 부호를 붙여 적고 끝점만 1.8 m로 옮긴 경우와 비교해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 상대 포즈만 잰 그래프에서 출발점을 고정하지 않으면 왜 답이 여러 개일까요?</summary>
+<p>모든 포즈를 똑같이 평행 이동해도 상대 포즈와 비용이 그대로이기 때문입니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s18" data-short="18교시 거짓 루프가 경로에 미치는 영향 줄이기"><span>18교시</span> 거짓 루프가 경로에 미치는 영향 줄이기<a class="snav-anchor" href="#s18" aria-label="18교시 거짓 루프가 경로에 미치는 영향 줄이기 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 3일차 · 44~54쪽</p>
+<p class="lede">가구 배치까지 같은 두 방에서 스캔이 잘 맞습니다. 같은 방으로 돌아왔다고 판단해도 될까요?</p>
+<p>Scan Context로 이전 스캔을 고르고 열을 민 칸 수로 초기 회전을 구합니다. ICP로 맞춘 뒤 짝 비율이 높은지, 평균 잔차가 작은지, 가장 약한 이동 방향에도 정보가 충분한지 확인합니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p45" data-deck="slam3" data-deck-page="45">교안 45쪽</a></p>
+<p>실습에서는 방 하나를 8 m 옆에 복사했습니다. 교안에서 두 방의 같은 자리를 비교하니 문맥 거리는 0.029, 짝 비율은 1, 평균 잔차는 0.020 m입니다. 스캔만으로 두 방을 구별하기 어렵습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p46" data-deck="slam3" data-deck-page="46">교안 46쪽</a></p>
+<p>별도의 경로 실험에서 섬 양쪽의 0번과 42번 포즈가 같다는 거짓 간선을 넣습니다. 교안에서 진짜 루프 5개일 때 평균 위치 오차는 0.108 m였지만 거짓 루프 하나를 더하자 3.205 m로 커졌습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p47" data-deck="slam3" data-deck-page="47">교안 47쪽</a></p>
+<p>강인 커널(robust kernel)은 크게 어긋난 간선의 가중치를 낮춥니다. 교안에서 거짓 루프 3개일 때 평균 위치 오차는 커널 없이 3.828 m, Huber로 3.176 m, Cauchy로 0.119 m였습니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p48" data-deck="slam3" data-deck-page="48">교안 48쪽</a></p>
+<p>간선 오차 \(e\)에 정보 행렬 \(\Omega\)를 반영한 크기는 \(r=\sqrt{e^\top\Omega e}\)입니다. \(r=6\), \(k=3\)이면 Huber의 가중치는 \(k/r=0.5\), Cauchy의 가중치는 \(1/(1+(r/k)^2)=0.2\)입니다. <a class="lab-deck-ref" href="../decks/slam3/index.html#p49" data-deck="slam3" data-deck-page="49">교안 49쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>같은 오차에서 기준값만 30으로 올리고 두 가중치를 다시 계산해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> Cauchy의 기준값이 크면 왜 거짓 루프의 영향이 커질까요?</summary>
+<p>오차를 기준값으로 나눈 비율이 작아져 가중치가 1에 가까워집니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s19" data-short="19교시 EKF-SLAM이 보이지 않는 상자까지 고치는 원리"><span>19교시</span> EKF-SLAM이 보이지 않는 상자까지 고치는 원리<a class="snav-anchor" href="#s19" aria-label="19교시 EKF-SLAM이 보이지 않는 상자까지 고치는 원리 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 4일차 · 3~11쪽</p>
+<p class="lede">기둥을 다시 봤더니 뒤에 두고 온 상자의 위치도 더 확실해졌습니다. 두 물체 사이에 어떤 연결이 있을까요?</p>
+<p>확장 칼만 필터(extended Kalman filter, EKF)에 로봇과 랜드마크(landmark)를 함께 넣습니다. 로봇의 위치와 방향에 숫자 3개, 기둥과 상자 7개의 평면 위치에 14개가 필요합니다. 상태 벡터(state vector)의 길이는 17이고, 공분산(covariance) 행렬은 289칸입니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p4" data-deck="slam4" data-deck-page="4">교안 4쪽</a></p>
+<p>로봇이 \((1,2)\)에서 가로축의 양의 방향을 본다고 합시다. 정면 2m 앞에서 처음 본 상자는 \((3,2)\)에 놓습니다. 로봇 위치를 오른쪽으로 잘못 잡으면 상자도 그만큼 오른쪽에 놓입니다. 두 오차가 함께 변하는 관계를 공분산 행렬에 기록합니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p5" data-deck="slam4" data-deck-page="5">교안 5쪽</a></p>
+<p>0번 기둥을 다시 보면 예상한 거리와 방위를 관측값과 비교합니다. 그 차이로 로봇 위치를 보정할 때 오차가 연결된 상자도 영향을 받습니다. 교안의 74번 걸음에서 보이지 않던 4번 상자의 위치 불확실성은 0.350m에서 0.167m로 줄었습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p7" data-deck="slam4" data-deck-page="7">교안 7쪽</a></p>
+<p>상자 하나를 더하면 행렬에 두 행과 두 열이 늘어납니다. 랜드마크가 1만 개면 한 칸에 8바이트씩 쓸 때 약 3.2GB가 필요합니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p8" data-deck="slam4" data-deck-page="8">교안 8쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>왼쪽 90도 방향으로 2m 떨어진 상자의 좌표를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 상자의 불확실성이 0.167m라면 실제 위치 오차도 그만큼일까요?</summary>
+<p>두 값은 다릅니다. 실습의 불확실성은 두 좌표의 분산을 더해 제곱근을 취한 값입니다. 실제 오차를 구하려면 참 위치가 필요합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s20" data-short="20교시 AMCL이 입자 수와 새 입자 비율을 정하는 법"><span>20교시</span> AMCL이 입자 수와 새 입자 비율을 정하는 법<a class="snav-anchor" href="#s20" aria-label="20교시 AMCL이 입자 수와 새 입자 비율을 정하는 법 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 4일차 · 12~20쪽</p>
+<p class="lede">로봇이 갑자기 다른 곳으로 옮겨졌습니다. 지금 믿는 위치 주변에 후보를 더 늘리면 충분할까요?</p>
+<p>지도가 주어진 AMCL에서 입자(particle)는 로봇의 위치와 방향에 대한 추측입니다. 바퀴가 잰 이동량에 잡음을 더해 입자를 움직입니다. 그 위치에서 스캔한 점이 지도 속 벽에 가까우면 점수가 높습니다. 거리장(likelihood field)에서 가장 가까운 벽까지의 거리를 읽습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p13" data-deck="slam4" data-deck-page="13">교안 13쪽</a></p>
+<p>KLD 샘플링은 위치와 방향을 칸으로 나눈 뒤 입자가 있는 칸만 셉니다. 4칸을 차지하면 실습 설정에서 허용 오차가 0.05일 때 113개, 0.02일 때 284개를 뽑습니다. 같은 분포를 더 정밀하게 나타내려면 입자가 더 필요합니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p14" data-deck="slam4" data-deck-page="14">교안 14쪽</a></p>
+<p>스캔이 지도와 어긋나 점수가 급락했다고 합시다. 최근 점수에 민감한 빠른 평균이 0.6, 천천히 변하는 느린 평균이 0.8이라면 새 입자 비율은 \(1-0.6/0.8=0.25\)입니다. 입자의 25%를 지도 곳곳에서 새로 뽑아 다른 위치도 탐색합니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p15" data-deck="slam4" data-deck-page="15">교안 15쪽</a></p>
+<p>Nav2에서 입자 수의 하한과 상한은 전체 후보 수를 제한합니다. 두 평균의 갱신 계수는 점수 하락에 얼마나 빨리 반응할지를 정합니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p17" data-deck="slam4" data-deck-page="17">교안 17쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>느린 평균을 0.8로 두고 빠른 평균을 0.8과 0.9로 바꿔 보세요. 계산한 비율이 음수면 0으로 둡니다.</p>
+<details class="check">
+<summary><span>확인 질문</span> 입자들이 한 칸에 모였는데도 새 입자가 필요할 수 있나요?</summary>
+<p>그렇습니다. 잘못된 위치에도 입자가 모일 수 있습니다. 칸 수는 후보가 퍼진 정도를, 점수 하락은 관측이 지도와 덜 맞게 됐음을 알려 줍니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s21" data-short="21교시 FastSLAM의 지도와 사라지는 경로 후보"><span>21교시</span> FastSLAM의 지도와 사라지는 경로 후보<a class="snav-anchor" href="#s21" aria-label="21교시 FastSLAM의 지도와 사라지는 경로 후보 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 4일차 · 21~29쪽</p>
+<p class="lede">입자 200개를 유지했는데 출발할 때의 후보는 하나만 남았습니다. 경로의 다양성은 왜 줄었을까요?</p>
+<p>두 기둥의 위치 오차가 연결되는 이유는 관측의 기준인 로봇 경로가 불확실해서입니다. FastSLAM은 입자마다 경로 하나를 가정합니다. 실습처럼 기둥 번호를 알고 관측 잡음이 서로 독립이면 그 경로를 조건으로 기둥마다 위치를 따로 추정할 수 있습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p22" data-deck="slam4" data-deck-page="22">교안 22쪽</a></p>
+<p>랜드마크 7개의 \(2\times2\) 공분산 행렬은 입자 하나에 28칸을 차지합니다. 예상과 관측이 잘 맞는 입자에 큰 가중치(weight)를 줍니다. 다시 뽑기(resampling)에서 같은 입자가 여러 번 뽑히면 지도도 함께 복사됩니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p23" data-deck="slam4" data-deck-page="23">교안 23쪽</a></p>
+<p>복사할 때마다 입자의 출발 번호를 물려줍니다. 교안에서 서로 다른 번호는 10걸음에 29개, 30걸음에 7개, 80걸음에 1개로 줄었습니다. 다시 뽑기만으로는 사라진 출발 번호를 복원할 수 없습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p24" data-deck="slam4" data-deck-page="24">교안 24쪽</a></p>
+<p>포즈 그래프(pose graph)는 지난 위치와 방향도 변수로 남깁니다. 출발점에 돌아왔다는 제약을 더하면 중간 경로까지 다시 풀 수 있습니다. 교안의 그래프는 라이다를, FastSLAM은 랜드마크를 썼으므로 끝점 오차만으로 두 알고리즘의 우열을 가리기는 어렵습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p25" data-deck="slam4" data-deck-page="25">교안 25쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>서로 다른 입자 4개 중 첫 입자를 세 번, 마지막 입자를 한 번 뽑고 남은 출발 번호의 종류를 세어 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 출발 번호가 하나뿐이면 현재 입자들의 위치도 모두 같을까요?</summary>
+<p>같은 번호에서 갈라진 뒤에도 입자마다 다른 잡음이 더해집니다. 조상이 같아도 지금은 다른 위치에 있을 수 있습니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s22" data-short="22교시 카메라에 찍히는 점과 사라지는 거리 정보"><span>22교시</span> 카메라에 찍히는 점과 사라지는 거리 정보<a class="snav-anchor" href="#s22" aria-label="22교시 카메라에 찍히는 점과 사라지는 거리 정보 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 4일차 · 30~37쪽</p>
+<p class="lede">방과 카메라 위치를 함께 두 배로 키우면 사진 속 기둥은 어디로 옮겨 갈까요?</p>
+<p>카메라 좌표계(camera frame)의 세 축은 오른쪽, 아래쪽, 앞쪽을 향합니다. 기둥 꼭대기는 카메라보다 0.7m 높아 세로 좌표가 음수입니다. 미터 단위 좌표는 \((X,Y,Z)=(0.9,-0.7,2.1)\)입니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p31" data-deck="slam4" data-deck-page="31">교안 31쪽</a></p>
+<p>핀홀 투영(pinhole projection)에서는 각 좌표를 깊이로 나눕니다. 초점 거리(focal length)가 약 415.7픽셀이면 \(u=320+415.7X/Z\), \(v=240+415.7Y/Z\)입니다. 꼭대기는 사진 중심의 오른쪽 위인 \((498.2,101.4)\) 부근에 찍힙니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p32" data-deck="slam4" data-deck-page="32">교안 32쪽</a></p>
+<p>ORB는 특징점(feature point) 주변의 무늬로 두 사진의 짝을 찾습니다. 무늬가 반복되면 엉뚱한 기둥과 짝이 될 수 있습니다. RANSAC은 다섯 쌍으로 본질 행렬(essential matrix) 후보를 구하고 다른 짝도 그 관계에 맞는지 검사합니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p33" data-deck="slam4" data-deck-page="33">교안 33쪽</a></p>
+<p>방과 카메라 위치를 함께 두 배로 키워도 \(X/Z\)와 \(Y/Z\)는 그대로입니다. 따라서 짝을 정확히 찾아도 단안 카메라(monocular camera)의 두 사진만으로는 몇 m 움직였는지 정할 수 없습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p34" data-deck="slam4" data-deck-page="34">교안 34쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>깊이만 두 배로 바꿔 픽셀을 구해 보세요. 세 좌표를 모두 두 배로 바꾼 결과와 비교해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 실제 0.25m 이동했는데 추정한 이동 벡터의 길이가 1이면 1m를 뜻할까요?</summary>
+<p>1은 방향을 나타내기 위해 맞춘 길이입니다. 미터 단위로 바꾸려면 바퀴로 잰 거리 같은 기준이 필요합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s23" data-short="23교시 사진 세 장으로 살펴보는 ORB-SLAM"><span>23교시</span> 사진 세 장으로 살펴보는 ORB-SLAM<a class="snav-anchor" href="#s23" aria-label="23교시 사진 세 장으로 살펴보는 ORB-SLAM 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 4일차 · 38~45쪽</p>
+<p class="lede">두 사진으로 기둥의 위치를 구했습니다. 이제 기둥을 단서로 세 번째 사진을 찍은 위치를 알아낼 수 있을까요?</p>
+<p>추적(tracking)은 새 사진을 지도와 맞춥니다. 지역 지도 작성(local mapping)은 기준으로 남긴 키프레임(keyframe) 주변에 지도점을 만듭니다. 루프 닫기(loop closing)는 같은 곳을 다시 찾은 두 시점을 잇습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p39" data-deck="slam4" data-deck-page="39">교안 39쪽</a></p>
+<p>삼각측량(triangulation)은 0번과 2번 사진에서 같은 점을 향하는 두 시선으로 공간상의 점을 찾습니다. 두 촬영 위치의 거리를 0.5m로 주고 깊이를 검사하자 교안에서는 지도점 539개가 남았습니다. PnP는 이 점들과 4번 사진의 픽셀을 짝지어 카메라 위치와 방향을 구합니다. 308쌍 중 192쌍이 검사를 통과했습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p40" data-deck="slam4" data-deck-page="40">교안 40쪽</a></p>
+<p>번들 조정(bundle adjustment)은 지도점을 사진에 다시 투영해 관측과 비교합니다. 사진 세 장에 모두 보이는 점이 60개면 비교할 곳은 180곳입니다. 첫 카메라는 고정하고 나머지 두 카메라와 점을 함께 고치자 교안의 좌표별 재투영 오차의 RMS가 0.48픽셀에서 0.22픽셀로 줄었습니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p41" data-deck="slam4" data-deck-page="41">교안 41쪽</a></p>
+<p>비슷한 사진은 루프 후보입니다. 기하 관계로 같은 장소임을 확인한 뒤 단안 경로에서는 Sim(3)으로 두 구간의 상대적인 크기 차이까지 고칩니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p42" data-deck="slam4" data-deck-page="42">교안 42쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>세 사진에 보이는 점 하나의 가로와 세로 좌표를 모두 세어 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 첫 카메라를 고정하면 실제 크기도 정해질까요?</summary>
+<p>첫 카메라를 중심으로 다른 카메라와 점을 같은 비율로 확대해도 투영은 같습니다. 실제 크기는 따로 주어야 합니다.</p>
+</details>
+</section>
+<section class="lesson">
+<h2 id="s24" data-short="24교시 단안 경로를 평가하는 두 가지 오차"><span>24교시</span> 단안 경로를 평가하는 두 가지 오차<a class="snav-anchor" href="#s24" aria-label="24교시 단안 경로를 평가하는 두 가지 오차 링크" title="이 단원의 링크"></a></h2>
+<p class="where">SLAM 24교시 4일차 · 46~54쪽</p>
+<p class="lede">같은 경로의 오차가 8.919m로도, 0.285m로도 적혀 있습니다. 무엇을 다르게 쟀을까요?</p>
+<p>단안 시각 주행거리(visual odometry, VO) 실습에서는 사진 85장으로 이웃한 두 장 사이의 이동을 84번 구합니다. 각 이동 방향에 길이 1을 적용한 경로와 바퀴로 잰 길이를 적용한 경로를 만듭니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p47" data-deck="slam4" data-deck-page="47">교안 47쪽</a></p>
+<p>절대 궤적 오차(absolute trajectory error, ATE)는 두 경로를 맞춘 뒤 시점별 위치 차이를 제곱해 평균을 내고 제곱근을 취합니다. 교안의 길이 1 경로에서 회전과 평행 이동만 맞추면 8.919m입니다. 참 경로에 맞춰 크기까지 0.265배로 줄이면 0.285m입니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p48" data-deck="slam4" data-deck-page="48">교안 48쪽</a></p>
+<p>끝점 오차는 마지막 위치만, ATE는 전 구간을 봅니다. 경로를 평가하는 기준과 센서가 다르면 오차만으로 우열을 가리기 어렵습니다. 지도가 있고 위치만 찾는다면 AMCL도 후보입니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p49" data-deck="slam4" data-deck-page="49">교안 49쪽</a></p>
+<p>실습의 상대 이동 오차(relative pose error, RPE)는 한 걸음씩 이동 벡터의 차이를 봅니다. 직선에서 매번 앞뒤로 0.1m씩 번갈아 빗나가면 ATE는 0.1m입니다. 이웃한 두 시점의 오차는 0.2m씩 차이 나므로 RPE는 0.2m입니다. <a class="lab-deck-ref" href="../decks/slam4/index.html#p52" data-deck="slam4" data-deck-page="52">교안 52쪽</a></p>
+<p class="exercise"><strong>직접 해 보기</strong>1m씩 전진했는데 추정 위치는 0.1m, 0.9m, 2.1m, 2.9m입니다. 추정한 세 걸음의 길이를 구해 보세요.</p>
+<details class="check">
+<summary><span>확인 질문</span> 크기를 맞추면 ATE와 RPE가 항상 함께 줄어들까요?</summary>
+<p>항상 그렇지는 않습니다. 교안의 바퀴 길이 경로에서 ATE는 0.308m에서 0.270m로 줄었지만 RPE는 0.067m에서 0.070m로 늘었습니다.</p>
+</details>
+</section>
+  <footer><a href="#overview">단원 목록으로</a></footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch2", "ch20", "ch21", "ch22", "ch23", "ch24", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "cone", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "generative", "glossary", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "nn", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "parts", "pyreview", "rank", "slamdeep", "solutions", "symbols", "team", "trainer", "transformer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch1", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch2", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "url": "https://claude.ai/code/artifact/56aeb32c-248c-44dc-bc5c-9bf605e6ede2", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "url": "https://claude.ai/code/artifact/ebfc7f3b-917f-4a25-ac87-abd052a73f64", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "url": "https://claude.ai/code/artifact/b30ffe7f-1c03-4059-b148-e3883aa5f4a3", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "url": "https://claude.ai/code/artifact/802f8477-8e4d-4901-90b3-0dfc1e8a94ab", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "url": "https://claude.ai/code/artifact/1ba593fa-f684-4723-8e36-953f2e9e5d00", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch8", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch9", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch10", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "url": "https://claude.ai/artifact/NWD2HC8oLzy7pZCXNzxzTJ", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch11", "path": "ch11/index.html"}, "slamdeep": {"title": "11장 SLAM 심화: 스캔 정합부터 시각 주행거리까지", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#slamdeep", "path": "slamdeep/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch12", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch13", "path": "ch13/index.html"}, "ch14": {"title": "14장 내비게이션: 바퀴 로봇을 목적지까지", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch14", "path": "ch14/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#dwa", "path": "dwa/index.html"}, "ch15": {"title": "15장 매니퓰레이션: 물건을 잡고 옮기기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch15", "path": "ch15/index.html"}, "cone": {"title": "마찰 원뿔 그림 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#cone", "path": "cone/index.html"}, "ch16": {"title": "16장 MPC 맛보기: 앞을 내다보며 움직이기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch16", "path": "ch16/index.html"}, "ch17": {"title": "17장 강화 학습: 시행착오로 배우는 로봇", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch17", "path": "ch17/index.html"}, "ch18": {"title": "18장 모방 학습: 보고 따라 하는 로봇", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch18", "path": "ch18/index.html"}, "ch19": {"title": "19장 로봇 파운데이션 모델과 언어 지시", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch19", "path": "ch19/index.html"}, "ch20": {"title": "20장 sim2real: 시뮬레이션에서 현실로", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch20", "path": "ch20/index.html"}, "ch21": {"title": "21장 운용 설계: 임무를 끝까지 해내는 로봇", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch21", "path": "ch21/index.html"}, "ch22": {"title": "22장 카메라에서 바퀴까지: 실시간 비전과 제어", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch22", "path": "ch22/index.html"}, "ch23": {"title": "23장 종합 프로젝트: 책상 정리 로봇 팔", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch23", "path": "ch23/index.html"}, "ch24": {"title": "24장 ROS 2 시스템: 네 노드로 나눈 로봇", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#ch24", "path": "ch24/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#team", "path": "team/index.html"}, "parts": {"title": "로봇 구성: 부품과 소프트웨어를 한 시스템으로 읽기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#parts", "path": "parts/index.html"}, "glossary": {"title": "로봇공학 용어집", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#glossary", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "url": "https://claude.ai/code/artifact/517fd138-c25e-4410-b1f7-0e86d27a27c0", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "url": "https://claude.ai/code/artifact/8668bbf4-ec61-4029-8c28-d2f2ec06b354", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#hbkb", "path": "hbkb/index.html"}, "nn": {"title": "딥러닝 기초: 직선 하나에서 ResNet-18까지", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#nn", "path": "nn/index.html"}, "transformer": {"title": "트랜스포머: 토큰에서 로봇의 정책까지", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#transformer", "path": "transformer/index.html"}, "generative": {"title": "생성 모델: 잡음에서 로봇의 움직임까지", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#generative", "path": "generative/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#detgrad", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#symbols", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "url": "https://claude.ai/code/artifact/7bcda958-2755-4914-8d39-923c5031824d", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#rank", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "url": "https://claude.ai/code/artifact/5bfeba98-ff64-4f40-898f-b43156880e6a", "path": null}, "trainer": {"title": "꺼내는 순서", "url": "https://claude.ai/code/artifact/7842d9a1-ca69-44b9-b960-5ffe6cae817f", "path": "trainer/index.html"}, "pyreview": {"title": "파이썬과 Git: 열 가지 실습으로 복습하기", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#pyreview", "path": "pyreview/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks1", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks2", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks3", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks4", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#notebooks5", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#solutions", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm1", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm2", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm3", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm4", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#midterm5", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise1", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise2", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "url": "https://claude.ai/code/artifact/6bb4fdba-0d78-4ee1-a976-0da73773178a#exercise3", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "url": "https://claude.ai/code/artifact/7a0f9dcc-05bd-45b1-8494-2b5aa82bed54", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    var disclosure = list.querySelector('details.index-fold');
+    if (disclosure) disclosure.open = true;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"slamdeep","folders":["","ch1","ch10","ch11","ch12","ch13","ch14","ch15","ch16","ch17","ch18","ch19","ch2","ch20","ch21","ch22","ch23","ch24","ch4","ch5","ch6","ch7","ch8","ch9","cone","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","generative","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","nn","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","parts","pyreview","rank","slamdeep","solutions","symbols","team","trainer","transformer","wiki"],"folder":"slamdeep","deck":null,"v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>

@@ -4,7 +4,7 @@
 
 ## 무엇을 무엇으로 옮겼나
 
-- **원본:** `C:/opt/sesac/robotics/docs` 바로 아래의 PDF 32개와 `C:/opt/sesac/exercise/docs`의 PDF 10개입니다. 2026-11-27 14:04부터 그 폴더의 PDF는 15개뿐이었고, 2026-11-30에 넷이 더해져 있었고, 2026-12-01 09:53과 2026-12-02 09:08에 하나씩 더 생겼습니다. 팀프로젝트 7일차, 8일차, 9일차의 세 파일은 파일 시각이 2026-12-01 09:36이고, 학습자가 2026-12-02 오후에 알렸습니다. 2026-12-03 16:22와 2026-12-07 08:48에 하나씩 더 생겼습니다(`slampid2`, `path`). 2026-12-08 10:05에 생긴 157쪽 파일은 잠시 빼 두었다가 같은 날 오후에 글만 옮긴 교안 `path2`로 넣었습니다(아래 "뺀 교안"). 2026-12-09 09:20과 09:25에 5일차 교안 둘(`navi2`, `navi`), 2026-12-10 10:06에 그 개정증보판(`navi3`)이 생겼습니다. 2026-12-11 10:11에 SLAM 12교시 교안 둘(`slam12a`, `slam12b`)이 생겼습니다. 2026-12-15에 생긴 PDF 11개는 아직 넣지 않았습니다(아래 "뺀 교안"). exercise 저장소의 `docs`에는 파이썬 과정 교안 10개 말고도 PDF 7개가 더 있고, 그것들은 넣지 않았습니다. 두 저장소는 읽기만 합니다. `docs/materials/`(다른 대학의 PDF, 사이트의 변환 행렬 자료실이 이미 번역함), zip 파일과 HTML 파일은 대상이 아닙니다. 교안의 id, 파일 이름, 한국어 이름은 수업 색인의 표(`R/course-index/gen_data.py`의 `DECKS`)에서 읽습니다. 에이전트 특강 PDF 두 개는 `gen_data.py`의 `EXCLUDED_PDFS`에 이름이 적혀 있습니다. 지금은 폴더에 없고, 같은 이름의 파일이 다시 생겨도 옮기지 않습니다.
+- **원본:** 로봇 수업 `docs/` 바로 아래 57개, 교재 `additional/`의 보충 교안 4개, 연습 저장소 `docs/`의 파이썬 과정 교안 10개입니다. 세 저장소는 읽기만 합니다. 수업 색인의 `R/course-index/gen_data.py`에서 원본 위치와 파일 이름, 교안 id를 정합니다. 연습 저장소의 다른 참고 자료 7개와 변환 행렬 자료실의 원본, zip과 HTML은 이 목록에 넣지 않습니다. 에이전트 특강 두 개는 `EXCLUDED_PDFS`에 따라 계속 제외합니다.
 - **그리는 도구:** PDFium(구글 크롬의 PDF 엔진)을 씁니다. PDFium 159.0.8149.0을 pypdfium2 5.15.2로 부르고, Pillow 13.0.0으로 WebP를 씁니다(Python 3.14.10, uv 0.13.9로 만든 가상 환경). 판은 `data/<id>.json`의 `render.versions`에도 적혀 있습니다. 키트를 만든 2026-11-27에는 Ghostscript와 poppler가 이 PC에 없었습니다. 2026-12-01에 학습자가 Ghostscript 10.08.0을 설치했고(`C:/Program Files/gs/gs10.08.0/bin/gswin64c.exe`, PATH에는 없음), 그날 두 도구를 견주었습니다. 글자와 그림이 같아서 그리는 일과 글 뽑는 일은 PDFium이 그대로 합니다. Ghostscript의 글은 두 곳에 씁니다. 글의 순서가 뒤섞인 쪽에서는 pdftotext 다음의 대체 도구이고, 2026-12-01부터는 어느 빈칸이 진짜 빈칸인지 가리는 기준입니다. 그래서 글을 뽑는 실행에는 Ghostscript가 있어야 합니다. 아래 "글"과 "PDFium과 Ghostscript 비교"에 적었습니다.
 - **그림:** 쪽마다 너비 1280px, WebP 품질 80입니다. 추정과 제어 1일차 보강판(`est`)만 너비 1920px입니다. 이 교안의 코드 화면(50쪽, 65쪽)은 글자가 아주 작아서 1280px에서는 글자 높이가 7~9px이 되어 읽기 어렵고, 1920px에서는 읽을 수 있습니다.
 - **그림 교안:** 26개 가운데 20개는 쪽 전체가 3840×2160 그림이고, 그 위에 보이지 않는 글자 층(text layer)이 겹쳐 있습니다. `est`, `vision`, `vision2`, `slampid`, `slampid2`, `path`는 글자가 벡터(vector)입니다. `vision`, `vision2`, `slampid`, `slampid2`, `path`는 1280px에서도 작은 글자가 읽혀서 너비를 늘리지 않았습니다. 그래서 그림 교안의 글자는 1280px에서 원본의 3분의 1 크기가 됩니다. 교안마다 글자 층에서 가장 작은 글자가 있는 쪽을 찾아, 실제로 올릴 그림을 100%로 보고 읽을 수 있음을 확인했습니다(사진 출처처럼 작은 글자도 읽힙니다).
@@ -64,7 +64,11 @@ $PY -X utf8 test_decks.py
 node check_site.js <빈 스크래치 폴더> ch4 --decks=basics2,ros2,est
 # 글만 옮긴 교안의 보기 셋 (2026-12-08)
 node check_site.js <빈 스크래치 폴더> --decks=path2,py6,git --strips=sample
+# Check slide positions after the code editors load.
+node check_site.js <빈 스크래치 폴더> pyreview --decks=pyenv,py4,py5,py7,py8b --strips=sample --jobs=3
 ```
+
+코드 편집기(CodeMirror)가 뒤늦게 열리면 앞쪽 예제의 높이가 바뀝니다. 파이썬 교안에서는 새로 쪽을 열거나 찾기 결과를 선택할 때 짧은 시간 동안 높이 변화를 살펴 선택한 쪽을 도구 막대 아래에 맞춥니다. 독자가 직접 스크롤하거나 키를 누르면 이 동작을 멈춥니다. 뒤로 가기와 새로고침은 브라우저가 기억한 위치를 따릅니다.
 
 - 교안 PDF가 새로 생기면 먼저 `R/course-index/gen_data.py`의 `DECKS`에 더합니다. 사이트에 넣지 않을 PDF는 같은 파일의 `EXCLUDED_PDFS`에 파일 이름을 적고, 주석에 이유와 날짜를 적습니다. `gen_decks.py`도 이 목록을 씁니다. 두 목록 어디에도 없는 PDF가 폴더에 있으면 `gen_data.py`와 `gen_decks.py` 모두 멈춥니다.
 - 이미 넣은 교안을 빼려면 `DECKS`에서 지우고 `EXCLUDED_PDFS`에 적은 뒤 `data/<id>.json`과 `img/<id>/`를 지우고, 위 순서대로 다시 돌립니다. `decks_site.py`가 `SP/site/out/decks/<id>/`를 지웁니다. 게시된 사이트에서는 게시할 때 그 교안의 파일 경로마다 `null`을 주어 지웁니다. `test_decks.py`가 남은 흔적이 없는지 확인합니다.

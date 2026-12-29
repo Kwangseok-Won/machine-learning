@@ -264,7 +264,7 @@ class Page:
                      f'<p class="sgroup-p">2026년 9~10월 파이썬 과정의 교안 PDF {len(own)}개입니다. 이 색인에 수업 날짜는 없습니다.</p>'
                      f'<div class="decks">{"".join(self.deck(d) for d in own)}</div></div>')
         return section("decks", "교안별 쪽 찾기", f'{len(self.decks)}개', f"""
-  <p class="fold-note">수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. docs/로 시작하는 경로는 수업 저장소 안의 자리이고, PDF 파일은 이 사이트에 없습니다. 내용은 슬라이드 보기에 옮겼습니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p>
+  <p class="fold-note">수업 교안 PDF 가운데 이 색인이 다루는 교안 {len(robotics)}개입니다. docs/는 수업 저장소의 폴더입니다. additional/은 교재 저장소의 폴더입니다. PDF 파일은 이 사이트에 없습니다. 내용은 슬라이드 보기에 옮겼습니다. 시작 쪽은 차시나 교시의 표지가 있는 쪽입니다. 쪽 번호를 누르면 이 사이트의 슬라이드 보기에서 그 쪽이 열립니다.</p>
   <div class="decks">{cards}</div>{group}""")
 
     # ---------------------------------------------------------------- slides

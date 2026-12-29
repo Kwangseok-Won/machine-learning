@@ -1139,7 +1139,7 @@ ukf = (sigma_points.mean(axis=0), np.cov(sigma_points.T, bias=True))     # the c
 <h3>8.7 혁신이 알려 주는 것: NIS (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="61">61쪽</span>, <code>b16_nis.py</code>)</h3>
 <p>필터가 맞게 설정됐다면 혁신 \(\nu = z - Hx\)는 평균이 0이고, 그 흔들림의 크기가 필터가 예상한 \(S\)와 맞아야 합니다. 이것을 한 숫자로 잰 것이 NIS(normalized innovation squared)입니다.</p>
 <div class="math">\[\mathrm{NIS} = \nu^\top S^{-1}\nu\]</div>
-<p>측정이 하나면 \(\nu^2/S\)입니다. \(\nu\)의 분산이 정말 \(S\)라면 \(\mathrm{E}[\nu^2] = S\)이니 NIS의 평균은 1입니다. 측정이 \(m\)개면 NIS는 자유도 \(m\)인 카이제곱(chi-squared) 분포를 따르고 평균이 \(m\)입니다. 교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="61">61쪽</span>의 대입 예: 혁신 0.1m, \(S = 0.01\)m²이면 NIS \(= 0.01/0.01 = 1\)로 딱 맞습니다. 참값이 필요 없는 숫자라서 진짜 로봇에서도 계산합니다.</p>
+<p>측정이 하나면 \(\nu^2/S\)입니다. \(\nu\)의 평균이 0이고 분산이 \(S\)라면 \(\mathrm{E}[\nu^2] = S\)이니 NIS의 평균은 1입니다. 측정이 \(m\)개이고 혁신이 평균 0, 공분산 \(S\)인 정규분포를 따른다고 가정합니다. \(S\)가 양의 정부호이면 NIS는 자유도 \(m\)인 카이제곱(chi-squared) 분포를 따르고 평균이 \(m\)입니다. 교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="61">61쪽</span>의 대입 예: 혁신 0.1m, \(S = 0.01\)m²이면 NIS \(= 0.01/0.01 = 1\)입니다. 표본 하나로 필터의 성능을 판단할 수는 없습니다. 참값이 필요 없는 숫자라서 진짜 로봇에서도 계산합니다.</p>
 <p>3차시의 등속 추적을 네 가지 설정으로 돌립니다.</p>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>H = np.array([[1.0, 0.0]])
 for label, q, r_value in [("correct (q 0.1, R 0.1²)", 0.1, 0.1**2), ("R too small", 0.1, 0.02**2),
@@ -1197,7 +1197,7 @@ for wrap in [False, True]:
 <p>표는 원고 1119~1128행과 교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="63">63쪽</span>을 합쳤습니다. 두 줄을 풀어 둡니다.</p>
 <ul>
 <li>표준편차를 분산 자리에 넣으면: 거리 잡음 0.05m의 분산은 0.0025인데 0.05를 넣으면 \(R\)이 20배 커져 측정을 거의 무시합니다. 반대로 잡음 5cm를 cm 단위로 적어 5를 넣으면 25가 들어갈 자리에 5가 들어가서 과신합니다.</li>
-<li>NIS 문턱 13.8: 측정이 2개(거리, 방향)면 맞는 필터의 NIS는 자유도 2인 카이제곱 분포를 따르고, 이 분포에서 NIS가 \(c\)를 넘을 확률은 \(e^{-c/2}\)입니다. \(e^{-c/2} = 0.001\)로 놓으면 \(c = 2\ln 1000 = 13.8\)입니다. 맞는 측정이 이 문턱을 넘을 확률은 0.1%뿐이니, 넘으면 엉뚱한 측정으로 보고 버립니다. 이렇게 측정을 걸러 내는 것을 게이팅(gating)이라고 합니다.</li></ul>
+<li>NIS 문턱 13.8: 측정이 2개(거리, 방향)이고 앞에서 둔 정규분포 가정이 맞으면 NIS는 자유도 2인 카이제곱 분포를 따르고, 이 분포에서 NIS가 \(c\)를 넘을 확률은 \(e^{-c/2}\)입니다. \(e^{-c/2} = 0.001\)로 놓으면 \(c = 2\ln 1000 = 13.8\)입니다. 맞는 측정이 이 문턱을 넘을 확률은 0.1%뿐이니, 넘으면 엉뚱한 측정으로 보고 버립니다. 이렇게 측정을 걸러 내는 것을 게이팅(gating)이라고 합니다.</li></ul>
 <h3>8.8 실습 장면: 얼음판과 표지 네 개 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="64">64쪽</span>, <code>wheel_scene.py</code>, <code>b18_scene_render.py</code>)</h3>
 <div class="snip"><span class="snip-label">Python 조각</span><pre data-lang="python"><code>LANDMARKS = np.array([[-2.2, 2.6], [2.2, 2.6], [-2.2, -2.6], [2.2, -2.6]])   # landmark positions on the map (m)
 WHEEL_RADIUS, WHEEL_BASE = 0.05, 0.26          # sizes the robot knows (m)
@@ -1277,10 +1277,10 @@ nees = np.array([e @ np.linalg.solve(P, e) for e, P in zip(error, covariances)])
 <p>원고와 교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="67">67쪽</span>은 86.6%, 85.0%, 81.8%, NEES 평균 26.83, 20초 이후 3.52입니다.</p>
 <p>NEES(normalized estimation error squared)는 실제 오차를 필터의 공분산으로 잰 크기입니다.</p>
 <div class="math">\[\mathrm{NEES} = e^\top P^{-1} e\]</div>
-<p>필터가 정직하면 \(e\)의 공분산이 정말 \(P\)라서 NEES는 자유도 \(n\)(상태 개수)인 카이제곱 분포를 따르고 평균이 \(n = 3\)입니다. NIS와 같은 생각을 상태에 쓴 것입니다. 코드는 \(P^{-1}e\)를 역행렬 대신 <code>np.linalg.solve(P, e)</code>로 풉니다. 결과는 같고 수치적으로 더 안전합니다.</p>
+<p>추정 오차 \(e\)가 평균 0, 공분산 \(P\)인 정규분포를 따른다고 가정합니다. \(P\)가 양의 정부호이면 NEES는 자유도 \(n\)(상태 개수)인 카이제곱 분포를 따르고 평균이 \(n = 3\)입니다. NIS와 같은 생각을 상태에 쓴 것입니다. 코드는 \(P^{-1}e\)를 역행렬 대신 <code>np.linalg.solve(P, e)</code>로 풉니다. 결과는 같고 수치적으로 더 안전합니다.</p>
 <ul>
-<li>전체: ±2σ 안의 비율이 84~89%로 정규분포의 95%보다 낮고, NEES 평균 32.50은 3보다 훨씬 큽니다. 교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="67">67쪽</span>처럼 읽으면 \(32.50/3 \approx 11\)이니 오차가 평균적으로 σ의 \(\sqrt{11} \approx 3.3\)배였습니다(교안은 \(26.83/3 \approx 9\), 약 3배).</li>
-<li>20초 이후: NEES 3.13으로 3 근처입니다. 미끄러진 사건만 빼면 필터가 정직했다는 뜻입니다.</li>
+<li>전체: ±2σ 안의 비율이 84~89%로 정규분포의 약 95%보다 낮고, NEES 평균 32.50은 3보다 훨씬 큽니다. 공분산으로 정규화한 오차의 성분별 제곱을 모두 평균한 뒤 제곱근을 구하면 \(\sqrt{32.50/3} \approx 3.3\)입니다. 교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="67">67쪽</span>은 \(\sqrt{26.83/3} \approx 3.0\)입니다. 각 성분의 오차가 늘 이만큼 크다는 뜻은 아닙니다.</li>
+<li>20초 이후: NEES 3.13으로 3 근처입니다. 이 구간에서는 추정 오차의 크기가 필터가 예측한 수준에 가깝습니다.</li>
 <li>언제 벗어났나: 학습자 PC에서 방향 오차가 가장 컸던 때는 4.9초(-21.07도)였습니다. 4~12초에는 x, y, 방향 오차가 ±2σ 밖에 있던 비율이 86%, 97%, 99%였고, 12~20초에는 35%, 65%, 86%로 줄었으며, 20초 이후에는 2%, 4%, 2%였습니다.</li></ul>
 <p>까닭: EKF의 움직임 모델은 "이동의 5%, 회전의 5% + 1m당 0.05rad" 정도만 틀릴 수 있다고 믿습니다. 얼음판의 미끄러짐은 모델이 상상하지 못한 크기라서 오차가 ±2σ 띠를 크게 벗어났습니다. 0.5초마다 들어오는 표지 측정(대개 하나씩)이 그것을 조금씩 끌어와서, 원고의 그림에서는 약 18초에, 학습자 PC에서는 약 20초에 띠 안으로 돌아왔습니다.</p>
 <p>진짜 로봇이라면 할 수 있는 일이 둘입니다(원고 1415행). 하나는 미끄러질 수 있는 상황(가속이 크거나 바닥이 미끄러울 때)에 \(Q\)를 키우는 것입니다. 다른 하나는 IMU의 자이로처럼 바퀴와 상관없이 회전을 재는 센서를 함께 넣어 "바퀴는 돌았다는데 몸은 안 돌았다"를 알아채는 것입니다. 뒤의 것은 이 장의 상보 필터, 칼만 필터와 똑같은 섞기 문제입니다.</p>
@@ -1323,9 +1323,9 @@ for label, settings in cases.items():
 <p>교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="70">70쪽</span> 확인 문제: "진짜 로봇에서 NIS 평균이 15, 혁신 평균이 한쪽으로 치우쳐 있다. 먼저 의심할 것은?" 답은 "나, Q가 너무 작다(움직임 모델 과신)"입니다. <code>b16</code>의 "q를 너무 작게" 줄(NIS 15.76, 혁신 평균 -0.048m)과 같은 모습입니다. R이 너무 크면 NIS가 1보다 작아집니다(<code>b16</code>의 0.13). 센서가 필터에 적은 R보다 정확한 경우도 같은 쪽이라 NIS가 작아집니다. 잘 맞는 필터는 NIS가 1 근처입니다.</p>
 <h3>5차시 정리 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="71">71쪽</span>~73쪽)</h3>
 <ul>
-<li>참값 없이: 혁신 평균 0, NIS 평균 = 측정 개수면 맞는 필터입니다. 참값이 있으면 NEES 평균 = 상태 개수를 봅니다. 각도 차이는 늘 감쌉니다.</li>
+<li>참값이 없어도 혁신 평균이 0에 가깝고 NIS 평균이 측정 개수에 가까운지 봅니다. NEES는 참값이 필요합니다. 그 평균을 상태 개수와 견줍니다. 평균만으로는 시간에 따라 오차가 한쪽으로 쏠리는지 알 수 없습니다. 각도 차이는 늘 감쌉니다.</li>
 <li>엔코더는 미끄러짐을 모릅니다. 표지를 본 EKF는 위치 평균 오차를 크게 줄였습니다(학습자 PC 0.740m → 0.032m, 교안 0.473m → 0.030m).</li>
-<li>미끄러짐은 한동안 놓쳤지만(NEES 32.50, 교안 26.83) 20초 이후에는 정직했고(3.13, 교안 3.52), \(Q\)나 \(R\)을 100배 틀려도 무너지지 않았습니다.</li></ul>
+<li>미끄러짐은 한동안 놓쳤지만(NEES 32.50, 교안 26.83) 20초 이후에는 평균이 3에 가까웠고(3.13, 교안 3.52), \(Q\)나 \(R\)을 100배 틀려도 무너지지 않았습니다.</li></ul>
 <p>교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="72">72쪽</span>(부록 A)의 "본문 53~60쪽"은 첫 판의 쪽 번호입니다(보강판 61~68쪽). 71쪽의 "복습: 책 8.7절 ~ 8.8절"과 60쪽의 "8.7절 ~ 8.9절"이 다른 것은 8.9절이 74쪽의 하루 정리이기 때문입니다.</p>
 <h3>8.9 1일차 마무리와 다음 장 (교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="74">74쪽</span>, 원고 8.9)</h3>
 <div class="tbl"><table><thead><tr><th>오늘 만든 것</th><th>한 줄</th></tr></thead><tbody>
@@ -1334,7 +1334,7 @@ for label, settings in cases.items():
 <tr><td>상보 필터</td><td>\(\tau\)보다 빠른 변화는 자이로, 느린 변화는 가속도계. 치우침 × \(\tau\)만큼 밀린다</td></tr>
 <tr><td>칼만 필터</td><td>예측(\(+Q\))과 갱신(\(K\))을 되풀이. 재지 않은 속도와 치우침까지 추정</td></tr>
 <tr><td>EKF, UKF, 파티클 필터</td><td>값은 원래 함수, 불확실성은 야코비안. 무너지면 시그마 점, 수많은 점</td></tr>
-<tr><td>진단</td><td>혁신 평균 0, NIS = 측정 개수, NEES = 상태 개수</td></tr>
+<tr><td>진단</td><td>혁신 평균은 0, NIS 평균은 측정 개수, NEES 평균은 상태 개수와 비교</td></tr>
 </tbody></table></div>
 <p>교안 <span class="lab-deck-ref" data-deck="est" data-deck-page="74">74쪽</span>은 하루를 "짐작과 측정을 불확실성의 크기에 맞춰 섞는다"로 꿰었습니다. 2일차(6~10차시)는 9장 로봇 비전(카메라 모델, 보정, 깊이)과 10장 사람 자세입니다. 원고 8.9절은 두 가지를 이어 둡니다. 이 장의 실습에서 표지의 거리와 방향은 MuJoCo의 정답지에서 만들었지만, 진짜 로봇은 그 숫자를 카메라 영상에서 뽑아내야 합니다(9장). 그리고 지도에 위치가 적힌 표지 대신 로봇이 표지의 위치까지 함께 알아내야 한다면, 그 이야기는 11장 SLAM에서 이 장의 EKF를 다시 꺼내 이어 갑니다.</p>
 <h3>자주 하는 실수 (5차시)</h3>

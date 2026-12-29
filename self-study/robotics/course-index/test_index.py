@@ -30,7 +30,7 @@ class CourseIndex(unittest.TestCase):
         self.assertNotIn('target="_blank"', sets)
         self.assertNotIn("&amp;quot;", sets)
         expected = []
-        for number in range(1, 21):
+        for number in range(1, 25):
             key = "day2" if number == 3 else f"ch{number}"
             page = self.pages[key]
             self.assertTrue(self.public[key])
@@ -75,6 +75,26 @@ class CourseIndex(unittest.TestCase):
         )
         first_day = next(d for d in data["decks"] if d["id"] == "learn5b")
         self.assertEqual([s["n"] for s in first_day["sessions"]], [21, 22, 23])
+
+    def test_every_deck_has_a_direct_study_route(self):
+        data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
+        missing = []
+        for deck in data["decks"]:
+            key = deck["id"]
+            if not all(part.get("study") for part in deck["sessions"] or [deck]):
+                missing.append(key)
+        self.assertEqual(missing, [])
+        for deck in data["decks"]:
+            key = deck["id"]
+            if key in {"slam12a", "slam12b", "slam3", "slam4"}:
+                self.assertEqual(deck["root"], "book")
+            if key in {"slam3", "slam4"} or key.startswith("field"):
+                page = "slamdeep" if key.startswith("slam") else f"ch{20 + int(key[-1])}"
+                source = anchors.source_of(self.pages[page]).read_text(encoding="utf-8")
+                for session in deck["sessions"]:
+                    anchor = f"s{session['n']}"
+                    self.assertRegex(session["study"]["url"], rf"#{page}/{anchor}$")
+                    self.assertEqual(source.count(f'id="{anchor}"'), 1)
 
     def test_team_project_decks_link_to_their_own_lessons(self):
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
