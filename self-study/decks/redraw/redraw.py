@@ -224,6 +224,7 @@ def one(job):
     import gen_data
     if gen_data.private_data(html.unescape(re.sub(r"<[^>]+>", "", out))) or gen_data.private_data(" ".join(r.text for r in page.runs)):
         raise SystemExit(f"redraw.py: {deck_id} page {n} names a person or a contact: leave it out first (gen_data.redact)")
+    out = gen_data.portable_paths(out)
     where = {id(b): out.find(b.html.split('">', 1)[1][:400]) for b in cp.figures(page)}
     figs = sorted((b for b in cp.figures(page) if where[id(b)] >= 0), key=lambda b: where[id(b)])  # in the order of the page
     boxes = [[round(float(v), 1) for v in b.data["box"]] for b in figs]  # the part of the page each figure shows, in points

@@ -503,6 +503,9 @@ def check_redrawn_viewer(where: str, record: dict, html: str) -> None:
     ok((decks_site.TEX_JS.replace("</", "<\\/") in html) == bool(marked), f"{where}: the script that sets the formulas")
     slides = slides_of(html)
     ok(sorted(slides) == list(range(1, record["page_count"] + 1)) == sorted(drawn), f"{where}: slides")
+    if record["id"].startswith("team"):
+        for text in [html, *(p["text"] for p in record["pages"])]:
+            ok(not re.search(r"/(?:home|tmp)/", text), f"{where}: a local example path is visible")
     folds = 0
     for page in record["pages"]:
         n, s, again = page["n"], slides.get(page["n"], ""), drawn.get(page["n"], {"html": ""})

@@ -602,7 +602,7 @@ THUMB_COLS, THUMB_ROWS = 8, 15  # the thumbnail sprites' largest grid (gen_decks
 BATCHES = {
     "A": ["basics1", "basics2", "mujoco", "ros2", "urdf", "urdf28", "hw2", "hw"],  # chapters 1 to 7, with pictures
     "B": ["est", "est0", "makeup", "vision", "vision0", "vision2", "slampid", "slampid2", "path"],  # chapters 8 to 13
-    "C": ["team1", "team2", "team3", "team4", "team5", "team6", "team7", "team8", "team9", "team10"],
+    "C": [f"team{n}" for n in range(1, 17)],
     # from here on text only, one file each
     "D": ["path2", "navi2", "navi3", "navi", "slam12a", "slam12b", "slam3", "slam4"],
     "E": ["pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
