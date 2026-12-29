@@ -17,6 +17,9 @@ DAY = ROOT / "robotics/day2/page"
 sys.path.insert(0, str(ROOT / "site"))
 import build_pages as pages  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "roadmap"))
+import build as roadmap  # noqa: E402
+
 # Only missing assets listed in build_pages.records are read from this archive.
 ARCHIVE = (
     "https://codeload.github.com/Kwangseok-Won/machine-learning/tar.gz/"
@@ -124,14 +127,17 @@ def pyodide(dest: Path) -> None:
 def runner(target: Path, plan: pages.Plan) -> None:
     """Apply the day-2 navigation and public URL rules to its runnable edition."""
     site = pages.build_site
-    page = pages.nav.by_key(plan.site)["day2"]
-    page["source"] = "robotics/day2/page/kinematics.html"
+    # Keep the runner's own exercises, plus the standard lesson anchors.
+    runner_html, _ = roadmap.more_html(
+        ROOT / "roadmap/more/day2.md", base_path=DAY / "kinematics.html"
+    )
     text, _ = site.wrap_page(
         "day2",
         plan.site,
         plan.pages,
         site.see_also.load_links(),
         site.kb_refs.load_links(),
+        runner_html=runner_html,
     )
     # The wrapper already adds the shared editor. Drop the standalone script.
     text = text.replace('<script defer src="editor.js"></script>', "")

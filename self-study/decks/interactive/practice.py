@@ -179,7 +179,7 @@ async def run_example(raw, collect_names=None):
             sys.path[:], sys.argv, sys.stdin = old_path, old_argv, old_stdin
             sys.modules["__main__"] = previous
             for key, module in list(sys.modules.items()):
-                if str(getattr(module, "__file__", "")).startswith(folder + "/"):
+                if str(getattr(module, "__file__", "")).startswith(folder + os.sep):
                     sys.modules.pop(key, None)
     return json.dumps(
         {

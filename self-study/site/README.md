@@ -18,8 +18,8 @@
 - 슬라이드 줄의 3D 표지는 축소판 그림 아래, 쪽 번호 줄의 오른쪽 끝에 둡니다. `check_site.js`가 축소판을 교안 그림과 화소로 견주므로 그림 위에 무엇을 겹치면 그 검사가 실패합니다(`SP/decks/decks_site.py`의 `STRIP_CSS` 끝).
 - 묶음 파일 `out/decks/figures.js`, `out/editor.js`, `out/python_worker.js`는 `SP/decks/interactive`의 빌드 결과입니다. `pnpm-lock.yaml`대로 `pnpm install --frozen-lockfile`을 한 뒤 `pnpm build`가 같은 바이트를 냅니다(2026-12-22에 Linux에서 확인, `figures.js` 1,254,606바이트와 `editor.js` 700,273바이트). 그림 묶음은 three 0.182.0을 묶어 쓰고, 13장의 3차원 보기(`SP/fig3d`)는 같은 판을 CDN에서 받습니다. 한 페이지에 둘이 함께 있지는 않습니다. 교안 `path`의 보기는 13장의 것만 부릅니다(`SP/decks/README.md`의 "움직이는 그림과 코드 예제").
 - 편집기는 `pre.src`, `pre[data-lang]`, `figure.code`의 `pre`, 3장 로컬 실행판의 `textarea.src-edit`에 붙습니다. 출력 블록(`.snip [data-lang=text]`, `.out` 등)은 건너뜁니다. 그림 풀이와 시험 대비 자료의 Python 예제도 편집하고 실행할 수 있습니다.
-- `build_site.py`는 1~20장에 `practice.py`의 첫 실습을 붙입니다. 주소 끝에 `#python-practice`를 붙이면 실습이 펼쳐집니다. 실행은 단추를 눌러 시작합니다. 정적 사이트는 jsDelivr에서 Pyodide를 받으므로 인터넷 연결이 필요합니다. 포털은 `app_tools/prepare.py`에서 검증한 파일을 사용합니다.
-- `self-study/`에서 `python -B robotics/course-index/test_index.py`와 `python -B site/test_practice.py`로 20개 장의 링크, 실습 코드와 예시 출력을 확인합니다.
+- `build_site.py`는 1~24장에 `practice.py`의 첫 실습을 붙입니다. 주소 끝에 `#python-practice`를 붙이면 실습이 펼쳐집니다. 실행은 단추를 눌러 시작합니다. 정적 사이트는 jsDelivr에서 Pyodide를 받으므로 인터넷 연결이 필요합니다. 포털은 `app_tools/prepare.py`에서 검증한 파일을 사용합니다.
+- `self-study/`에서 `python -B robotics/course-index/test_index.py`와 `python -B site/test_practice.py`로 24개 장의 링크, 실습 코드와 예시 출력을 확인합니다.
 
 ## 파일
 

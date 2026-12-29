@@ -319,6 +319,73 @@ CHAPTERS = {
         """,
         "20.0",
     ),
+    "ch21": (
+        "배달 뒤 남은 배터리",
+        (
+            "로봇 현장으로 1일차 49쪽의 배달 기록입니다. 100%에서 출발해 "
+            "1초에 0.1퍼센트포인트, 1 m에 1퍼센트포인트를 씁니다. "
+            "같은 거리를 가면서 10초 더 기다리면 잔량은 몇 %가 될까요?"
+        ),
+        """
+        elapsed_s = 56.9
+        distance_m = 22.4
+        used = 0.1 * elapsed_s + 1.0 * distance_m
+        print(round(100 - used, 2))
+        """,
+        "71.91",
+    ),
+    "ch22": (
+        "멈출 때까지 이동한 거리",
+        (
+            "로봇 현장으로 2일차 35쪽과 38쪽을 비교합니다. 지연 시간에는 속도가 일정합니다. "
+            "이후에는 일정한 크기로 감속합니다. 초속 1 m를 1.04 m로 바꾸면 "
+            "정지 거리가 0.8 m를 넘을까요?"
+        ),
+        """
+        speed_mps = 1.0
+        delay_s = 0.25
+        deceleration_mps2 = 1.0
+        coasting_m = speed_mps * delay_s
+        braking_m = speed_mps ** 2 / (2 * deceleration_mps2)
+        print(round(coasting_m + braking_m, 4))
+        """,
+        "0.75",
+    ),
+    "ch23": (
+        "자세를 기록하는 값과 자유도",
+        (
+            "로봇 현장으로 3일차 13쪽의 모형입니다. 자유롭게 움직이는 블록마다 "
+            "위치 3개와 회전을 나타내는 쿼터니언(quaternion) 성분 4개를 저장합니다. "
+            "블록을 8개로 늘리면 qpos 길이와 자유도는 각각 얼마일까요?"
+        ),
+        """
+        joints = 6 + 2
+        blocks = 5
+        qpos_size = joints + blocks * (3 + 4)
+        degrees_of_freedom = joints + blocks * (3 + 3)
+        print(qpos_size, degrees_of_freedom)
+        """,
+        "43 38",
+    ),
+    "ch24": (
+        "명령 뒤 반복되는 시각 도장",
+        (
+            "로봇 현장으로 4일차 17쪽에서 다룬 드라이버의 예입니다. "
+            "명령 직전보다 큰 시각 도장(timestamp)이 두 번 연속 같아지는 첫 값을 찾습니다. "
+            "마지막 7을 8로 바꾸면 왜 None이 나올까요?"
+        ),
+        """
+        before_s = 5
+        stamps_s = [5, 5, 6, 7, 7]
+        repeated_s = None
+        for first, second in zip(stamps_s, stamps_s[1:]):
+            if first > before_s and first == second:
+                repeated_s = first
+                break
+        print(repeated_s)
+        """,
+        "7",
+    ),
 }
 
 

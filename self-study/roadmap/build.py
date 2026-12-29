@@ -456,12 +456,13 @@ def with_pointers(base: str, spec: str, added: str, name: str) -> str:
     return base
 
 
-def more_html(path: Path) -> tuple[str, str]:
-    """The page `base` with the lessons of more/<key>.md before its glossary, and a line on what was added."""
+def more_html(path: Path, *, base_path: Path | None = None) -> tuple[str, str]:
+    """Add the same lessons and pointers to the default page or a runnable edition."""
     meta, lines, first = front_matter(path.read_text(encoding="utf-8"), path.name, MORE_KEYS)
     if meta["key"] != path.stem:
         raise BuildError(f"{path.name}: the key {meta['key']} is not the file name")
-    base = (KIT / meta["base"]).read_text(encoding="utf-8")
+    base_path = base_path or KIT / meta["base"]
+    base = base_path.read_text(encoding="utf-8")
     lessons = picked(meta["lessons"])
     table = Terms.load()
     host = Renderer(Lesson(path.name, {"id": "more"}, lines, first), Links(meta["key"], placed_lessons()))
@@ -489,7 +490,7 @@ def more_html(path: Path) -> tuple[str, str]:
     found += [f"{path.name}: a link to #{i}, which is not on the page" for i in sorted(set(re.findall(r'href="#([^"]+)"', added)) - set(ids))]
     if found:
         raise BuildError("\n".join(dict.fromkeys(found)))
-    return page, f"{meta['key']}.html {len(page.encode('utf-8')) // 1024} KB, {len(lessons)} lesson{'s' if len(lessons) > 1 else ''} added to {Path(meta['base']).name}"
+    return page, f"{meta['key']}.html {len(page.encode('utf-8')) // 1024} KB, {len(lessons)} lesson{'s' if len(lessons) > 1 else ''} added to {base_path.name}"
 
 
 def main() -> None:

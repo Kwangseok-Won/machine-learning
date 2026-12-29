@@ -139,7 +139,7 @@ async function checkIndex() {
     )
   }
   assert.deepEqual(await openSections(), [])
-  for (let n = 1; n <= 20; n++) {
+  for (let n = 1; n <= 24; n++) {
     const key = n === 3 ? "day2" : "ch" + n
     assert.ok(
       await page
@@ -498,9 +498,11 @@ try {
   await page.evaluate(() => (document.documentElement.dataset.theme = "dark"))
   await toggle.click()
   assert.match(await editor.innerText(), /draft/)
-  await editor.press("Control+z")
+  await editor.press("ControlOrMeta+z")
   assert.equal(await editor.innerText(), original)
-  await editor.press("Control+Shift+z")
+  await editor.press(
+    process.platform === "win32" ? "Control+y" : "ControlOrMeta+Shift+z"
+  )
   assert.match(await editor.innerText(), /draft/)
   await starter.locator(".cm-reset").click()
   assert.equal(await editor.innerText(), original)

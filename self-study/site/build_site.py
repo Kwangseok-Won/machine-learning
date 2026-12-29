@@ -239,13 +239,14 @@ def insert_family(html: str, key: str, pages: dict, joined: set, root: str) -> t
     raise SystemExit(f"build_site.py: {key}: a page of a family needs a </header> to put the family box after")
 
 
-def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | None = None) -> tuple[str, dict]:
-    """The site copy of page `key` and a report of what changed."""
+def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | None = None,
+              *, runner_html: str | None = None) -> tuple[str, dict]:
+    """Wrap a lesson or its runnable edition without changing the site manifest."""
     known = nav.by_key(pages)
     page = known[key]
     main = key == pages["site"]["main"]
     root = "" if main else "../" * page["site_path"].count("/")
-    text = strip_skeleton((SP / page["source"]).read_text(encoding="utf-8"))
+    text = strip_skeleton(runner_html if runner_html is not None else (SP / page["source"]).read_text(encoding="utf-8"))
     report = {"key": key}
     doc = split_document(text)
     if doc and main:
@@ -266,7 +267,7 @@ def wrap_page(key: str, pages: dict, joined: set, links: list, kb_links: list | 
     text, report["slide_links"] = decks_site.link_lab_refs(text, root)
     text, report["strips"] = decks_site.insert_strips(text, key, root)
     text, report["family"] = insert_family(text, key, pages, joined, root)
-    if key in practice.CHAPTERS and page["source"] != "robotics/day2/page/kinematics.html":
+    if key in practice.CHAPTERS and runner_html is None:
         intro, header, body = text.partition("</header>")
         if not header:
             raise ValueError(f"{key} has no header for the practice panel")

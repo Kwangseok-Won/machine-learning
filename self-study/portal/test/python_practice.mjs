@@ -66,7 +66,7 @@ try {
     await links.evaluateAll((anchors) =>
       anchors.map((link) => link.getAttribute("href"))
     ),
-    Array.from({ length: 20 }, (_, i) => {
+    Array.from({ length: 24 }, (_, i) => {
       const key = i === 2 ? "day2" : "ch" + (i + 1)
       return "/read/" + key + "#python-practice"
     })
@@ -142,6 +142,11 @@ try {
     /Accuracy: 75%\nRecall: 0%/
   )
 
+  for (const chapter of [21, 22, 23, 24]) {
+    await page.goto(`/read/ch${chapter}#python-practice`)
+    await starter(reader)
+  }
+
   await page.goto("/course/day2/index.html#code-b02_joint_types.py")
   const joint = page.locator('[data-file="03-kinematics/b02_joint_types.py"]')
   assert.match(await run(joint), /Revolute joint[\s\S]+Prismatic joint/)
@@ -182,7 +187,7 @@ try {
   const mobile = await starter(reader)
   assert.ok(await mobile.evaluate((el) => el.scrollWidth <= el.clientWidth))
   assert.deepEqual(errors, [])
-  console.log("All 20 chapter links, chapters 1, 16, 19, 20 and slide code OK")
+  console.log("All 24 links, chapters 1, 16, 19 through 24 and slide code OK")
 } catch (error) {
   console.error(page.url(), errors)
   throw error

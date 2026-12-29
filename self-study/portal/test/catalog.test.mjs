@@ -31,7 +31,7 @@ test("every chapter has a searchable Python exercise in order", () => {
   const chapters = lessons.filter((lesson) => lesson.chapter)
   assert.deepEqual(
     chapters.map((lesson) => lesson.chapter),
-    Array.from({ length: 20 }, (_, i) => i + 1)
+    Array.from({ length: 24 }, (_, i) => i + 1)
   )
   assert.deepEqual(
     search("Pyodide")
