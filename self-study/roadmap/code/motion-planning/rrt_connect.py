@@ -9,7 +9,7 @@ poses_checked = 0
 
 
 def hits(poses):
-    """True if the arm touches an obstacle at any of the poses (n x 2)."""
+    """True if the arm overlaps an obstacle at any of the poses (n x 2)."""
     global poses_checked
     poses_checked += len(poses)
     elbow = UPPER_ARM * np.stack([np.cos(poses[:, 0]), np.sin(poses[:, 0])], axis=1)
@@ -25,8 +25,13 @@ def hits(poses):
     return False
 
 
-def free(a, b):
-    count = int(np.ceil(np.linalg.norm(b - a) / RESOLUTION)) + 1
+def free(a, b, *, length=None):
+    # A full step has length STEP. Rounded endpoints can lose an interval.
+    if length is None:
+        length = np.linalg.norm(b - a)
+    # Keep the spacing strictly below RESOLUTION, even for exact multiples.
+    intervals = int(np.floor(length / RESOLUTION)) + 1
+    count = intervals + 1  # include both endpoints
     return not hits(a + np.linspace(0, 1, count)[:, None] * (b - a))
 
 
@@ -35,7 +40,7 @@ def grow(points, parents, target):
     distance = np.linalg.norm(np.array(points) - target, axis=1)
     i = int(distance.argmin())
     new = target if distance[i] <= STEP else points[i] + (target - points[i]) / distance[i] * STEP
-    if not free(points[i], new):
+    if not free(points[i], new, length=min(distance[i], STEP)):
         return "trapped"
     points.append(new)
     parents.append(i)

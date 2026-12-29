@@ -79,7 +79,7 @@ BOOK = "https://github.com/playideas/python-book"
 # notebook pages (stage site:join of the run codex-1214).
 # 2026-12-15: the two SLAM decks of 2026-12-11 and that class day (stage kit:slam12 of the run codex-1214).
 # 2026-12-14: Codex's pages ch1, ch2 and glossary joined (stage codex:merge).
-UPDATED = "2026-12-26"
+UPDATED = "2026-12-29"
 # The last class day in DAYS; the page names it as the index's last class day. The class summary (SUMMARY_FILE) ends
 # on 2026-11-26. 2026-11-30, 2026-12-01 and 2026-12-02 are entered from the learner's messages of those days, and
 # 2026-12-07 and 2026-12-08 from their messages of 2026-12-08, 2026-12-09 from their message of 2026-12-10, and
@@ -133,6 +133,13 @@ COURSES = {
 # the run site-1208 until stage kit:text of site-1208b on the same day entered it in DECKS as path2, after the
 # learner had asked for it between about 12:20 and 13:20: text only, and the class of that morning from its page 83.)
 EXCLUDED_PDFS = [
+    # 2026-12-29: pending a separate review of the team project, outside the learning and field release.
+    "팀프로젝트 11일차 통합과 데모.pdf",
+    "팀프로젝트 12일차 30회 평가.pdf",
+    "팀프로젝트 13일차 결함 수정과 v1.0.pdf",
+    "팀프로젝트 14일차 인수 시험과 파일럿 제안.pdf",
+    "팀프로젝트 15일차 배포와 운영 문서.pdf",
+    "팀프로젝트 16일차 운영과 최종 정리.pdf",
     "에이전트특강_1부_슬라이드.pdf",
     "에이전트특강_2부_슬라이드.pdf",
     # The sixteen PDFs that stood here from 2026-12-15 to 2026-12-22 are decks now. While a name stands here, no page,
@@ -700,6 +707,34 @@ DECKS = [
         ],
     },
     {
+        "id": "learn4b", "course": "learning", "file": "학습과 현장 4일차_Simple.pdf", "pages": 128,
+        "text_only": True, "saved": "2026-12-24",
+        "name": "로봇 학습과 현장 4일차: 보고 따라 하고, 말로 시키기 (Simple 판)", "short": "학습과 현장 4일차 Simple 판",
+        "note": "12/28에 75~128쪽을 배웠습니다. 19차시는 75쪽, 20차시는 99쪽에서 시작합니다. 122쪽은 정리, 123~128쪽은 부록입니다. 70쪽짜리 판과 쪽 번호가 다릅니다.",
+        "sessions": [
+            (16, "보고 따라 하는 로봇", 6, "18장 들어가며~18.3"),
+            (17, "행동 복제와 오차 누적", 24, "18.3~18.5"),
+            (18, "답이 여럿인 시연, 그리고 실물로", 53, "18.6~18.11"),
+            (19, "말로 시키려면: 보고 찾기", 75, "19장 들어가며~19.4"),
+            (20, "말을 계획으로, 검사하고 움직이기", 99, "19.5~19.9"),
+        ],
+    },
+    {
+        "id": "learn4stage", "course": "learning", "file": "학습과 현장 4일차 스테이지 실습.pdf", "pages": 76,
+        "text_only": True, "saved": "2026-12-24",
+        "name": "로봇 학습과 현장 4일차: 로봇 팔 실습 10단계", "short": "학습과 현장 4일차 스테이지 실습",
+        "note": "1쪽의 지도에 따라 두 단계씩 묶었습니다. 2~9쪽은 준비입니다. 10쪽부터 시뮬레이션에서 시연을 모으고 물체를 찾아 옮깁니다.",
+        "stage_titles": {16: "1단계 시범 팔 움직이기", 17: "3단계 따라 배우기", 18: "5단계 고치기",
+                         19: "7단계 말로 물체 찾기", 20: "9단계 계획하고 검사하기"},
+        "sessions": [
+            (16, "1~2단계: 시범 팔과 시연 모으기", 10, "18장"),
+            (17, "3~4단계: 따라 배우고 흔들어 보기", 23, "18장"),
+            (18, "5~6단계: 고치기와 갈림길", 36, "18장"),
+            (19, "7~8단계: 말로 물체를 찾고 위치 재기", 49, "19장"),
+            (20, "9~10단계: 계획하고 검사한 뒤 실행하기", 62, "19장"),
+        ],
+    },
+    {
         "id": "learn4", "course": "learning", "file": "학습과현장-4일차.pdf", "pages": 70,
         "text_only": True, "saved": "2026-12-15T09:26",
         "name": "로봇 학습과 현장 4일차: 보고 따라 하고, 말로 시키기", "short": "학습과 현장 4일차",
@@ -710,6 +745,30 @@ DECKS = [
             (18, "답이 여럿인 시연, 실물로, 흔들리는 팔 실습", 29, "18.6~18.11"),
             (19, "파운데이션 모델로 장면 보고 물체 찾기", 43, "19장 들어가며~19.4"),
             (20, "말을 계획으로, 검사하고 움직이기", 56, "19.5~19.9"),
+        ],
+    },
+    {
+        "id": "learn5b", "course": "learning", "file": "학습과현장-5일차-첫째날.pdf", "pages": 69,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "로봇 학습과 현장 5일차: 시뮬레이션에서 현실로 (첫째 날)", "short": "학습과 현장 5일차 첫째 날",
+        "note": "표지와 시간표를 기준으로 21~23차시만 담았습니다. 강의 3시간과 프로젝트 3시간입니다. 67쪽에서 20.5~20.8절은 둘째 날에 다룬다고 안내합니다.",
+        "sessions": [
+            (21, "현실 차이와 '현실 역할' 팔", 9, "20장 들어가며~20.1"),
+            (22, "현실 차이 재기와 시스템 식별", 25, "20.2~20.3"),
+            (23, "도메인 무작위화: 모르는 것을 견디기", 42, "20.4"),
+        ],
+    },
+    {
+        "id": "learn5stage", "course": "learning", "file": "학습과 현장 5일차 스테이지 실습.pdf", "pages": 143,
+        "text_only": True, "saved": "2026-12-29",
+        "name": "로봇 학습과 현장 5일차: 제어기 실습 10단계", "short": "학습과 현장 5일차 스테이지 실습",
+        "note": "시뮬레이션에서 두 팔의 차이를 재고 제어기를 고릅니다. 20.2절은 이 판에서 21차시에 들어갑니다. 102쪽은 정리, 103쪽부터는 부록입니다.",
+        "sessions": [
+            (21, "현실 차이와 '현실 역할' 팔", 9, "20장 들어가며~20.2"),
+            (22, "현실 차이 재기와 시스템 식별", 29, "20.3"),
+            (23, "도메인 무작위화: 모르는 것을 견디기", 46, "20.4"),
+            (24, "지연과 잡음과 행동 필터, 조명이 바뀔 때", 64, "20.5~20.6"),
+            (25, "현실 쪽 안전과 세 가지 길", 83, "20.7~20.8, 20.10"),
         ],
     },
     {
@@ -1295,17 +1354,12 @@ DAYS = [
          [{"deck": "learn3c", "sessions": [13, 14, 15], "start": 58, "until": 145}]),
         ("오후", None, None, None, []),
     ]),
-    # 2026-12-28, in the learner's own words (message passed on by the PC on 2026-12-29, the same words as the title of their
-    # commit 946ed57 in the course repository): "`학습과 현장 4일차_Simple.pdf` 페이지 75부터 끝까지 진도 나갔음". That PDF (128 pages,
-    # git blob 1a14884) is a newer edition of day 4 and is no deck of the site yet. Confirmed range: pages 75 to 128. Session 19
-    # starts on page 75, session 20 on page 99, the review of the day on page 122, the appendices on pages 123 to 128. The links go
-    # to the same sessions of learn4, a separate edition of 70 pages (its pages 43 to 70), until the new one comes. The time of day
-    # and the day of sessions 16 to 18 are not recorded: do not guess them. The team deck of day 11 came into the repository on the
-    # same day (6e544a5).
+    # 2026-12-28: the learner confirmed pages 75 through the end of the 128-page Simple edition.
+    # Neither the time of day nor the date of sessions 16 to 18 is known.
     ("2026-12-28", "월", [
         ("이날", "learning", "로봇 학습과 현장 4일차 19~20차시",
-         "책 19장 로봇 파운데이션 모델(foundation model)입니다. 사진에서 말로 물체를 찾고 깊이로 위치를 재는 법, 지시를 집기와 놓기의 계획으로 바꾸고 실행하기 전에 검사하는 법, 그리고 VLA(vision-language-action) 모델입니다. 학습자가 「학습과 현장 4일차_Simple.pdf」(128쪽)의 75쪽부터 끝까지 나갔다고 적었습니다. 그 교안에서 19차시는 75쪽, 20차시는 99쪽에서 시작합니다. 그 교안은 아직 사이트에 없습니다. 아래의 링크는 따로 나온 70쪽짜리 교안의 같은 차시로 가고, 쪽 번호가 서로 다릅니다. 16~18차시를 배운 날은 기록이 없습니다.",
-         [{"deck": "learn4", "sessions": [19, 20], "start": 43, "until": 70}]),
+         "책 19장 로봇 파운데이션 모델(foundation model)입니다. 사진에서 말로 물체를 찾고 깊이로 위치를 재는 법, 지시를 집기와 놓기의 계획으로 바꾸고 실행하기 전에 검사하는 법, 그리고 VLA(vision-language-action) 모델입니다. 학습자가 「학습과 현장 4일차_Simple.pdf」(128쪽)의 75쪽부터 끝까지 나갔다고 적었습니다. 그 교안에서 19차시는 75쪽, 20차시는 99쪽에서 시작합니다. 122쪽은 정리이고 123~128쪽은 부록입니다. 16~18차시를 배운 날은 기록이 없습니다.",
+         [{"deck": "learn4b", "sessions": [19, 20], "start": 75, "until": 128}]),
     ]),
 ]
 # Days whose record is not the class summary: the page prints the note under the date and in its sources.
@@ -1400,11 +1454,11 @@ CHAPTERS = [
     (17, "강화 학습: 시행착오로 배우는 로봇", "17-reinforcement-learning",
      "12/22(11~12차시), 12/23 오전(13~15차시). 학습자가 적은 진도는 12/22에 Simple 판 교안의 56쪽까지, 12/23에 12월 23일 판의 58쪽부터 끝까지입니다.", [("learn3c", [11, 12, 13, 14, 15]), ("learn3b", [11, 12, 13, 14, 15]), ("learn3", [11, 12, 13, 14, 15])], ["ch17"]),
     (18, "모방 학습: 보고 따라 하는 로봇", "18-imitation-learning",
-     "배운 날의 기록이 없습니다.", [("learn4", [16, 17, 18])], ["ch18"]),
+     "배운 날의 기록이 없습니다.", [("learn4b", [16, 17, 18]), ("learn4stage", [16, 17, 18]), ("learn4", [16, 17, 18])], ["ch18"]),
     (19, "로봇 파운데이션 모델과 언어 지시: \"빨간 상자를 파란 그릇에 넣어 줘\"", "19-foundation-models",
-     "12/28(19~20차시). 학습자가 적은 진도는 「학습과 현장 4일차_Simple.pdf」(128쪽)의 75~128쪽입니다. 링크는 따로 나온 70쪽짜리 교안으로 갑니다.", [("learn4", [19, 20])], ["ch19"]),
+     "12/28(19~20차시). 학습자가 적은 진도는 「학습과 현장 4일차_Simple.pdf」(128쪽)의 75~128쪽입니다.", [("learn4b", [19, 20]), ("learn4stage", [19, 20]), ("learn4", [19, 20])], ["ch19"]),
     (20, "sim2real: 시뮬레이션에서 현실로", "20-sim2real",
-     "수업 기록이 아직 없습니다.", [("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
+     "수업 기록이 아직 없습니다.", [("learn5b", [21, 22, 23]), ("learn5stage", [21, 22, 23, 24, 25]), ("learn5", [21, 22, 23, 24, 25])], ["ch20"]),
     (21, "운용 설계: 임무를 끝까지 해내는 로봇", "21-mission-design",
      "수업 기록이 아직 없습니다.", [("field1", [1, 2, 3, 4, 5])], []),
     (22, "실시간 비전-제어 파이프라인: 카메라에서 바퀴까지", "22-camera-to-wheels",
@@ -1603,11 +1657,11 @@ STUDY_SECTIONS = {
     # Chapter 17 (2026-12-23): sessions 11 to 15 of all three day-3 decks lead to their parts of the page ch17, which follow the
     # edition of 12/23 (learn3c); the other two editions have the same sessions.
     **{(deck, n): ("ch17", f"ch17-sessions-{n}") for deck in ("learn3c", "learn3b", "learn3") for n in range(11, 16)},
-    # Chapter 18 (2026-12-23): sessions 16 to 18 of the day-4 deck; its sessions 19 and 20 belong to chapter 19.
-    **{("learn4", n): ("ch18", f"ch18-sessions-{n}") for n in (16, 17, 18)},
-    **{("learn4", n): ("ch19", f"ch19-sessions-{n}") for n in (19, 20)},
-    # Chapter 20 (2026-12-23): sessions 21 to 25 of the day-5 deck.
-    **{("learn5", n): ("ch20", f"ch20-sessions-{n}") for n in range(21, 26)},
+    # All day-4 editions split after session 18. The day-5 first-day edition stops at 23.
+    **{(deck, n): ("ch18", f"ch18-sessions-{n}") for deck in ("learn4b", "learn4stage", "learn4") for n in (16, 17, 18)},
+    **{(deck, n): ("ch19", f"ch19-sessions-{n}") for deck in ("learn4b", "learn4stage", "learn4") for n in (19, 20)},
+    **{(deck, n): ("ch20", f"ch20-sessions-{n}") for deck in ("learn5stage", "learn5") for n in range(21, 26)},
+    **{("learn5b", n): ("ch20", f"ch20-sessions-{n}") for n in (21, 22, 23)},
     # The SLAM supplement decks of 2026-12-11: each period leads to its own part of the chapter 11 page (stage
     # ch11:slam12 of the run codex-1214; periods 5 and 6 too, whose book sections are in chapter 8). The parts are h3
     # headings, whose labels load_pages() makes from the headings (part_label). Text-only decks get no strips.
@@ -1652,6 +1706,7 @@ SAME_CONTENT = {
     **{("learn2", n): ("learn2b", n) for n in (7, 8, 9, 10)},
     **{(deck, n): ("learn3b", n) for deck in ("learn3c", "learn3") for n in (11, 12)},
     **{(deck, n): ("learn3c", n) for deck in ("learn3b", "learn3") for n in (13, 14, 15)},
+    **{("learn4", n): ("learn4b", n) for n in (19, 20)},
 }
 
 EXTRAS = [
@@ -1776,6 +1831,12 @@ def deck_fault(deck: dict, pages: list[list[str]]) -> str | None:
             head = title.match(lines[0]) if len(lines) >= 2 else None
             if head and (head.group(2) or NUMBER.match(lines[1])):
                 found.setdefault(int(head.group(1)), number)
+        # The day-4 workbook labels its slides by stage. Its map pairs two stages per session.
+        for session, heading in deck.get("stage_titles", {}).items():
+            matches = [i for i, lines in enumerate(pages, 1) if heading in lines]
+            if len(matches) != 1:
+                return f"{deck['file']}: expected one {heading!r} heading, found {matches}"
+            found[session] = matches[0]
         for session, _topic, page, _book in deck["sessions"]:
             if found.get(session) != page:
                 return f"{deck['file']}: session {session} title page is {found.get(session)}, expected {page}"

@@ -102,4 +102,5 @@ ROS 2와 MoveIt 2는 돌려 보지 않았고 코드와 문서를 읽었습니다
 - 숫자는 모두 다른 코드로 다시 냈습니다. Panda의 관절 범위 34.54rad, 삼각형 134,924개와 2,364개, 끈 짝 34개, 받침과 아래팔의 9cm, 받침과 손목의 0.77%(자세 200,000개로는 0.87%)가 같았습니다.
 - 원문에서 다시 본 것: moveit2 2.15.2의 `ompl_interface.cpp`, `model_based_planning_context.cpp`, `planning_context_manager.cpp`, `planning_pipeline.cpp`, 두 어댑터 묶음, `planning_scene.cpp`, `move_group_interface.cpp`, `default_collisions_widget.cpp`, ompl 2.0.2의 `RRTConnect.cpp`와 `RRTstar.h`, 문서 넷(OMPL, CHOMP, STOMP, Pilz), RRT-Connect 논문 5쪽, cuRobo 논문.
 - 고친 것: 25번, 5.77rad가 같다는 말, 22개의 뜻(77개 가운데), 어느 단계에서 막혀도 역할을 바꾼다는 말, 그림 `pipeline`의 "처음부터 다시 검사". 더한 것: `FAILURE`의 줄, LIN의 속도 한계.
-- 코드 `rrt_connect.py`가 돌려주는 길은 목표에서 시작으로 갈 때가 있었습니다. 늘 시작에서 목표로 가게 고쳤습니다. 찍히는 숫자는 그대로입니다.
+- 코드 `rrt_connect.py`가 돌려주는 길의 방향은 항상 시작에서 목표 쪽입니다.
+- 2026-12-29: 0.2rad를 뻗은 뒤 두 끝점에서 길이를 다시 재면 올림한 구간 수가 10 또는 11로 갈렸습니다. 검사 간격을 0.02rad 미만으로 정하고 끝점 두 개를 포함합니다. 씨앗 0에서 10등분이 놓친 충돌을 11등분과 1,000등분으로 재현했습니다. 씨앗 0~19의 검사 수 합계는 RRT 97,681개, RRT-Connect 57,925개입니다. 두 방법의 경로를 모두 구간마다 1,000등분해 다시 검사했습니다. 이 검사는 연속 충돌 검사를 대신할 수 없습니다.

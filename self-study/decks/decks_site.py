@@ -606,7 +606,7 @@ BATCHES = {
     # from here on text only, one file each
     "D": ["path2", "navi2", "navi3", "navi", "slam12a", "slam12b", "slam3", "slam4"],
     "E": ["pyenv", "py3", "py4", "py5", "py6", "py7", "py8a", "py8b", "py9", "git"],
-    "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3c", "learn3b", "learn3", "learn4", "learn5"],
+    "F": ["learn1b", "learn1c", "learn1r", "learn1", "learn2b", "learn2c", "learn2", "learn3c", "learn3b", "learn3", "learn4b", "learn4stage", "learn4", "learn5b", "learn5stage", "learn5"],
     "G": ["field1", "field2", "field3", "field4"],
 }
 BATCH_EXTRAS = {"A": ["decks/search.json", "decks/covers.webp", "decks/figures.js", "decks/preview.json", "editor.js", "python_worker.js", "ui.css", "index.html"]}
