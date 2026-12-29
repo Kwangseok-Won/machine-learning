@@ -1,0 +1,1111 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-theme-key="robot-site-theme">
+// Runs inline before the page styles. Keep the light/dark stamp understood
+// by the course figures and CodeMirror, and layer the custom palettes on it.
+;(() => {
+  const key = document.currentScript.dataset.themeKey
+  const brightnessKey = "robot-site-brightness"
+  const root = document.documentElement
+  const selector = "#site-nav select[name=theme]"
+  const choices = new Set(["light", "dark", "black", "catppuccin"])
+  const stamp = () => root.getAttribute("data-theme")
+  const picker = () => document.querySelector(selector)
+  function save(name, value) {
+    try {
+      if (value === null) localStorage.removeItem(name)
+      else localStorage.setItem(name, value)
+    } catch {
+      // Private browsing can limit this choice to the current page.
+    }
+  }
+
+  function saveTheme(choice) {
+    save(key, choice === "system" ? null : choice)
+  }
+
+  let brightness = 100
+  let slider
+  function applyBrightness(value) {
+    const n = Number(value)
+    brightness = n >= 50 && n <= 125 && n % 5 === 0 ? n : 100
+    if (brightness === 100) root.style.removeProperty("--site-filter")
+    else
+      root.style.setProperty("--site-filter", "brightness(" + brightness + "%)")
+    if (!slider) return
+    slider.value = String(brightness)
+    slider.setAttribute("aria-valuetext", brightness + "%")
+    slider.parentElement.querySelector(".snav-light-value").textContent =
+      brightness + "%"
+  }
+
+  function connectBrightness(nav) {
+    const button = nav.querySelector(".snav-light-toggle")
+    const panel = nav.querySelector(".snav-light-panel")
+    slider = panel.querySelector("input")
+    applyBrightness(brightness)
+    function choose(value) {
+      applyBrightness(value)
+      save(brightnessKey, brightness === 100 ? null : String(brightness))
+    }
+    slider.addEventListener("input", () => choose(slider.value))
+    panel.querySelector("button").addEventListener("click", () => choose(100))
+    function toggle(open) {
+      panel.hidden = !open
+      button.setAttribute("aria-expanded", String(open))
+      if (open) slider.focus({ preventScroll: true })
+    }
+    button.addEventListener("click", () => toggle(panel.hidden))
+    function dismiss(event) {
+      if (
+        !panel.hidden &&
+        !panel.contains(event.target) &&
+        !button.contains(event.target)
+      )
+        toggle(false)
+    }
+    document.addEventListener("click", dismiss)
+    document.addEventListener("focusin", dismiss)
+    document.addEventListener("keydown", (event) => {
+      if (!panel.hidden && event.key === "Escape") {
+        toggle(false)
+        button.focus({ preventScroll: true })
+      }
+    })
+  }
+
+  // An embedding viewer can change the index's theme after it has loaded.
+  const viewer = new MutationObserver(() => {
+    delete root.dataset.palette
+    const choice =
+      stamp() === "light" || stamp() === "dark" ? stamp() : "system"
+    if (picker()) picker().value = choice
+    saveTheme(choice)
+  })
+
+  function apply(value) {
+    const choice = choices.has(value) ? value : "system"
+    const custom = choice === "black" || choice === "catppuccin"
+    if (custom) root.dataset.palette = choice
+    else delete root.dataset.palette
+    if (choice === "system") root.removeAttribute("data-theme")
+    else root.dataset.theme = custom ? "dark" : choice
+    // Do not treat our own stamp as a change from the viewer.
+    viewer.takeRecords()
+    if (picker()) picker().value = choice
+  }
+  function restore(changedKey) {
+    try {
+      if (!changedKey || changedKey === key) apply(localStorage.getItem(key))
+      if (!changedKey || changedKey === brightnessKey)
+        applyBrightness(localStorage.getItem(brightnessKey))
+    } catch {
+      // Retain any current selection when storage cannot be read.
+    }
+  }
+
+  const initial = stamp()
+  restore(initial ? brightnessKey : null)
+  document.addEventListener("DOMContentLoaded", () => {
+    const control = picker()
+    if (!control) return
+    connectBrightness(control.closest("#site-nav"))
+    control.value = root.dataset.palette || stamp() || "system"
+    control.addEventListener("change", () => {
+      apply(control.value)
+      saveTheme(control.value)
+    })
+    if (control.closest('[data-site-here="index"]')) {
+      if (initial) saveTheme(control.value)
+      viewer.observe(root, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      })
+    }
+  })
+  window.addEventListener("storage", (event) => {
+    restore(event.key)
+  })
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) restore()
+  })
+})()
+</script><title>팀프로젝트 11일차: 통합과 데모 슬라이드</title><style>
+/* Site kit (SP/site/nav.py): navigation bar, see-also boxes, the page list, family boxes and site notes. Every rule
+   is scoped to .snav, .salso, .spages, .sfam or .snote, and each scope starts from the browser defaults so the
+   page's own styles do not leak in. */
+:root{
+  --snav-bg:#FFFFFF; --snav-ink:#14202A; --snav-muted:#4B5A66; --snav-rule:#C9D3D9; --snav-soft:#EEF2F4;
+  --snav-accent:#0F6B8C; --snav-accent-soft:#DCEEF4; --snav-shadow:0 8px 24px rgba(20,32,42,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+    --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --snav-bg:#162028; --snav-ink:#E5ECF0; --snav-muted:#A2B1BB; --snav-rule:#33424D; --snav-soft:#0E151A;
+  --snav-accent:#5CC2E0; --snav-accent-soft:#113745; --snav-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.snav,.snav *:not(:where(svg *)),.salso,.salso *,.spages,.spages *,.sfam,.sfam *{all:revert;box-sizing:border-box}
+/* These palettes reuse the dark scheme for diagrams, syntax and feedback.
+   Their specificity beats the individual lesson styles loaded later. */
+:root[data-theme="dark"][data-palette="black"]{
+  --snav-bg:#101010; --snav-ink:#F5F5F5; --snav-muted:#BDBDBD; --snav-rule:#414141; --snav-soft:#000000;
+  --snav-accent:#7DD3FC; --snav-accent-soft:#102C3B; --code-bg:#080808; --grid:#303030;
+}
+:root[data-theme="dark"][data-palette="catppuccin"]{
+  --snav-bg:#313244; --snav-ink:#CDD6F4; --snav-muted:#BAC2DE; --snav-rule:#585B70; --snav-soft:#1E1E2E;
+  --snav-accent:#CBA6F7; --snav-accent-soft:#3A3150; --code-bg:#181825; --grid:#45475A;
+  --est:#FAB387; --team:#89B4FA; --special:#B4BEFE; --py:#A6E3A1; --learn:#F5C2E7; --field:#F9E2AF;
+}
+:root[data-theme="dark"][data-palette]:not([data-ui="bar"]){
+  color-scheme:dark;
+  --sheet:var(--snav-bg); --paper:var(--snav-soft); --ink:var(--snav-ink); --ink-2:var(--snav-muted);
+  --rule:var(--snav-rule); --accent:var(--snav-accent); --accent-soft:var(--snav-accent-soft);
+  /* Earlier maths and practice pages use these names. */
+  --panel:var(--sheet); --bg:var(--paper); --line:var(--rule); --muted:var(--ink-2); --c3:var(--accent);
+  --ground:var(--paper); --cell:var(--sheet); --unknown:var(--paper); --unknown-2:var(--code-bg); --free:var(--sheet);
+}
+.snav{display:block;position:relative;z-index:1000;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);
+  font:14px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snav .snav-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:1120px;margin:0 auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.snav a{color:var(--snav-accent);text-decoration:none}
+.snav a:hover{text-decoration:underline;text-underline-offset:2px}
+.snav a:focus-visible,.snav summary:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:4px}
+.snav .snav-home{font-weight:700;color:var(--snav-ink)}
+.snav .snav-home[aria-current="page"]{color:var(--snav-ink)}
+.snav .snav-here{color:var(--snav-muted);min-width:0;flex:1 1 12em}
+.snav .snav-here b{font-weight:600;color:var(--snav-ink)}
+/* Applying the filter at the root keeps fixed controls anchored to the viewport. */
+@media screen{
+  :root{filter:var(--site-filter,none)}
+}
+.snav .snav-appearance{position:relative;display:flex;gap:8px;align-items:center;margin-inline-start:auto}
+.snav .snav-theme{display:inline-flex;align-items:center;gap:7px;color:var(--snav-muted);font:inherit;font-size:13px}
+.snav .snav-theme select{cursor:pointer;color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);
+  border-radius:8px;font:inherit;padding:5px 8px;min-height:34px}
+.snav .snav-appearance :is(button,input,select):focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px}
+.snav .snav-appearance button{display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  color:var(--snav-ink);background:var(--snav-bg);border:1px solid var(--snav-rule);border-radius:8px;
+  font:inherit;font-size:13px;font-weight:600;padding:4px 9px;min-height:34px}
+.snav .snav-appearance button:hover,.snav .snav-light-toggle[aria-expanded="true"]{
+  background:var(--snav-accent-soft);color:var(--snav-accent);border-color:var(--snav-accent)}
+.snav .snav-light-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.snav .snav-light-panel:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;
+  position:absolute;right:0;top:calc(100% + 6px);z-index:2;width:min(244px,100vw - 32px);padding:12px 14px;
+  color:var(--snav-ink);background:var(--snav-bg);box-shadow:var(--snav-shadow);border:1px solid var(--snav-rule);
+  border-radius:12px}
+.snav .snav-light-panel label{font-weight:600}
+.snav .snav-light-panel .snav-light-value{color:var(--snav-accent);font-variant-numeric:tabular-nums;font-weight:600}
+.snav .snav-light-panel input{grid-column:1/-1;width:100%;height:36px;margin:0;cursor:pointer;accent-color:var(--snav-accent)}
+.snav .snav-light-panel button{grid-area:1/2;min-height:36px}
+.snav .snav-k{font-size:12px;margin-right:6px}
+.snav .snav-steps{display:flex;align-items:stretch;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);font-size:13px;font-weight:600;white-space:nowrap}
+.snav .snav-steps>*{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+  padding:0 11px;font:inherit;color:var(--snav-accent)}
+.snav .snav-steps>:first-child{border-radius:9px 0 0 9px}
+.snav .snav-steps>:last-child{border-radius:0 9px 9px 0}
+.snav .snav-steps>*+*{border-left:1px solid var(--snav-rule)}
+.snav .snav-steps button:disabled{border-block:0;border-right:0;background:var(--snav-soft);color:var(--snav-muted);opacity:.65}
+.snav .snav-steps button:first-child{border-left:0}
+.snav .snav-steps span{font:18px/1 system-ui,sans-serif}
+.snav .snav-steps a:hover,.snav .snav-steps a:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+.snav .snav-top{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:var(--snav-bg);background:var(--snav-accent);
+  font:24px/1 system-ui,sans-serif;border:none;border-radius:50%;box-shadow:var(--snav-shadow);padding:0}
+.snav .snav-top[hidden]{display:none}
+.snav .snav-top:hover,.snav .snav-top:focus-visible{outline:2px solid var(--snav-accent);outline-offset:3px}
+@media(max-width:720px){
+  .snav .snav-bar{gap:8px 12px}
+  .snav .snav-here{order:1;flex-basis:8em;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+  .snav .snav-appearance{order:1}
+  .snav .snav-appearance button{min-height:40px}
+  .snav .snav-theme select{min-height:40px;font-size:16px}
+  .snav .snav-steps{order:2;flex:1 0 100%}
+  .snav .snav-steps>*{flex:1;min-height:42px}
+}
+@media(max-width:480px){
+  .snav .snav-k,.snav .snav-theme span,.snav .snav-light-toggle span{display:none}
+  .snav .snav-light-toggle{min-width:40px}
+  .snav .snav-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .snav .snav-steps{grid-column:1/-1}
+}
+a.snav-anchor{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;
+  margin-left:.3em;vertical-align:middle;border-radius:6px;font:600 16px/1 monospace;
+  color:var(--snav-accent);text-decoration:none}
+a.snav-anchor::before{content:"#"}
+a.snav-anchor:hover,a.snav-anchor:focus-visible{background:var(--snav-accent-soft);text-decoration:none}
+a.snav-anchor:focus-visible{outline:2px solid var(--snav-accent);outline-offset:1px}
+.snav details.snav-more{display:block;margin-left:auto}
+.snav summary{display:block;list-style:none;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px;
+  font-weight:600;color:var(--snav-accent);border:1px solid var(--snav-rule);border-radius:999px;padding:3px 12px;
+  background:var(--snav-bg)}
+.snav summary::-webkit-details-marker{display:none}
+.snav summary::marker{content:""}
+.snav summary::before,.snav summary::after{content:none}
+.snav details:not([open]) .snav-close,.snav details[open] .snav-open{display:none}
+.snav .snav-panel{position:absolute;left:0;right:0;top:100%;background:var(--snav-bg);color:var(--snav-ink);
+  border-bottom:1px solid var(--snav-rule);box-shadow:var(--snav-shadow);max-height:calc(100vh - 64px);overflow:auto}
+.snav .snav-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px 24px;
+  max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.snav .snav-g{display:block;min-width:0}
+.snav .snav-gh{display:block;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.snav ul{display:block;list-style:none;margin:0;padding:0}
+.snav li{display:block;margin:0 0 6px;padding:0}
+.snav li a{display:inline}
+.snav li a[aria-current="page"]{color:var(--snav-ink);font-weight:700}
+.snav .snav-cur{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.snav .snav-note{display:block;grid-column:1/-1;margin:0;font-size:12px;color:var(--snav-muted)}
+.snav-out,.snav .snav-out,.salso .snav-out,.spages .snav-out{display:inline-block;margin-left:6px;font-size:11px;
+  font-weight:600;font-style:normal;color:var(--snav-muted);border:1px solid var(--snav-rule);border-radius:4px;
+  padding:0 4px;line-height:1.4;text-decoration:none;vertical-align:1px}
+a:not(.site-out) > .snav-out{display:none}
+
+.salso{display:block;margin:18px 0 6px;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);color:var(--snav-ink);border-radius:0 8px 8px 0;max-width:72ch;
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;clear:both}
+.salso .salso-h{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+/* Two classes each: a box sits inside the page's own content, where rules such as "article.wiki ul" would win. */
+.salso .salso-list{display:block;list-style:none;margin:0;padding:0;max-width:none}
+.salso .salso-item{display:block;margin:0 0 8px;padding:0;max-width:none}
+.salso .salso-item:last-child{margin-bottom:0}
+.salso .salso-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.salso .salso-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.salso .salso-why{display:block;margin:2px 0 0;color:var(--snav-muted);font-size:13px}
+
+.spages{display:block;background:var(--snav-soft);color:var(--snav-ink);border-bottom:1px solid var(--snav-rule);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;scroll-margin-top:64px}
+.spages .spages-in{display:block;max-width:1120px;margin:0 auto;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.spages h2{display:block;margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.35}
+.spages .spages-lede{display:block;margin:0 0 12px;color:var(--snav-muted);font-size:13.5px;max-width:72ch}
+.spages .spages-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px 22px}
+.spages .spages-g{display:block;min-width:0}
+.spages .spages-gh{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--snav-muted);letter-spacing:.04em}
+.spages ul{display:block;list-style:none;margin:0;padding:0}
+.spages li{display:block;margin:0 0 8px;padding:0}
+.spages a{color:var(--snav-accent);font-weight:600;text-decoration:none}
+.spages a:hover{text-decoration:underline;text-underline-offset:2px}
+.spages a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.spages .spages-one{display:block;margin:1px 0 0;color:var(--snav-muted);font-size:13px}
+.spages .spages-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.spages .spages-hit{outline:2px solid var(--snav-accent);outline-offset:4px;border-radius:4px}
+.spages .spages-deep{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--snav-accent);
+  border-radius:8px;background:var(--snav-bg);font-size:13.5px}
+
+/* Family box: at the top of each page of a family (pages.json "families"), the pages in their order. */
+.sfam{display:block;margin:0;padding:12px 16px 14px;border:1px solid var(--snav-rule);border-radius:10px;
+  background:var(--snav-bg);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sfam .sfam-h{display:block;margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--snav-ink)}
+.sfam .sfam-lede{display:block;margin:2px 0 12px;font-size:13px;color:var(--snav-muted)}
+/* One column on a phone; from 720px one column per page of the family (--sfam-n), so no page sits alone in a row. */
+.sfam .sfam-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;list-style:none;margin:0;padding:0;
+  counter-reset:sfam}
+@media (min-width:720px){.sfam .sfam-list{grid-template-columns:repeat(var(--sfam-n,3),minmax(0,1fr))}}
+.sfam .sfam-item{display:block;position:relative;margin:0;padding:0 0 0 32px;counter-increment:sfam}
+.sfam .sfam-item::before{content:counter(sfam);position:absolute;left:0;top:1px;width:22px;height:22px;
+  border-radius:50%;border:1.5px solid var(--snav-rule);display:grid;place-items:center;font-size:12px;font-weight:700;
+  color:var(--snav-muted);background:var(--snav-bg)}
+.sfam .sfam-item.sfam-on::before{background:var(--snav-accent);border-color:var(--snav-accent);color:var(--snav-bg)}
+.sfam .sfam-a{color:var(--snav-accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sfam .sfam-a:focus-visible{outline:2px solid var(--snav-accent);outline-offset:2px;border-radius:3px}
+.sfam .sfam-cur{font-weight:700;color:var(--snav-ink)}
+.sfam .sfam-here{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:4px;padding:0 5px}
+.sfam .sfam-one{display:block;margin:2px 0 0;font-size:13px;color:var(--snav-muted)}
+.sfam .sfam-note{display:block;margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--snav-rule);font-size:13px;
+  color:var(--snav-ink)}
+
+/* Site note: a few lines the site puts under the bar of a page whose source stays as it was made (pages.json
+   "site_note"). Its column matches the lab copy's first screen: at most 760px, side padding max(5vw,16px). */
+.snote,.snote *{all:revert;box-sizing:border-box}
+.snote{display:block;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px);color:var(--snav-ink);
+  font:14px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.snote .snote-in{display:block;padding:10px 14px;border-left:3px solid var(--snav-accent);
+  background:var(--snav-accent-soft);border-radius:0 8px 8px 0}
+.snote .snote-h{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--snav-ink)}
+.snote .snote-list{display:block;margin:0;padding:0 0 0 18px}
+.snote .snote-list li{display:list-item;margin:0 0 4px;padding:0}
+.snote .snote-list li:last-child{margin-bottom:0}
+</style><link rel="stylesheet" href="../../ui.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Orbit&display=swap"><style>
+:root{--paper:#EEF2F4;--sheet:#FFFFFF;--ink:#14202A;--ink-2:#4B5A66;--rule:#C9D3D9;--grid:#E3E9EC;--accent:#0F6B8C;--accent-soft:#DCEEF4;--note-soft:#FFF3D6;--note-ink:#6A4B00;--mark:#FFE58A;
+  --display:"Orbit","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding","Malgun Gothic",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E151A;--sheet:#162028;--ink:#E5ECF0;--ink-2:#A2B1BB;--rule:#33424D;--grid:#213039;--accent:#5CC2E0;--accent-soft:#113745;--note-soft:#3A2F12;--note-ink:#F3D88E;--mark:#5C4A0B;}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  -webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:4px}
+code{font-family:var(--mono);font-size:.9em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dk-top{padding-block:24px 14px}
+.dk-eyebrow{margin:0;font-size:12.5px;letter-spacing:.06em;color:var(--ink-2)}
+.dk-top h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:.15em 0 .35em;
+  text-wrap:balance}
+.dk-lede{margin:0;max-width:72ch;color:var(--ink-2);font-size:14.5px}
+.dk-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding:10px 14px;
+  background:var(--sheet);border:1px solid var(--grid);border-radius:10px;font-size:14px;max-width:760px}
+.dk-facts dt{font-weight:600;white-space:nowrap}
+.dk-facts dd{margin:0}
+.dk-err{margin:8px 0 0;max-width:80ch;font-size:14px;line-height:1.6;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:5px 10px}
+.dk-err b{font-weight:600;margin-right:8px}
+.dk-err a{color:inherit;white-space:nowrap}
+.dk-note{margin:10px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-back{margin:10px 0 0;font-size:14px}
+.dk-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);
+  border-top:1px solid var(--rule)}
+.dk-bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.dk-go{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.dk-go input{width:5.5em;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.dk-go button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);
+  color:var(--accent);font-weight:600;cursor:pointer}
+.dk-find{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+.dk-find input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;
+  background:var(--sheet);color:var(--ink)}
+.dk-count{font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dk-hits{list-style:none;margin:0 0 8px;padding:0;max-height:min(50vh,420px);overflow:auto;display:flex;flex-direction:column;
+  gap:4px}
+.dk-hits a{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 10px;padding:6px 10px;background:var(--sheet);
+  border:1px solid var(--grid);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.dk-hits a:hover{border-color:var(--accent)}
+.dk-hits .h-p{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-hits .h-s{color:var(--ink-2)}
+.dk-hits mark{background:var(--mark);color:var(--ink);border-radius:2px;padding:0 1px}
+.dk-index{margin:18px 0 6px}
+.dk-index h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.dk-jumps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
+  gap:6px 16px;font-size:14px}
+.dk-jumps li{background:var(--sheet);border:1px solid var(--grid);border-radius:8px;padding:6px 10px;min-width:0}
+.dk-jumps .j-a{font-weight:600;text-decoration:none}
+.dk-jumps .j-a b{font-family:var(--mono);font-weight:500;margin-right:6px}
+.dk-jumps .j-r{color:var(--ink-2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.dk-jumps .j-s{display:block;font-size:13px;color:var(--ink-2)}
+.dk-slides{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:28px}
+.dk-slide{scroll-margin-top:calc(var(--dk-bar-h,58px) + 10px);min-width:0}
+@media print{.dk-slide{break-inside:avoid}}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font-size:14px}
+.dk-no{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.dk-of{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dk-tag{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 8px}
+.dk-pn{margin-left:auto;display:flex;gap:12px;font-size:13.5px}
+.dk-frame{position:relative;display:block;overflow:hidden;width:100%;background:var(--grid);border:1px solid var(--grid);
+  border-radius:6px}
+.dk-frame img{position:absolute;left:0;top:0;width:100%;max-width:none;display:block}
+.dk-frame[hidden]{display:none}
+.dk-compare{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);gap:16px;align-items:start}
+.dk-compare.is-expanded{grid-template-columns:1fr}
+.dk-compare.is-expanded figure{max-width:640px;width:100%;margin:auto}
+.dk-original{min-width:0}
+.dk-original .dk-text{margin-top:10px}
+.dk-zoom,.fig-actions button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;
+  background:var(--sheet);border:1px solid var(--rule);padding:4px 10px;border-radius:6px}
+.dk-zoom{float:right;margin-top:6px}
+.dk-compare figure{margin:0;padding:14px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px}
+.dk-compare h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.dk-compare figcaption p{font-size:14px;color:var(--ink-2);margin:0 0 12px}
+.fig-stage{display:grid;place-items:center;background:#f1f6fa;color:#263e58;aspect-ratio:1.7;
+  border-radius:6px;overflow:hidden;cursor:grab}
+.fig-stage:active{cursor:grabbing}
+.fig-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig-stage canvas{display:block}
+.fig-actions,.fig-field{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.fig-actions{justify-content:space-between;color:var(--ink-2)}
+.fig-field input{min-width:0;flex:1;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fig-field output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.fig-readout{font:500 14px/1.5 var(--mono);margin:10px 0 0;padding:8px 10px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.dk-practice summary{cursor:pointer;width:fit-content;font-weight:600;color:var(--accent);margin-block:14px 8px}
+.dk-practice ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  list-style:none;gap:6px 14px;padding:0;font-size:14px}
+.dk-practice a{text-decoration:none}
+.dk-practice a:hover{text-decoration:underline}
+.dk-practice b{display:inline-block;min-width:4em;font-variant-numeric:tabular-nums}
+.dk-compare .fig3d-title,.dk-compare .fig3d-caption{display:none}
+.dk-move{margin:10px 0 0;font-size:14px}
+.dk-move b{font-weight:600;margin-right:6px}
+.dk-code{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.dk-code summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.dk-code pre{overflow:auto;font:14px/1.55 var(--mono);tab-size:4}
+.dk-code-note{margin:8px 0 6px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dk-code-note code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.dk-compare{grid-template-columns:1fr;gap:10px}.dk-zoom{display:none}}
+/* A view of the 3D kit is taller than the slide beside it: the slide stays in sight while the reader works on it. */
+@media(min-width:821px){.dk-compare:not(.is-expanded):has(.fig3d) .dk-original{position:sticky;top:calc(var(--dk-bar-h,58px) + 10px)}}
+.dk-text{margin:6px 0 0}
+.dk-text summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600;width:max-content;max-width:100%}
+.dk-text pre{margin:6px 0 0;padding:10px 12px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-none{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.dk-foot{padding-block:28px 40px;font-size:13px;color:var(--ink-2)}
+.dk-foot p{margin:0 0 4px;max-width:90ch}
+@media (max-width:520px){.dk-pn{margin-left:0}.dk-facts{grid-template-columns:1fr;gap:0}.dk-facts dd{margin-bottom:4px}}
+
+.dk-plain{margin:14px 0 0;max-width:80ch;font-size:14px;color:var(--note-ink);background:var(--note-soft);border-radius:6px;
+  padding:6px 10px}
+.dk-page{margin:0;padding:12px 14px;background:var(--sheet);border:1px solid var(--grid);border-radius:8px;
+  font-family:var(--body);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dk-short{margin:6px 0 0;max-width:80ch;font-size:13.5px;color:var(--ink-2)}
+/* A page of a text-only deck drawn again (decks/redraw): tables, cards, code and terms as HTML, figures as SVG.
+   Letters: b bold, t teal, o orange, r red, g gray, y gold, l green, b blue, v violet; boxes: t tint, y yellow, o, r, k dark. */
+.rd{--t:#0B646A;--o:#A3520A;--r:#A82E26;--g:#55636B;--y:#7A5E00;--l:#2F6E33;--b:#1F5E9E;--v:#5F479A;--line:#D3DEDC;
+  --tint:#EAF3F2;--soft:#F2F5F4;--yel:#FFF3C9;--redb:#FBE9E6;--orb:#FBEFE3;--head:#0E6B70;--bar:#0E6B70;
+  max-width:1080px;margin:0;padding:16px clamp(12px,2.2vw,24px) 14px;background:var(--sheet);border:1px solid var(--grid);
+  border-radius:8px;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--t:#6CCBCB;--o:#F0A35E;--r:#F09A90;--g:#A2B1BB;
+  --y:#E6C766;--l:#8CCB8F;--b:#8DBDEB;--v:#BBA6EC;--line:#33424D;--tint:#173338;--soft:#1D2931;--yel:#3A3214;--redb:#43241F;
+  --orb:#40301D;--head:#0F5F64;--bar:#3BA3A6}}
+:root[data-theme="dark"] .rd{--t:#6CCBCB;--o:#F0A35E;--r:#F09A90;--g:#A2B1BB;--y:#E6C766;--l:#8CCB8F;--b:#8DBDEB;--v:#BBA6EC;
+  --line:#33424D;--tint:#173338;--soft:#1D2931;--yel:#3A3214;--redb:#43241F;--orb:#40301D;--head:#0F5F64;--bar:#3BA3A6}
+.rd>*{content-visibility:visible}
+.rd p{margin:.35em 0}
+.rd h3{display:flex;flex-wrap:wrap;gap:.15em .9em;align-items:baseline;justify-content:space-between;margin:0 0 .5em;
+  font-size:1.42em;line-height:1.35;font-weight:700}
+.rd h3 span{min-width:0;overflow-wrap:anywhere}
+.rd h3 small{font-size:.62em;font-weight:600;color:var(--t)}
+.rd i{font-style:normal}
+.rd .t{color:var(--t)}.rd .o{color:var(--o)}.rd .r{color:var(--r)}.rd .g{color:var(--g)}.rd .y{color:var(--y)}
+.rd .l{color:var(--l)}.rd .b{color:var(--b)}.rd .v{color:var(--v)}
+.rd .note,.rd .src{color:var(--g);font-size:.86em}
+.rd .lede{margin:.3em 0 .9em;padding:.45em .8em;background:var(--tint);border-left:4px solid var(--bar)}
+.rd .big{font-size:1.16em}.rd .huge{font-size:1.75em;line-height:1.3}
+.rd .li{padding-left:1.25em;text-indent:-1.25em}
+.rd .cols{display:grid;grid-template-columns:var(--c);gap:0 1.3em;align-items:start}
+.rd .cols>div{min-width:0}
+.rd .tb{margin:.6em 0;overflow-x:auto}
+.rd table{width:100%;border-collapse:collapse;font-size:.93em}
+.rd th,.rd td{padding:.32em .6em;border:1px solid var(--line);text-align:left;vertical-align:middle;color:inherit}
+.rd thead th{background:var(--head);color:#fff;font-weight:600}
+.rd thead.s th{background:var(--soft);color:inherit}
+.rd td.n,.rd th.n{white-space:nowrap}.rd .tb.d table{font-size:.84em}.rd .tb.d th,.rd .tb.d td{padding:.25em .5em}
+.rd tbody th{background:var(--soft);font-weight:600}
+.rd td.t,.rd th.t,.rd .card.t{background:var(--tint);color:inherit}
+.rd td.y,.rd th.y,.rd .card.y{background:var(--yel);color:inherit}
+.rd td.o,.rd th.o,.rd .card.o{background:var(--orb);color:inherit}
+.rd td.r,.rd th.r,.rd .card.r{background:var(--redb);color:inherit}
+.rd td.l,.rd th.l,.rd .card.l{background:var(--tint);color:inherit}
+.rd td.k,.rd th.k,.rd .card.k,.rd .fx.k{background:var(--head);color:#fff}
+.rd .card.k *,.rd td.k *,.rd th.k *,.rd .fx.k *,.rd thead:not(.s) th *{color:inherit}
+.rd .card{margin:.6em 0;padding:.45em .85em;background:var(--soft);border-radius:4px}
+.rd .card.w{background:transparent;border:1px solid var(--line)}
+.rd .card.bd{border:1px solid var(--bar)}
+.rd .card.a{border-left:4px solid var(--bar)}
+.rd .fx{margin:.6em 0;padding:.5em .8em;border:1px solid var(--line);border-radius:4px;font-size:1.3em;font-weight:600;text-align:center;
+  overflow-x:auto}
+.rd .fx.t{background:var(--tint);color:inherit}.rd .fx.y{background:var(--yel);color:inherit}
+.rd pre{margin:.6em 0;padding:.6em .8em;background:var(--soft);border-radius:4px;overflow-x:auto;white-space:pre;
+  font:12.5px/1.65 var(--mono)}
+.rd,.rd .cols>div,.rd .card{container-type:inline-size}
+.rd pre[style]{font-size:clamp(9.5px,(100cqi - 1.7em)/(var(--n)*.605),12.5px)}
+.rd pre i:not([class]){color:var(--t)}
+.rd pre.out{background:transparent;border:1px solid var(--line)}
+.rd .cell{margin:.6em 0}.rd .cell pre{margin:0}.rd .cell pre+pre{margin-top:3px}.rd .cell p{margin:.5em 0 .3em}
+.rd ul{margin:.35em 0;padding-left:1.3em}.rd li{margin:.25em 0}.rd li>ul{margin:.2em 0}
+.rd .sub{margin:-.3em 0 .8em;color:var(--g)}
+.rd mark{padding:0 .15em;background:var(--yel);color:inherit;border-radius:3px;box-shadow:0 0 0 1px var(--o)}
+.rd .card.fr{border-color:var(--r)}.rd .card.fv{border-color:var(--v)}
+.rd figure{margin:.6em 0;overflow-x:auto}
+.rd svg{display:block;width:calc(var(--w)*1.08px);max-width:100%;min-width:min(calc(var(--w)*.75px),var(--w)*1.08px);height:auto;
+  background:#fff;border-radius:4px;stroke-linejoin:round}
+.rd .tx{fill:#1c2629;stroke:none}
+.rd .tx text{white-space:pre}
+.rd .tx.m,.rd .tx .m{font-family:var(--mono)}
+.rd dl{margin:.9em 0 .3em;padding-top:.5em;border-top:1px solid var(--line);font-size:.92em}
+.rd dt{display:inline;font-weight:600;color:var(--t)}
+.rd dt::after{content:" "}
+.rd dd{display:inline;margin:0 1.1em 0 0}
+.rd .no{margin:.1em 0;font-size:3.4em;font-weight:700;line-height:1;color:var(--t)}
+.rd .t1{font-size:2.1em;font-weight:700;line-height:1.25}.rd .t2{font-size:1.5em;font-weight:700;line-height:1.35}
+.rd .k{color:var(--t);font-weight:600}
+@media (max-width:760px){.rd .cols{grid-template-columns:minmax(0,1fr)}.rd{font-size:14.5px}.rd h3{font-size:1.25em}
+  .rd table:has(tr>:nth-child(4)){min-width:min(560px,150%)}}
+/* Formulas set by MathJax (tex.js): the letters stay for search and screen readers, out of sight. */
+.rd .tx.ok{position:relative;white-space:nowrap}
+.rd .tx-w:has(.ok){white-space:nowrap}
+.rd .ok>.tx-p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rd .tx-m{display:inline-block;font-weight:400}
+.rd p.fx{position:relative}
+.rd p.fx .tx-m{display:block}
+.rd .tx-m mjx-container{margin:0!important}
+.rd .tx-m svg{display:inline;background:none;border-radius:0;max-width:none;padding:0;margin:0;filter:none} /* not a figure of the slide */
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f8f'/%3E%3Cpath d='M8 25h9M12 25V14l9-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='14' r='2.6' fill='%237cc4f0'/%3E%3Ccircle cx='22' cy='8.6' r='2.6' fill='%237cc4f0'/%3E%3C/svg%3E"></head><body>
+<nav class="snav" id="site-nav" aria-label="로봇 수업 자습서 페이지" data-site-root="../../" data-site-here="decks/team11"><div class="snav-bar"><a class="snav-home" href="../../index.html">로봇 수업 자습서</a><span class="snav-here"><span class="snav-k">지금 페이지</span><b>팀프로젝트 11일차: 통합과 데모 슬라이드</b></span><div class="snav-appearance"><label class="snav-theme"><span>테마</span><select name="theme" aria-label="테마"><option value="system">System</option><option value="dark">Dark</option><option value="black">Black</option><option value="catppuccin">Catppuccin</option><option value="light">Light</option></select></label><button type="button" class="snav-light-toggle" aria-expanded="false" aria-controls="snav-light-panel" aria-label="밝기" title="밝기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><span>밝기</span></button><div id="snav-light-panel" class="snav-light-panel" hidden><label for="snav-light">밝기 <span class="snav-light-value" aria-hidden="true">100%</span></label><input type="range" name="brightness" id="snav-light" min="50" max="125" step="5" value="100"><button type="button" class="snav-light-reset" aria-label="밝기 100%로 복원">기본값</button></div></div><div class="snav-steps"><a data-step="prev" href="../../decks/team10/index.html" aria-label="이전 · 팀프로젝트 10일차: 모듈 구현" title="이전 · 팀프로젝트 10일차: 모듈 구현"><span aria-hidden="true">←</span>이전</a><a data-step="up" href="../../index.html#deck-team11" data-site-key="index" data-site-path="index.html#deck-team11" aria-label="위로 · 수업 색인" title="위로 · 수업 색인"><span aria-hidden="true">↑</span>위로</a><a data-step="next" href="../../decks/team12/index.html" aria-label="다음 · 팀프로젝트 12일차: 30회 평가" title="다음 · 팀프로젝트 12일차: 30회 평가">다음<span aria-hidden="true">→</span></a></div><details class="snav-more"><summary><span class="snav-open">페이지 목록 열기</span><span class="snav-close">페이지 목록 닫기</span></summary><div class="snav-panel"><div class="snav-groups"><div class="snav-g"><p class="snav-gh">색인</p><ul><li><a href="../../index.html" data-site-key="index" data-site-path="index.html">로봇 수업 색인<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">장별 자습</p><ul><li><a href="../../ch1/index.html" data-site-key="ch1" data-site-path="ch1/index.html">1장 로봇과 피드백 제어<span class="snav-out">새 탭</span></a></li><li><a href="../../ch2/index.html" data-site-key="ch2" data-site-path="ch2/index.html">2장 좌표계와 회전<span class="snav-out">새 탭</span></a></li><li><a href="../../day2/index.html" data-site-key="day2" data-site-path="day2/index.html">3장 손끝과 관절 사이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch4/index.html" data-site-key="ch4" data-site-path="ch4/index.html">4장 MuJoCo 입문<span class="snav-out">새 탭</span></a></li><li><a href="../../ch5/index.html" data-site-key="ch5" data-site-path="ch5/index.html">5장 ROS 2 기초<span class="snav-out">새 탭</span></a></li><li><a href="../../ch6/index.html" data-site-key="ch6" data-site-path="ch6/index.html">6장 URDF와 시각화<span class="snav-out">새 탭</span></a></li><li><a href="../../ch7/index.html" data-site-key="ch7" data-site-path="ch7/index.html">7장 하드웨어: 서보, 센서, 직렬 통신<span class="snav-out">새 탭</span></a></li><li><a href="../../ch8/index.html" data-site-key="ch8" data-site-path="ch8/index.html">8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch9/index.html" data-site-key="ch9" data-site-path="ch9/index.html">9장 로봇 비전: 카메라로 세상을 재기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch10/index.html" data-site-key="ch10" data-site-path="ch10/index.html">10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법<span class="snav-out">새 탭</span></a></li><li><a href="../../depth/index.html" data-site-key="depth" data-site-path="depth/index.html">10.6절 깊이 모호성 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch11/index.html" data-site-key="ch11" data-site-path="ch11/index.html">11장 SLAM 입문: 지도를 그리며 내 위치 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch12/index.html" data-site-key="ch12" data-site-path="ch12/index.html">12장 PID 제어: 목표를 따라가는 가장 오래된 지혜<span class="snav-out">새 탭</span></a></li><li><a href="../../ch13/index.html" data-site-key="ch13" data-site-path="ch13/index.html">13장 경로 계획: 부딪히지 않는 길 찾기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch14/index.html" data-site-key="ch14" data-site-path="ch14/index.html">14장 내비게이션: 바퀴 로봇을 목적지까지<span class="snav-out">새 탭</span></a></li><li><a href="../../dwa/index.html" data-site-key="dwa" data-site-path="dwa/index.html">14.5절 동적 창(DWA) 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch15/index.html" data-site-key="ch15" data-site-path="ch15/index.html">15장 매니퓰레이션: 물건을 잡고 옮기기<span class="snav-out">새 탭</span></a></li><li><a href="../../cone/index.html" data-site-key="cone" data-site-path="cone/index.html">15.2절 마찰 원뿔 그림 풀이<span class="snav-out">새 탭</span></a></li><li><a href="../../ch16/index.html" data-site-key="ch16" data-site-path="ch16/index.html">16장 MPC 맛보기: 앞을 내다보며 움직이기<span class="snav-out">새 탭</span></a></li><li><a href="../../ch17/index.html" data-site-key="ch17" data-site-path="ch17/index.html">17장 강화 학습: 시행착오로 배우는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../../ch18/index.html" data-site-key="ch18" data-site-path="ch18/index.html">18장 모방 학습: 보고 따라 하는 로봇<span class="snav-out">새 탭</span></a></li><li><a href="../../ch19/index.html" data-site-key="ch19" data-site-path="ch19/index.html">19장 로봇 파운데이션 모델과 언어 지시<span class="snav-out">새 탭</span></a></li><li><a href="../../ch20/index.html" data-site-key="ch20" data-site-path="ch20/index.html">20장 sim2real: 시뮬레이션에서 현실로<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">팀프로젝트</p><ul><li><a href="../../team/index.html" data-site-key="team" data-site-path="team/index.html">팀프로젝트 따라잡기<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">참고 자료</p><ul><li><a href="../../glossary/index.html" data-site-key="glossary" data-site-path="glossary/index.html">로봇공학 용어집<span class="snav-out">새 탭</span></a></li><li><a href="../../wiki/index.html" data-site-key="wiki" data-site-path="wiki/index.html">기구학 위키 여덟 편<span class="snav-out">새 탭</span></a></li><li><a href="../../materials/index.html" data-site-key="materials" data-site-path="materials/index.html">변환 행렬 자료실<span class="snav-out">새 탭</span></a></li><li><a href="../../hbkb/index.html" data-site-key="hbkb" data-site-path="hbkb/index.html">HB 지식 베이스: 용어 기준과 읽기 지도<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">딥러닝</p><ul><li><a href="../../nn/index.html" data-site-key="nn" data-site-path="nn/index.html">딥러닝 기초: 직선 하나에서 ResNet-18까지<span class="snav-out">새 탭</span></a></li><li><a href="../../transformer/index.html" data-site-key="transformer" data-site-path="transformer/index.html">트랜스포머: 토큰에서 로봇의 정책까지<span class="snav-out">새 탭</span></a></li><li><a href="../../generative/index.html" data-site-key="generative" data-site-path="generative/index.html">생성 모델: 잡음에서 로봇의 움직임까지<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">수학 기초</p><ul><li><a href="../../detgrad/index.html" data-site-key="detgrad" data-site-path="detgrad/index.html">행렬식과 그레이디언트 그리고 다변수 함수<span class="snav-out">새 탭</span></a></li><li><a href="../../symbols/index.html" data-site-key="symbols" data-site-path="symbols/index.html">노름, 그리스 문자, 소프트맥스와 시그모이드<span class="snav-out">새 탭</span></a></li><li><a href="../../linalg/index.html" data-site-key="linalg" data-site-path="linalg/index.html">벡터 공간에서 노름과 랭크까지<span class="snav-out">새 탭</span></a></li><li><a href="../../rank/index.html" data-site-key="rank" data-site-path="rank/index.html">랭크는 차원을 세고 노름은 크기를 잰다<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">연습</p><ul><li><a href="../../guide/index.html" data-site-path="guide/index.html" data-site-key="guide">혼자 푸는 사다리<span class="snav-out">새 탭</span></a></li><li><a href="../../trainer/index.html" data-site-key="trainer" data-site-path="trainer/index.html">꺼내는 순서<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks/index.html" data-site-key="notebooks" data-site-path="notebooks/index.html">파이썬 실습 노트북: 안내와 날짜별 목록<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks1/index.html" data-site-key="notebooks1" data-site-path="notebooks1/index.html">파이썬 실습 노트북 1: 2026년 9월 7일~17일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks2/index.html" data-site-key="notebooks2" data-site-path="notebooks2/index.html">파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks3/index.html" data-site-key="notebooks3" data-site-path="notebooks3/index.html">파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks4/index.html" data-site-key="notebooks4" data-site-path="notebooks4/index.html">파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../notebooks5/index.html" data-site-key="notebooks5" data-site-path="notebooks5/index.html">파이썬 실습 노트북 5: 함수 실습 문제<span class="snav-out">새 탭</span></a></li><li><a href="../../solutions/index.html" data-site-key="solutions" data-site-path="solutions/index.html">사다리 정답 풀이<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">시험 대비</p><ul><li><a href="../../midterm/index.html" data-site-key="midterm" data-site-path="midterm/index.html">중간고사 예상문제 풀이 증보<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm1/index.html" data-site-key="midterm1" data-site-path="midterm1/index.html">예상문제 풀이 Ⅰ 파이썬 실행 결과 예측<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm2/index.html" data-site-key="midterm2" data-site-path="midterm2/index.html">예상문제 풀이 Ⅱ 파이썬 개념<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm3/index.html" data-site-key="midterm3" data-site-path="midterm3/index.html">예상문제 풀이 Ⅲ 인공지능(딥러닝)<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm4/index.html" data-site-key="midterm4" data-site-path="midterm4/index.html">예상문제 풀이 Ⅳ 로봇 1~6장<span class="snav-out">새 탭</span></a></li><li><a href="../../midterm5/index.html" data-site-key="midterm5" data-site-path="midterm5/index.html">예상문제 풀이 Ⅳ 로봇 7~12장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise/index.html" data-site-key="exercise" data-site-path="exercise/index.html">실습 저장소로 시험 대비: 안내와 장별 지도<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise1/index.html" data-site-key="exercise1" data-site-path="exercise1/index.html">실습 저장소로 시험 대비 1: 1권 1~5장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise2/index.html" data-site-key="exercise2" data-site-path="exercise2/index.html">실습 저장소로 시험 대비 2: 1권 6~9장<span class="snav-out">새 탭</span></a></li><li><a href="../../exercise3/index.html" data-site-key="exercise3" data-site-path="exercise3/index.html">실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제<span class="snav-out">새 탭</span></a></li></ul></div><div class="snav-g"><p class="snav-gh">함께 쓰는 것</p><ul><li><a href="../../labcopy/index.html" data-site-key="labcopy" data-site-path="labcopy/index.html">강의 코드 실험실 (사본)<span class="snav-out">새 탭</span></a></li></ul></div></div></div></details><button type="button" class="snav-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button></div></nav><script>(function(){var n=document.getElementById('site-nav');if(!n)return;var b=getComputedStyle(document.body);n.style.marginLeft='-'+b.paddingLeft;n.style.marginRight='-'+b.paddingRight;n.style.marginTop='-'+b.paddingTop;})();</script>
+<header class="dk-top"><div class="wrap"><p class="dk-eyebrow">교안 슬라이드 · 학습자 공부용 사본</p><h1>팀프로젝트 11일차: 통합과 데모</h1><p class="dk-lede">교안 파일 팀프로젝트 11일차 통합과 데모.pdf의 15쪽을 글과 표와 벡터 그림으로 다시 그렸습니다. 쪽을 찍은 그림은 없습니다. 학습자가 자기 공부를 위해 만든 사본입니다. 강사나 수업이 배포한 공식 페이지가 아닙니다.</p><dl class="dk-facts"><dt>파일</dt><dd><code>팀프로젝트 11일차 통합과 데모.pdf</code></dd><dt>쪽 수</dt><dd>15쪽</dd><dt>파일 저장</dt><dd>2026-12-28</dd><dt>수업</dt><dd>수업 기록 없음</dd><dt>고쳐 읽을 쪽</dt><dd><a href="#p6">6쪽</a>, <a href="#p12">12쪽</a></dd><dt>세 도구</dt><dd>15쪽 가운데 pdftotext는 15쪽, Ghostscript는 15쪽에서 PDFium과 같은 글자를 찾았습니다.</dd><dt>다시 그린 그림</dt><dd>3쪽에 3개</dd></dl><p class="dk-note">모듈을 하나씩 연결합니다. 로봇 B의 상태 전이 시각을 읽고 데모를 다시 돌리려면 무엇을 남길지 정합니다.</p><p class="dk-back"><a href="../../index.html#deck-team11">수업 색인에서 이 교안 보기</a></p><p class="dk-back">자습: <a href="../../team/index.html#day11" data-site-key="team" data-site-path="team/index.html#day11">11일차 통합과 데모<span class="snav-out">새 탭</span></a></p></div></header>
+<div class="dk-bar" id="dk-bar"><div class="wrap dk-bar-in"><form class="dk-go" id="dk-go"><label for="dk-n">쪽으로 가기</label><input id="dk-n" type="number" min="1" max="15" inputmode="numeric" placeholder="1"><button type="submit">가기</button></form><div class="dk-find"><label class="sr" for="dk-q">이 교안에서 찾기</label><input id="dk-q" type="search" placeholder="이 교안에서 찾기" autocomplete="off" spellcheck="false"><span class="dk-count" id="dk-count" aria-live="polite"></span></div></div><div class="wrap"><ol class="dk-hits" id="dk-hits" hidden></ol></div></div>
+<main class="wrap"><section class="dk-index" aria-labelledby="dk-index-h"><h2 id="dk-index-h">부분별로 가기</h2><ol class="dk-jumps"><li><a class="j-a" href="#p4">오늘 할 일과 이유</a><span class="j-r">4~5쪽</span></li><li><a class="j-a" href="#p6">통합 순서와 모듈 사이의 약속</a><span class="j-r">6~7쪽</span></li><li><a class="j-a" href="#p8">로봇 B의 데모와 로그</a><span class="j-r">8쪽</span></li><li><a class="j-a" href="#p9">통합 기록 예시문</a><span class="j-r">9~11쪽</span></li><li><a class="j-a" href="#p12">데모를 남기는 법</a><span class="j-r">12~14쪽</span></li><li><a class="j-a" href="#p15">정리</a><span class="j-r">15쪽</span></li></ol></section><p class="dk-plain">글은 PDF의 글자 층에서 옮겼고, 그림은 교안에 그려진 선과 면을 찾아 SVG로 다시 그렸습니다. 그래프의 선도 원래 자리 그대로입니다. 배치와 글꼴은 교안과 조금 다를 수 있습니다.</p>
+<details class="py-practice" id="python-practice"><summary>Python 실습 · 자유 연습장</summary>
+<p>교안을 보며 여기에 직접 코드를 작성합니다. 시작 예제는 0.1과 0.2의 합입니다. round()를 써서 소수 첫째 자리까지 출력해 보세요.</p>
+<p>먼저 Python 실행을 누릅니다. 코드 편집으로 값을 바꾼 뒤 수정본 실행을 누릅니다. Pyodide가 브라우저에서 계산합니다. 직접 확인한 코드만 실행하세요.</p>
+<pre data-lang="python"><code>print(0.1 + 0.2)</code></pre>
+<p>처음 실행한 결과와 비교하세요.</p><pre class="out">0.30000000000000004</pre>
+</details>
+<ol class="dk-slides">
+<li class="dk-slide" id="p1"><div class="dk-head"><a class="dk-no" href="#p1">1쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p2">다음 쪽</a></span></div><div class="rd"><p class="k">로보틱스 SW 운영 · 팀프로젝트 3주차</p><p class="t1 k">11일차</p><p class="t1">통합과</p><p class="t1">데모</p><p><i class="g">스테이지 04 Development · 모듈 연결 · 통합 시험 · 한 판 돌리기</i></p><p class="src">진행 스테이지 → 오늘 할 일과 이유 → 산출물 예시문(로봇 A·B·C) → 정리 · 제출은 다음 날</p></div></li>
+<li class="dk-slide" id="p2"><div class="dk-head"><a class="dk-no" href="#p2">2쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p1">이전 쪽</a><a href="#p3">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 팀프로젝트 진행 스테이지</span></h3><p class="lede">우리 팀프로젝트는 실무와 같은 <b>8개 스테이지</b>를 차례로 거친다. 오늘은 <b>04 Development</b>: 따로 만든 모듈을 이어 한 판을 끝까지 돌린다.</p><p><b class="y">노란 칸 = 오늘 스테이지</b><i class="y">: 04 Development</i></p><figure><svg viewBox="0 0 3371 725" style="--w:843" role="img" aria-label="그림: 11일차 팀프로젝트 진행 스테이지"><g transform="translate(.5 .5)"><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="6" y="6" width="759" height="259"/><rect x="872" y="6" width="759" height="259"/><rect x="1738" y="6" width="759" height="259"/><rect x="6" y="458" width="759" height="259"/><rect x="872" y="458" width="759" height="259"/><rect x="1738" y="458" width="759" height="259"/><rect x="2604" y="458" width="759" height="259"/></g><g fill="#b07800" stroke="#b07800"><rect x="2604" y="6" width="759" height="259"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="10" y="10" width="751" height="251"/><rect x="876" y="10" width="751" height="251"/><rect x="1742" y="10" width="751" height="251"/><rect x="10" y="462" width="751" height="251"/><rect x="876" y="462" width="751" height="251"/><rect x="1742" y="462" width="751" height="251"/><rect x="2608" y="462" width="751" height="251"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="2608" y="10" width="751" height="251"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="10" y="10" width="751" height="251"/><rect x="876" y="10" width="751" height="251"/><rect x="1742" y="10" width="751" height="251"/><rect x="10" y="462" width="751" height="251"/><rect x="876" y="462" width="751" height="251"/><rect x="1742" y="462" width="751" height="251"/><rect x="2608" y="462" width="751" height="251"/></g><g fill="#fff5c7" stroke="#fff5c7"><rect x="2608" y="10" width="751" height="251"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M2981 266l0 153-1 1-17 0 18 35 0 2 5 0 0-2 18-35-17 0-1-1 0-153z"/><path d="M866 135l-40-20 0 17-1 1-59 0 0 5 59 0 1 1 0 17 35-18 2 0z"/><path d="M1732 135l-40-20 0 17-1 1-59 0 0 5 59 0 1 1 0 17 35-18 2 0z"/><path d="M2598 135l-40-20 0 17-1 1-59 0 0 5 59 0 1 1 0 17 35-18 2 0z"/><path d="M771 587l3 3 2 0 35 18 0-17 1-1 59 0 0-5-59 0-1-1 0-17z"/><path d="M1637 587l3 3 2 0 35 18 0-17 1-1 59 0 0-5-59 0-1-1 0-17z"/><path d="M2503 587l3 3 2 0 35 18 0-17 1-1 59 0 0-5-59 0-1-1 0-17z"/></g></g><g class="tx"><text x="227" y="122" font-size="52" textLength="316" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">01 Discovery</text><text x="1043" y="122" font-size="52" textLength="417" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">02 Requirements</text><text x="1997" y="122" font-size="52" textLength="239" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">03 Design</text><text x="2783" y="122" font-size="52" textLength="401" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#b07800">04 Development</text><text x="222" y="186" font-size="48" textLength="323" lengthAdjust="spacingAndGlyphs">무엇을 왜 만드나</text><text x="1115" y="186" font-size="48" textLength="268" lengthAdjust="spacingAndGlyphs">요구를 숫자로</text><text x="1937" y="186" font-size="48" textLength="354" lengthAdjust="spacingAndGlyphs">구조와 인터페이스</text><text x="2825" y="186" font-size="48" textLength="309" lengthAdjust="spacingAndGlyphs">실제로 움직이게</text><text x="225" y="574" font-size="52" textLength="319" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">08 Operation</text><text x="1066" y="574" font-size="52" textLength="371" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">07 Deployment</text><text x="2023" y="577" font-size="52" textLength="188" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">06 Pilot</text><text x="2803" y="577" font-size="52" textLength="357" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">05 Verification</text><text x="227" y="638" font-size="48" textLength="308" lengthAdjust="spacingAndGlyphs">운영하고 고치기</text><text x="1115" y="638" font-size="48" textLength="265" lengthAdjust="spacingAndGlyphs">남에게 넘기기</text><text x="1910" y="638" font-size="48" textLength="409" lengthAdjust="spacingAndGlyphs">사용자 문제를 풀었나</text><text x="2847" y="638" font-size="48" textLength="269" lengthAdjust="spacingAndGlyphs">요구대로 됐나</text></g></svg></figure><p><i class="g">읽는 순서: 위 줄 왼쪽 → 오른쪽, 아래 줄 오른쪽 → 왼쪽. 실무에서는 스테이지가 겹치거나 앞 스테이지로 되돌아가기도 한다</i></p><p class="src">11일차 · 진행 스테이지 · 실무 가이드: 신규 로보틱스 프로젝트 실무 프로세스 가이드 1장</p></div></li>
+<li class="dk-slide" id="p3"><div class="dk-head"><a class="dk-no" href="#p3">3쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p2">이전 쪽</a><a href="#p4">다음 쪽</a></span></div><div class="rd"><div class="cols" style="--c:22fr 78fr"><div><p class="k">11일차</p><p class="no">11</p></div><div><p class="t2">통합과 데모</p><p class="k">스테이지 04 Development · 산출물 run.py, 데모 영상과 로그, 통합 기록</p><div class="card w"><p><b class="t">학습 목표</b></p><p class="li">1. <b>•</b> 모듈을 하나씩 이어 붙이는 순서를 정한다</p><p class="li">2. <b>•</b> 이을 때 어긋나는 곳(단위·좌표·기준)을 찾는다</p><p class="li">3. <b>•</b> 한 판을 끝까지 돌리고 영상과 로그로 남긴다</p><p class="li">4. <b>•</b> 시뮬레이션에서 단순화한 것을 기록한다</p></div></div></div></div></li>
+<li class="dk-slide" id="p4"><div class="dk-head"><a class="dk-no" href="#p4">4쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p3">이전 쪽</a><a href="#p5">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 오늘 할 일과 이유</span></h3><p class="lede">모듈마다 테스트를 통과해도 <b>이으면 어긋난다</b>. 원인을 좁히려면 하나씩 붙이며 매번 돌려야 한다.</p><div class="tb"><table><colgroup><col style="width:24%"><col style="width:50%"><col style="width:26%"></colgroup><thead class="s"><tr><th>오늘 할 일</th><th>왜 하는지</th><th>만들어지는 것</th></tr></thead><tbody><tr><th scope="row"><i class="t">잇는 순서 정하기</i></th><td>센서 쪽부터 하나씩 붙이면 문제가 생긴 곳을 바로 안다</td><td>integration.md 순서 표</td></tr><tr><th scope="row"><i class="t">단계마다 통합 시험 (I)</i></th><td>붙일 때마다 돌려야 어느 연결에서 깨졌는지 안다</td><td>integration.md 결과 칸</td></tr><tr><th scope="row"><i class="t">한 판 돌리기 (시드 고정)</i></th><td>같은 시드면 같은 결과가 나와야 다시 볼 수 있다</td><td>데모 영상, 로그 csv</td></tr><tr><th scope="row"><i class="t">통합에서 찾은 문제 기록</i></th><td>원인과 조치가 남아야 12일차 결함 분석에 쓴다</td><td>integration.md 문제 표</td></tr><tr><th scope="row"><i class="t">단순화 적기</i></th><td>시뮬레이션이 실제와 다른 점을 알고 써야 한다</td><td>integration.md 단순화</td></tr></tbody></table></div><div class="card t"><p><b class="t">제출은 다음 날</b> src/run.py, 데모 영상, logs/*.csv, docs/integration.md</p></div><p class="src">11일차 · 오늘 할 일</p></div></li>
+<li class="dk-slide" id="p5"><div class="dk-head"><a class="dk-no" href="#p5">5쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p4">이전 쪽</a><a href="#p6">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 직접 할 것과 에이전트에게 맡길 것</span></h3><p class="lede"><b>잇는 순서와 판단</b>은 팀, <b>연결 코드</b>는 에이전트. 결과를 볼 때는 그림과 로그를 직접 본다.</p><div class="tb"><table><colgroup><col style="width:12%"><col style="width:48%"><col style="width:40%"></colgroup><thead class="s"><tr><th>구분</th><th>일</th><th>검토 방법</th></tr></thead><tbody><tr><th scope="row"><i class="t">직접</i></th><td>잇는 순서, 단계별 통합 시험, 데모 판정</td><td>결과를 숫자(시간, 개수, 충돌 수)로 적었는가</td></tr><tr><th scope="row"><i class="t">직접</i></th><td>문제 원인 찾기 (로그와 영상 보기)</td><td>원인이 설계서의 어느 줄과 어긋났는지 적었는가</td></tr><tr><th scope="row"><i class="t">에이전트</i></th><td>run.py 메인 반복문, 로그 남기기, 영상 녹화</td><td>같은 시드로 두 번 돌려 결과가 같은가</td></tr><tr><th scope="row"><i class="t">에이전트</i></th><td>경로·상태 타임라인 그림</td><td>그림의 상태 순서가 로그와 같은가</td></tr><tr><th scope="row"><i class="t">하지 않음</i></th><td>실물 연결 시험(HIL), 자동 통합 서버</td><td>강의로만</td></tr></tbody></table></div><p class="src">11일차 · 작성 가이드</p></div></li>
+<li class="dk-slide" id="p6"><div class="dk-head"><a class="dk-no" href="#p6">6쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p5">이전 쪽</a><a href="#p7">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 하나씩 붙이며 통합하기</span></h3><p class="lede">센서 쪽부터 하나씩 붙이고 <b>붙일 때마다 돌린다</b>. 깨지면 방금 붙인 연결을 본다.</p><figure><svg viewBox="0 0 3373 213" style="--w:843" role="img" aria-label="그림: 11일차 하나씩 붙이며 통합하기"><g transform="translate(.5 .5)"><g fill="#c9d4d2" stroke="#c9d4d2"><rect x="6" y="6" width="599" height="199"/><rect x="718" y="6" width="599" height="199"/><rect x="1430" y="6" width="599" height="199"/><rect x="2142" y="6" width="599" height="199"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="10" y="10" width="591" height="191"/><rect x="722" y="10" width="591" height="191"/><rect x="1434" y="10" width="591" height="191"/><rect x="2146" y="10" width="591" height="191"/><rect x="10" y="10" width="591" height="191"/><rect x="722" y="10" width="591" height="191"/><rect x="1434" y="10" width="591" height="191"/><rect x="2146" y="10" width="591" height="191"/></g><g fill="#1c2629" stroke="#1c2629"><rect x="2806" y="6" width="559" height="199"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M717 103l-2 0-35-18 0 17-1 1-73 0 0 5 73 0 1 1 0 17 35-18 2 0z"/><path d="M1429 103l-2 0-35-18 0 17-1 1-73 0 0 5 73 0 1 1 0 17 35-18 2 0z"/><path d="M2141 103l-2 0-35-18 0 17-1 1-73 0 0 5 73 0 1 1 0 17 35-18 2 0z"/><path d="M2742 103l0 5 25 0 1 1 0 17 35-18 2 0 0-5-2 0-35-18 0 17-1 1z"/></g></g><g class="tx"><text x="153" y="90" font-size="52" textLength="301" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">① 장면 + 센서</text><text x="917" y="90" font-size="52" textLength="200" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">② + 이동</text><text x="1577" y="90" font-size="52" textLength="302" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">③ + 상태 기계</text><text x="2272" y="90" font-size="52" textLength="336" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#0e6b70">④ + 안전 · 기록</text><text x="3040" y="90" font-size="52" textLength="91" lengthAdjust="spacingAndGlyphs" font-weight="600" fill="#ffffff">데모</text><text x="191" y="154" font-size="48" textLength="226" lengthAdjust="spacingAndGlyphs">값이 나오나</text><text x="903" y="154" font-size="48" textLength="226" lengthAdjust="spacingAndGlyphs">목표에 가나</text><text x="1606" y="154" font-size="48" textLength="246" lengthAdjust="spacingAndGlyphs">I-01 한 동작</text><text x="2393" y="154" font-size="48" textLength="97" lengthAdjust="spacingAndGlyphs">한 판</text><text x="2980" y="154" font-size="48" textLength="209" lengthAdjust="spacingAndGlyphs" fill="#ffffff">영상 · 로그</text></g></svg></figure><div class="card y bd"><p><b class="y">매 단계에서 돌린다 → 깨지면 방금 붙인 연결이 원인</b></p><p>한꺼번에 다 붙이면 어디서 깨졌는지 모른다</p></div><p><i class="g">통합 순서 · 칸 = 이번에 붙인 것과 확인할 것 · 노란 칸 = 원칙</i></p><dl><dt>통합</dt><dd>따로 만든 모듈을 이어 하나의 시스템으로 동작하게 하는 것</dd></dl><p class="src">11일차 · 04 Development</p></div><p class="dk-err"><b>고쳐 읽기</b>새 연결부터 확인합니다. 이전 모듈에 숨어 있던 문제나 시험 도구의 오류도 함께 살핍니다. <a href="../../team/index.html#day11" data-site-key="team" data-site-path="team/index.html#day11">팀프로젝트에서 보기</a></p></li>
+<li class="dk-slide" id="p7"><div class="dk-head"><a class="dk-no" href="#p7">7쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p6">이전 쪽</a><a href="#p8">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 따로 맞아도 이으면 어긋나는 이유</span></h3><p class="lede">모듈마다 테스트는 통과했다. 어긋나는 곳은 대부분 <b>모듈 사이의 약속</b>(단위, 좌표, 기준, 시점)이다.</p><div class="tb"><table><colgroup><col style="width:14%"><col style="width:50%"><col style="width:36%"></colgroup><thead class="s"><tr><th>어긋남</th><th>예 (통합 기록)</th><th>막는 방법</th></tr></thead><tbody><tr><th scope="row"><i class="t">단위</i></th><td>C: 몸 방향을 한쪽은 도, 한쪽은 rad</td><td>software.md 에 단위를 칸마다</td></tr><tr><th scope="row"><i class="t">좌표</i></th><td>A: 카메라 위치를 장면과 다르게 써서 2 cm 어긋남</td><td>숫자는 장면·모델 파일에서 읽는다</td></tr><tr><th scope="row"><i class="t">기준</i></th><td>A: 도착을 한쪽은 관절 오차, 한쪽은 손끝 오차로 봄</td><td>도착·성공의 기준을 설계서 한 곳에</td></tr><tr><th scope="row"><i class="t">시험 도구</i></th><td>B: 충돌 검사가 로봇 자기 몸을 장애물로 셈 → 충돌 50</td><td>처음 결과가 이상하면 도구부터 의심</td></tr><tr><th scope="row"><i class="t">뜻</i></th><td>B: '앞'을 각도로 봐서 몸 옆 물체를 놓침</td><td>요구사항 문장('앞 0.3 m')을 몸 기준으로 풀어 쓴다</td></tr></tbody></table></div><p class="src">11일차 · 통합 문제</p></div></li>
+<li class="dk-slide" id="p8"><div class="dk-head"><a class="dk-no" href="#p8">8쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p7">이전 쪽</a><a href="#p9">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 통합 데모 한 판 · 로봇 B</span></h3><p class="lede">모듈을 다 이어 한 판을 돌린 결과다. <b>경로 그림 + 상태 타임라인 + 로그</b>를 함께 낸다.</p><div class="cols" style="--c:62fr 38fr"><div><figure><svg viewBox="0 0 1891 1117" style="--w:473" role="img" aria-label="그림: 11일차 통합 데모 한 판 · 로봇 B"><g transform="translate(.5 .5)"><g fill="#ffffff" stroke="#ffffff"><path d="M317 47l0 659 1261 0 0-233-4 4-107 0-1-1 0-338-67 0-1-1-2 1 0 338-1 1-138 0-1-1 0-86 1-2-3-4-1 4-2-2-1-4-1 1-8 0-1-1 1-3 12 1-2-2 0-12 1-1 2 2 0 2 3-4-1-2 0-225-67 0-1-1-2 1 0 338-1 1-138 0-1-1 0-421 1-1 138 0 1 2 3-1 64 0 3 1 1-2 139 0 1 2 2-1 64 0 3 1 1-2 106 0 5 4 0-12-1260 0z"/><path d="M13 828l0 6 35 0 1 2 2-2 207 0 1 2 2-2 62 0 2 2 0 2 0-2 2-2 102 0 1 4 3-4 146 0 2 2 0 2 0-2 2-2 103 0 2 3 1-3 101 0 1 1 2-1 103 0 2 2 0 192-1 1-208 0-1-1-1 1-104 0-2-2-1 2-147 0-2-3-2 3-102 0-2-2-1 2-63 0-1-1-2 1-207 0-2-2-1 2-35 0 0 9 1868 0 0-210z"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><path d="M625 55l0 20 1 3 4 1 3 4 0 9-1 2-5 4-4-3 3 3-1 2 0 376 138 0-1-4 0-413 1-4z"/><path d="M415 55l0 20 1 1-3 1 0 1 2 0 2 4 4-1 1-4 2 1 0 11-1 1-7 0 2 2 1 4 10 0 2 2-1 1-14 0-1 3 0 374 138 0-1-1 0-375 1-1 0-6-1-1 0-34 1-2-1-1z"/><rect x="837" y="55" width="136" height="421"/><path d="M1047 55l0 421 138 0-1-4 0-330 2-6-64 0-3-3-1-4 0-66 2-4 4-2 61 0 0-2z"/><path d="M1259 136l-1 1 0 228-3 4-1 4 0 10 4 5 0 88 137 0 0-338 1-2z"/><path d="M1467 55l1 2 96 0 3 6 0 67-3 5-2 1-93 0-1 1 0 337-1 2 106 0 1-1 0-419-1-1z"/></g><g fill="#7a4fa0" stroke="#7a4fa0"><rect x="102" y="835" width="156" height="193"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="433" y="835" width="147" height="193"/></g><g fill="#b07800" stroke="#b07800"><rect x="582" y="835" width="105" height="193"/><rect x="793" y="835" width="104" height="193"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="689" y="835" width="103" height="193"/></g><g fill="#b07800" stroke="#b07800"><rect x="326" y="835" width="103" height="193"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="899" y="835" width="103" height="193"/></g><g fill="#b07800" stroke="#b07800"><rect x="1004" y="835" width="103" height="193"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1111 835l0 193 101 0 0-148-60 0-6-6 0-32 4-5-2-2z"/></g><g fill="#b07800" stroke="#b07800"><rect x="1215" y="879" width="102" height="149"/></g><g fill="#888888" stroke="#888888"><rect x="326" y="686" width="1243" height="11"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="261" y="835" width="63" height="193"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><path d="M1255 58l0 1 3 1 0 4-2 1 0 2 1-1 2 1 0 12-2 1-3-3 5 6 0 3-4 3 3 1 0 11-4 4 1 14 3 3 0 11-3 1 0 1 141 0 1 2 1-1-1-1 0-12-1-1-9 0-2-2 2-2 5 1 2-1-1-3-2 0-4-4 0-4 4-4 3-1 3 1 0-44 1-1z"/></g><g fill="#c0392b" stroke="#c0392b"><rect x="51" y="835" width="51" height="193"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><path d="M1465 58l2 2 0 58 4 1-1 5-1 1-3-1 2-2-2 2 1 9-2 2 97 0 3-2 1-3 0-67-2-5z"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="11" y="835" width="37" height="193"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M1399 58l-1 1 0 44 2 0 3 3 1 3-2 4-5 3 0 2 1 1 1-1 5 0 1 3-1 1-7 0 1 1 0 12 66 0 2-2-1-9 3-3-2-3 0-58-2-2z"/><path d="M1186 60l0 73 2 2 66 0 1-2 2 0 0-11-3-3 0-8-1 1 0 5-1 1-2-1 0-14 2-2 1 1 0 5 1 1-1-3 4-4 0-11-10-1-3-3 0-4 2-2 3-1 5 0 1 1-1-2-3-1 0-2 3-1-1-2-9 8-3-1 8-8-1-2-5 1-1-2 2-2 7 1 2 3 2 0 1-1-1-4 2-1 0-4-2 0-1-2-65 0z"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><path d="M1121 59l0 73 1 2 2 1 63 0-2-2 0-73 3-2-64 0z"/></g><g fill="#b07800" stroke="#b07800"><path d="M377 580l0 3 3-1 75 0 1 1-1 1 3 4-1 1 1 3 2 2-1 3 2 2 0 4 5 6 8 2 19-1 4 2 4 0 4-2 38 0 1 1 2-1 4 1 1-1 7 0 4-2 2 1 11 0 16-4 4-4 5 0 10-8 11-12 49 0 4 2 98-1 4 2 9-2 28 0 4 2 1-1 4 1 4-2 156 0 4 2 2-1 3 1 4-2 29 0 5 2 8-2 155 0 4 2 5 0 5-2 28 0 5 2 8-2 156 0 5 2 8-2 22 1-1-4-1 1-23 0-2-2-5 2-162 0-2-2-4 2-35 0-2-2-4-1-2 3-161 0-2-2-5 2-35 0-1-1-2 1-2-1-2 1-162 0-1-1-2 1-2-1-2 1-34 0-1-2-3 2-1-3-3 3-3 0-1-2-97 0-1 1-21 0-1-2-20 0-2 2-5-4 0-7-2-2-2 0-1 2-4-1-1 2-3 1-3-2-1 2-2 0-2 2-3 0-1 2-2-1-2 2 1 3 8 2 10 0 1 3-8 6-2 3-1-1-4 4-4 1-1 2-5 1-1 2-4 0-6 3-10 0-1 2-20-1-3 2-3-1-1 1-19 0-1 1-11 0-1-1-25 1-8-2-3 1-1-2-2 0-3-3-2-4-3-14-3-5-1 1z"/></g><g fill="#efe3cb" stroke="#efe3cb"><rect x="1214" y="838" width="105" height="40"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="14" y="826" width="1866" height="1"/></g><g fill="#cee1e2" stroke="#cee1e2"><rect x="1148" y="838" width="65" height="40"/></g><g fill="#242424" stroke="#242424"><rect x="319" y="44" width="1257" height="1"/></g><g fill="#dbdedd" stroke="#dbdedd"><path d="M1321 837l3 1 544 0 3 3 0 34-4 3-544 0 1 1 545 0 3-2 0-38-2-2z"/></g><g fill="#242424" stroke="#242424"><path d="M534 1039l1 1 255 0 1 1 0 6 1 0 0-6 1-1 256 0 1 1 0 6 1 0 0-6 1-1 256 0-1-1z"/><path d="M1580 49l-1 0 0 657-2 2 3-1z"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><rect x="1576" y="57" width="2" height="417"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><path d="M329.5 699h1236"/></g><g fill="#242424" stroke="#242424"><path d="M1883 1037l-2 2-567 0 1 1 255 0 1 1 0 6 1 0 0-6 1-1 256 0 2 7 0-6 1-1 51 0z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M593 563l-9 0-1 2-4 0-7 7 0 3-2 3 0 6 5 10 4 3 5 1 3 2 2-2 5-1 1-2 4-1 4-4 1 1 2-3 0-4 2-1 0-2-10-1-4-2-1-3 3-3 2 1 1-2 3 0 1-2-5-4-4 0z"/><path d="M1426 563l-1 2-4 0-2 3-3 1-3 5 0 4 24 0 2 2 0 3-1 1-25 0 0 4 3 5 6 5 3 0 1 2 9 0 1-2 2 0 6-4 4-7 1-5-1-5 1-1-5-8-4-3-4 0-1-2z"/></g><g fill="#8a6d3b" stroke="#8a6d3b"><path d="M484 533l0 32 3-1 9 0 4 2 2-1 0-2-9-9 2-3 10 9 4-1 2 6 3 0 1-2-3-4 4-4-2-6 0-16z"/><path d="M1200 387l0 30 3-1 18 0 5 2 0-3-9-9 2-3 11 10 3 0 2-2-3-2-1-5 0-14 1-3z"/></g><g fill="#050505" stroke="#050505"><path d="M316 44l0 9-3 3 3 1 0 102-3 1 3 2 0 102-1 1-6 0 0 1 5 0 2 2 0 101-7 2 5 0 2 2 0 101-2 2-5 0 5 0 2 2 0 101-2 2 2 2 0 101-3 3 3 1 0 20 2 0-2-2 0-659 3-2z"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="1155" y="851" width="45" height="14"/></g><g fill="#b07800" stroke="#b07800"><rect x="1332" y="851" width="45" height="14"/></g><g fill="#7a4fa0" stroke="#7a4fa0"><rect x="1730" y="851" width="45" height="14"/></g><g fill="#c0392b" stroke="#c0392b"><rect x="1553" y="851" width="45" height="14"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1427 558l-1 2-3-1-7 4-6 7-3 8 2-1 3 1 1-6 8-8 4 0 1-2 9 0 1 2 4 0 4 3 6 9-1 1 1 5-3 9-3 4-4 3-4 1-1 2-9 0-1-2-3 0-7-6-3-5 0-4-4 1 0 2 4 7 0 2 3 3 8 4 4 0 1 2 5 0 1-2 8-1 9-10 1-5 2-1-1-3 1-7-9-13-8-4-2 1-1-2z"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><rect x="1108" y="837" width="2" height="190"/></g><g fill="#cee1e2" stroke="#cee1e2"><rect x="430" y="837" width="2" height="190"/></g><g fill="#242424" stroke="#242424"><path d="M11 1029l0 18 2-7 255 0 0-1-255 0-1-1 0-9z"/><rect x="275" y="1039" width="252" height="1"/></g><g fill="#dbdedd" stroke="#dbdedd"><path d="M1399 136l0 1 67 0 1 1 0 336 0-337 1-1z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M781 584l3 8 7 6 4 1 8 0 4-1 2-2 1 1 7-10-1-3z"/><path d="M992 584l0 4 3 3 0 2 5 4 5 2 9 0 5-2 4-3 4-7 0-3z"/><path d="M1203 584l0 4 2 2 0 2 7 6 4 1 8 0 7-3 4-4 3-6 0-2z"/><path d="M992 574l0 4 34 0 1 1 1-1-6-11-3-2-4 0-1-2-9 0-1 2-4 0-5 4 0 3z"/><path d="M1203 574l0 4 35 0-4-9-3-3-5-1-1-2-10 0-1 2-5 1-4 4 0 3z"/><path d="M781 576l1 2 34 0 0-4-2-4-4-4-5-1-1-2-10 0-1 2-5 1-4 4-1 5z"/></g><g fill="#242424" stroke="#242424"><rect x="1574" y="57" width="1" height="419"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><rect x="1257" y="55" width="138" height="2"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><path d="M763 58.5v414"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1882" y="831" width="1" height="205"/><rect x="802" y="707" width="205" height="1"/><rect x="382" y="707" width="203" height="1"/><rect x="592" y="707" width="204" height="1"/><rect x="1014" y="707" width="204" height="1"/><rect x="1224" y="707" width="204" height="1"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><rect x="259" y="836" width="1" height="191"/></g><g fill="#cee1e2" stroke="#cee1e2"><rect x="1003" y="837" width="1" height="190"/><rect x="49" y="837" width="1" height="189"/></g><g fill="#8bb7ba" stroke="#8bb7ba"><rect x="687" y="838" width="1" height="190"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><path d="M553 99.5v376"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M596 559l-1 1-2 0-1-2-7 0-1 2-3-1-7 4-5 5 0 2-2 2-1 4 1 14 2 2 0 3 9 6 2 0 2-2-8-5-5-10 0-6 2-3 0-3 2-1 3-5 3-2 4 0 1-2 9 0 1 2 4 0 6 5 2 0 1-2-4-4z"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><path d="M1185 141.5v331"/></g><g fill="#b07800" stroke="#b07800"><rect x="1125" y="75" width="52" height="5"/></g><g fill="#bb974c" stroke="#bb974c"><rect x="1215" y="835" width="102" height="2"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><rect x="1318" y="879" width="1" height="148"/></g><g fill="#cee1e2" stroke="#cee1e2"><rect x="1213" y="883" width="1" height="143"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1435" y="707" width="141" height="1"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M777 574l1 5 1 0 1-3 2-1 1-5 5-5 5-1 1-2 10 0 1 2 5 1 5 5 4 9 2-1 0-4-3-6-6-6-1 1-1-2-4-2-2 1-1-2-8 0-1 2-2-1-5 2-8 8z"/><path d="M1198 574l0 3 2 0 1-3 3-1 0-3 5-5 5-1 1-2 10 0 1 2 5 1 4 4 4 8-2 2 4-2 2 1-1-5-7-10-8-4-3 1-1-2-7 0-1 2-2-1-5 2-8 8z"/><path d="M987 578l1 1 2-1 0-3 4-3 0-3 6-5 4 0 1-2 9 0 1 2 4 0 4 3 6 11 3-2 0-2-2-2-1-4-8-7-4-2-3 1-1-2-7 0-1 2-3-1-9 6-1 3-3 2z"/><path d="M776 585l2 2-1 1 1 3 6 8 3 1 1 2 8 2 6 0 8-2 1-2 3-1 3-3 1-3 2-1 1-8-3 0-1 5-7 9-1-1-2 2-3 0-1 2-8 0-1-2-3 0-8-7-3-8z"/><path d="M988 589l2 2-1 2 6 6 7 4 4 0 1 2 5 0 1-2 5 0 3-1 2-3 2 0 4-5 1-4 2-1-1-2 2-3-1 1-4-1 0 3-4 7-5 4-4 1-1 2-9 0-1-2-7-3-6-8-1-4-2 0z"/></g><g fill="#242424" stroke="#242424"><path d="M541 10l-1 5 1 1 0 7-1 1 1 6 5 1 5-1 3-3 0-5-3-3 2-2 0-4-4-3z"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1243 584l-4 1-3 7-5 5-6 2-1 2-8 0-1-2-3 0-8-7 0-2-3-2-1-3-2 0 0 3 2 5 7 7 6 3 10 1 5-1 5-3 6-6z"/></g><g fill="#242424" stroke="#242424"><path d="M459 77l-4 1-11-1 0 2 4-1 2 2-2 2-4 1-2 5 8 0 1 1-1 2-5 0 1 2-2 2 1 5 1 0 0-4 4-1 1-2 7 2 0-4-5 0-1-2 3-2 1 1 5 0-2-5-2 0-4-3 2-2 3 1z"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><path d="M1258 136l-3 1 2 1 0 225 0-226z"/></g><g fill="#c0392b" stroke="#c0392b"><path d="M1219 404l-1 2 9 9 0 3-9 10 2 1 9-9 3 0 10 9 1-2-8-7-1-5 9-9-2-2-6 6 1 1-3 3-3 0z"/></g><g fill="#242424" stroke="#242424"><path d="M709 10l-5 5 0 11 3 4 5 0 4-7 0-6-2-5z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M564 20l0 2 3 0 4 5 1-1 7 0 3-4 4 0 0-2-4-1 1-3-3 0-2-2 5-2-1-1-11 0 1 3-3 5z"/></g><g fill="#c0392b" stroke="#c0392b"><path d="M495 552l-1 2 9 9 0 2-9 11 2 1 9-9 3 0 9 9 2-2-7-7 1-2-3-1-1-5-4 1z"/></g><g fill="#cee1e2" stroke="#cee1e2"><rect x="325" y="839" width="1" height="188"/><rect x="581" y="839" width="1" height="188"/></g><g fill="#548f92" stroke="#548f92"><rect x="1149" y="835" width="63" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M11 838.5v187"/><path d="M1394 103l-3 1-3 3 0 4 3 3 3 1 1 3-2 3 4 0 1-1-2-2 0-2 5-3 2-4-3-5z"/><path d="M1648 848l0 5 1 1-1 3 9 0 1-4 4 1 1 4-2 2-10 0 0 2 3-2 6 0 2 2 0 4-2 1 3 1 0-22-2 6-3 0-1-4-2-1z"/><path d="M1435 791l-2 1 1 2-1 3-5 0-1-5-3 4-4 0-2-2 0-2-1 1 0 11 10 0 0-4 2-2 2 0 3 3-1 5 2 2z"/><path d="M578 514l-1 1 1 2-2 2-2-1-2 3-5-4 1-1-2-2 0 5 1 1-3 3 6-1 2 2-1 2-5 0 0 1 10 0 1 1-1 1-10 0 0 6 2-1-1-2 2-2 2 1 8-1-1-4-5-1 2-3 1 1 5 0-3-3 1-1z"/><path d="M625 79l-3 4 0 10 5 4 5-5 0-9-2-3z"/><path d="M1100 793l-3 4 0 8 4 4 2 0 5-5 0-6-3-5z"/><path d="M592 79l-3 3-1 9 3 5 4 0 3-3 0-11-3-3z"/><path d="M496 77l-3 3-4 0-2-2-6 0-2 2 0 5 5 3 2 0 2-2 5 0 3 3z"/></g><g fill="#be902e" stroke="#be902e"><path d="M1032 577l2 2 161 0-161 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1482 103l-4 3 0 5-1 1 1 1 0 5 5 3 3-2 2-7-1-1 0-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M987 576l-2 3-159 0 159 0z"/><path d="M1243.5 579h163"/></g><g fill="#242424" stroke="#242424"><path d="M1310 367l-3 3-1 8 2 5 5 1 3-4 0-9-3-4z"/><path d="M595 514l-5 3-1 4 1 8 1 2 3 1 3-1 2-5 0-6-2-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M825.5 583h157"/><path d="M1246.5 583h157"/><path d="M825.5 585h157"/><path d="M1246.5 585h157"/><path d="M1036.5 583h156"/><path d="M1036.5 585h156"/></g><g fill="#242424" stroke="#242424"><path d="M1308 103l0 7-2 2 7 0 1 1-1 2-5 0 1 2 9 0 1 1-3 1 5 0-1-4-5-1 1-2 8 0-4-3 1-5-2-1 1 3-4 3-3 0-4-3 1-3z"/><path d="M944 9l-3-1-4 1-3 4 0 3 4 5 6 0 2-2 1-6z"/><path d="M590 9l0 2 5 1-4 3 0 4 2 2 7 0 2-2 0-4-3-3 5-2-1-1-5 0-1-2-2 2z"/><path d="M996 793l0 10 1 1 5 0 2 5-2 2-8 0 0 1 20 0 1-1-9 0-1-1 0-5 1-1 6 0 0-9-3 2 2 3-1 3-11 0-1-4 2-2-2-1 0-3z"/><path d="M939 794l0 5 2 2 10 0 3-3 0-3-3-3-6-1z"/><path d="M699 793l-3 3-1 7 1 3 3 3 2 0 3-3 1-4 2-1-4-7z"/><path d="M866 808l0 4 4 3 7 0 4-4-1-4-4-2-5 0z"/></g><g fill="#dbdedd" stroke="#dbdedd"><path d="M1396 55l0 2 71 0-4-1-64 0-2 1z"/></g><g fill="#242424" stroke="#242424"><path d="M1283 367l0 6-3 2 1 1 6-1 2 2-2 2-4 0 0 1 10 0 1 3 2 0 0-4-5 0-1-2 2-2 2 1 5-1-12 0-1-1 1-1 9 0 0-6-3 0 2 3-6 3-2 0-3-3 2-3z"/></g><g fill="#dbdedd" stroke="#dbdedd"><rect x="1119" y="61" width="1" height="69"/><rect x="1186" y="56" width="70" height="1"/><rect x="1187" y="136" width="68" height="1"/></g><g fill="#242424" stroke="#242424"><path d="M651 8l-1 1 0 11 6 0 2 2 0 4-2 2 0 2 5 0 1-2-3-1 0-5 2-2 6 0 0-11-3-1-1 2 3 1 0 6-2 2-11 0-1-1 1-10z"/><path d="M1187 27l1 4 7 2 8-3 0-3-7-3 0-2 2-2-5 0 1 4-3 1-1 2z"/><path d="M1213 7l0 8 5 0 2 2-2 2-8 0 0 1 3 1 5-2 1 1 5 0 2 2 0 2 2 1-2 1 0 2 3 0 0-7 3-1 0-1-9 0-1-1 1-4-8 0-1-4 3-2z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M963 20l0 2 18 0-6-5 4-1 0-2-11 0z"/></g><g fill="#242424" stroke="#242424"><ellipse cx="1130.5" cy="810.5" rx="7.5" ry="4.5"/><path d="M480 651l3 2 1 3-3 3 5 0 2 2-2 3 5 0-2-2 0-2 4-1 0-6 3-2z"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1001 622l0 11 10-3 1-2-1-6-3-1-6 0z"/></g><g fill="#242424" stroke="#242424"><path d="M964 798l-2 4 5 6-7 2 15 0 0-1-5 0-2-2 5-4 0-3-3-3z"/><path d="M782 793l0 9 1 1 8 0 1-4 3-1 0-1-3-1 0-3z"/><path d="M1320 14l-5 4-1 3 2 4 7 1 3-3 0-4-3-4z"/><path d="M494 791l-1 1 0 20 1 1 1-1 0-10 2-1 2 3 0 11 1-1 0-23-1 0 0 8-1 1-3-1 0-7z"/><ellipse cx="1255" cy="855.5" rx="5" ry="6.5"/></g><g fill="#c0392b" stroke="#c0392b"><path d="M1145 110l-1 1 4 4 0 3-4 4 2 1 3-3 4 0 4 3 1-1-3-4 0-4 3-4-3 0-2 3-4 0-2-3z"/></g><g fill="#242424" stroke="#242424"><rect x="727" y="793" width="10" height="10"/><path d="M540 791l-3 2-1 6 2 3 7 0 2-3 0-4-4-4z"/><path d="M1184 793l-3 1-6 10 0 2 6 0 2 2 0 4 1-4 2-2-2-3z"/><path d="M587 793l-3 4 1 4 3 2 6-1 2-3-1-5z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="319" y="707" width="56" height="1"/></g><g fill="#242424" stroke="#242424"><ellipse cx="1258" cy="798" rx="6" ry="5"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1245 82l0 4 2 2 5 1 4-1 2-2-1-5-3-1-5 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1021 10l-1 9 6 0 3 3 0 4-3 3-7-1 2 2 7 0 3-4 0-5-3-3-5 0-1-5 3-2 4 1 1-2z"/><path d="M910 8l0 2 4 1 0 8-4 1 0 1 6 0 2 2 0 4-2 1 1 2 5 0 0-2-2-1 1-7-5 0-1-1 0-8 4-1 0-2z"/><path d="M1067 10l-1 9 6 0 3 3 0 4-3 3-8-1 3 2 6 0 4-4 0-4-3-4-5 0-1-5 2-2 3 1 3-1-1-1z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M822 12l-3 5 0 6 1 4 4 1 2-4 0-7-1-3z"/><path d="M709 12l-2 2-1 9 1 3 2 2 2 0 2-3 0-9z"/><ellipse cx="1087.5" cy="20" rx="3.5" ry="8"/><ellipse cx="1247.5" cy="20" rx="3.5" ry="8"/></g><g fill="#242424" stroke="#242424"><path d="M994 10l-1 1 0 8 1 1 5-1 3 3 0 3-3 4-8-1 2 2 7 0 4-5-1-5-2-2-5 0-2-2 0-2 3-3 3 1 3-1-1-1z"/><path d="M643 84l0 5-1 1 0 5 2 1 0-9 2-2 3 0 2 3 0 8 1 0 0-9 2-2 3 0 2 3 0 8 1 0 0-10-1-2-5 0-1 2-3-2-5 1z"/><path d="M1568 1058l-5 0-3 4 0 7 5 5 4-3 0-5-2-2-5 0-1-2 4-4 2 1z"/><path d="M1634 849l-3 3 2 4-2 3 0 4 2 2 5 0 2-2 0-3-2-4-3 0-2-2 0-2 3-2 0-1z"/><path d="M1375 10l-4 3 5-2 5 5-2 5-8 9 11 1 1-2-7 0-1-1 6-7 1-3 0-5-4-3z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="653" y="11" width="12" height="7"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1233 621l-3 3-5 9 1 1 6 0 1 4 1 0 0-3 2-2-2-1 0-10z"/></g><g fill="#242424" stroke="#242424"><path d="M528 669l1 1 1-1 0-9 4-2 2 2 1 10 1-1 0-9 5-1 1 4 2-1-1-4-4-1-2 2-2 0-2-2-2 0-2 2-2-2-1 1z"/><circle cx="653" cy="804" r="5"/><path d="M422 651l0 8 5 0 1 1 0 2-2 2 6 0 0-1-3-1 0-2 5-1-9 0-2-3 1-1 11 0 0-1-11 0-1-1 1-1 11 0 1-1z"/></g><g fill="#c1a770" stroke="#c1a770"><path d="M1216.5 879h99"/></g><g fill="#242424" stroke="#242424"><path d="M1087 10l-3 1-2 3 0 10 1 0 1-10 3-3 5 5-1 11-2 2-2 0 0 1 3 0 3-4 1-7-2-7z"/><path d="M1247 10l-3 1-2 3 0 10 1 0 1-10 3-3 5 5-1 11-2 2-2 0 0 1 3 0 3-4 1-7-2-7z"/><path d="M754 799l-3 4 2 5 2 1 5-1 2-4-1-3-2-2z"/><path d="M1218 103l1 2-1 1 0 7-2 2 12 0 4-3-1-2-10 1-2-2 2-2z"/><path d="M1217 727l-1 4 2 3-2 1-1 4 3 3 4 0 3-4-2-4-3-1-3-3 1-2z"/></g><g fill="#548f92" stroke="#548f92"><path d="M1430 621l-8 0 0 17 2 0 0-5 3-2 0-1-3-1 0-5 2-2 4 1 1 4 2 1 0-4z"/></g><g fill="#242424" stroke="#242424"><path d="M821 10l-4 4-1 7 2 7 2 2 5 0 3-4-2-1 0 2-2 2-3 0-2-2-1-10 1-3 3-3 4 4 2-1-2-3z"/><path d="M423 78l-1 0 0 3-4 2-4-4 0 10 9 0z"/><path d="M482 92l3 1 0 3-3 1 0 1 14 0-3-2 0-3 3-1-1-1-11 0z"/><path d="M294 154l-6 9 0 2 5 0 3 4 0-2 2-2-2-3 0-8z"/><path d="M1005 731l1 9 3 2 5-2 0-6-1-1-5 0z"/><path d="M1045 1058l-6 9 0 2 6 0 1 4 1 0 2-5-2-2 1-2-1-1 0-5z"/><path d="M609 7l-2 0 0 14 1 2-3 3 2 3-2 2 1 2 3-1 0-8-1-1 1-8 3-1 0-1-3-1z"/><path d="M1263 373l-3 4 0 3 2 2 4 1 3-2 1-3-2-4z"/><path d="M800 726l-1 3-5 6 0 2 5 0 2 5 1 0 0-3 2-2-2-2 0-9z"/><path d="M671 801l6-1 3 3-1 3 7 0 1 1-1 3 3 0 0-4-1-1-5 0-1-2 2-2 7 1-1-2-18 0z"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><path d="M1257 389.5v87"/></g><g fill="#be902e" stroke="#be902e"><path d="M376 583l1-4 80 0-81 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1347 18l2 2 0 3 6 0 2 2-1 3 2 0 1-5-1-1-6 0-1-2 1-1 10 0 0-1-3-1-4 1-6-1z"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><ellipse cx="627" cy="87.5" rx="3" ry="6.5"/></g><g fill="#242424" stroke="#242424"><path d="M808 808l0 6 3 0-2-3 1-2 10 0 2 2-2 3 3-1 0-5-6 0-1-1 0-2 2-2-5 0 1 4-1 1z"/><path d="M688 14l1 7 2 3 1 5 3 1 5-12 0-4-2 2 0 3-4 9-3-6-1-6z"/><path d="M570 793l-3 0 2 3-1 4-7 0 0 9 12-1-1-1-2 1-7 0-1-1 0-5 1-1 7 0 1-1 0-6z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M1101 795l-2 3 0 5 4 4 3-4 0-4-2-4z"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M590 622l-3-1-6 0-1 1 0 15 1 1 1-1 0-5 3-1 0-1-3-1 0-6 5-1 4 4z"/></g><g fill="#242424" stroke="#242424"><path d="M264 360l-10 0-1 1 0 4 2 1-2 3 1 5-1 1 1 1 3 0 0-2-3-2 0-2 2-2 8 0 0-1-8 0-2-2 0-2 2-2 8 0z"/><path d="M1311 793l1 9-5 7 6-6 6 6 1-1-6-7 0-5 2-2 3 0 0-1z"/></g><g fill="#548f92" stroke="#548f92"><path d="M1016 622l0 1 5-1 2 2 0 2-2 2-2 0 0 2 3 0 2 4-2 3-7-1 2 2 6 0 2-2 0-5-2-1 2-6-3-3z"/></g><g fill="#242424" stroke="#242424"><path d="M484 15l0 6 1 1 5 0 2 2-2 6 5 0 1-2-3-1 0-4 3-1-7-2-1 1-3-3 3-2-1-2z"/><path d="M1358 103l-1 3-3 0 0 1 4 1 0 5-5 5 1 1 2-1 2-4 2 0 3 4 2 0-5-5 0-5 4-1 0-1-3 0-1-3z"/><path d="M636 7l0 9-1 1-5 0 4 1 2 2 0 11 2 0 0-9-1-1 1-13z"/><path d="M1258 67l-3 4-2 0-3-3-1 1 1 2-3 4 1 1 5-5 2 3-3 1 0 2 2-1 4 3z"/><rect x="777" y="7" width="2" height="25"/></g><g fill="#050505" stroke="#050505"><path d="M1244 791l0 16-1 1-13 0 0 1 12 0 2 2 0 3 1 0-1-8 1-5 3-2-3-1 0-6z"/></g><g fill="#be902e" stroke="#be902e"><path d="M379.5 583h76"/></g><g fill="#548f92" stroke="#548f92"><path d="M780 621l-5 5-1 3 1 5 4 4 6 0 2-2-7 1-4-5 0-5 3-4 3-1 4 1 0-1z"/><path d="M1201 621l-5 4-1 4 1 5 4 4 6 0 2-2-7 1-4-4 1-8 5-3 4 1 0-1z"/></g><g fill="#242424" stroke="#242424"><path d="M1428 852l0 4 3 3-4 1 11 0-3 0-2-2 3-2 0-4-2-1z"/></g><g fill="#548f92" stroke="#548f92"><path d="M798 621l-7 0 0 17 1 0 0-5 3-2-3-3 0-4 2-2 3 0 3 2 0 4 2-2-1-3z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="593.5" cy="87.5" rx="2.5" ry="6.5"/><ellipse cx="1438.5" cy="111.5" rx="2.5" ry="6.5"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><ellipse cx="1482.5" cy="111.5" rx="2.5" ry="6.5"/></g><g fill="#050505" stroke="#050505"><path d="M1114 11l1 5-3 3-2 0 1 2 3 0 2 2 0 3-4 4 3 0 3-3 0-4-3-3 2-4 0-3z"/></g><g fill="#be902e" stroke="#be902e"><path d="M379.5 585h74"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1346 103l0 9-5 1 5 2 0 7 2 1 0-21z"/></g><g fill="#242424" stroke="#242424"><path d="M1341 367l0 7 5 0 2 3 0 3-2 3-5-1-1 1 6 1 3-3 0-6-3-2-3 1-1-5 1-1 6 0-1-1z"/><rect x="1075" y="790" width="2" height="25"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><path d="M1310 369l-1 1 0 11 3 1 2-4 0-5-1-3z"/></g><g fill="#242424" stroke="#242424"><path d="M526 7l-3 3 2 4-2 2-7 0 2 3-2 2 5 0 1-1-3-1 1-2 6 0 1-1 0-8z"/><rect x="977" y="791" width="2" height="24"/><rect x="1113" y="791" width="2" height="24"/><rect x="1323" y="791" width="2" height="24"/></g><g fill="#050505" stroke="#050505"><path d="M510 78l0 7 6 2 0 2-2 2 6 0-2-2 0-2 4-1 0-1-9 0-2-2 3-2-2-3z"/></g><g fill="#242424" stroke="#242424"><path d="M290 48l0 8 1-1 4 1 1 5-2 2-5-1 0 1 6 1 3-4 0-3-4-3-2 1-1-5 1-1 4 1 1-2z"/><rect x="713" y="791" width="2" height="23"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="594.5" cy="523.5" rx="2.5" ry="6.5"/><rect x="1213" y="841" width="1" height="34"/></g><g fill="#242424" stroke="#242424"><path d="M1413 103l-3 4-2-1 0 1 3 0 2 2-5 9 5-5 5 5 0-2-4-4 0-4 4-1 0-1-3 0z"/><path d="M1273 366l0 21 2 0 0-9 3-1-3-2 0-8z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="785" y="28" width="22" height="2"/><rect x="960" y="28" width="22" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M1140 7l-2 4 1 4-6 5 2 1 5-4 5 4 2-1-5-4-1-2 2-3-2-1z"/><path d="M685 8l-2 2-3 10 1 10 3 6 1-1-3-7 0-12z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="796.5" cy="1065.5" rx="2.5" ry="6.5"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1858 847l0 15-3 1 2 0 1 4 2 1 0-21z"/></g><g fill="#242424" stroke="#242424"><path d="M1265 74l0 5 2 1 2-1 2 2 0 2-2 1 1 1 5-1-3-2 3-3 3 1-2-2-9 0-1-1 2-2z"/><path d="M1458 103l-4 1 0 2 4-2 3 4-1 4-6 7 0 2 4-1-1-2 5-7 0-5-1-2z"/><path d="M253 392l0 1 5 1 4 3-7 2-2 2 8-2 3-2 2 0 4 4 0-2-3-3z"/><path d="M1491 849l5 3-1 6-3 3 0 2 4-5 5 5 1-1-5-6 0-5 4-1 0-1z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="1436.5" cy="734" rx="2.5" ry="6"/><ellipse cx="10.5" cy="1065" rx="2.5" ry="6"/><ellipse cx="536.5" cy="1065.5" rx="2.5" ry="6.5"/><ellipse cx="1316.5" cy="1065.5" rx="2.5" ry="6.5"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M573 621l-6 1-3 5 0 6 4 5 2-1-4-3 0-8 5-4 4 2 0-2z"/></g><g fill="#242424" stroke="#242424"><path d="M1288 8l0 10 1 1 8 0 5-2-11 0-1-1 0-8z"/><path d="M1196 75l1 4 4 0 2 2 0 2-2 2 4 0 1-1-2-1 0-2 2-2 1 1 3-1 0-1-11 0-1-1 1-2-1-1z"/><path d="M1683 849l-5 0-2-2-2 2-5 0 0 1 5 0 1 1-6 5 2 0 4-3 7 3-5-5z"/><path d="M1834 1058l-2 3 0 8 1 0 1-9 4-1 2 4 0 5-2 5 2-1 1-3 0-7-1-3z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="1576.5" cy="1065.5" rx="2.5" ry="6.5"/></g><g fill="#242424" stroke="#242424"><path d="M1337 103l-3 1-1 2 0 3 4 3-5 2 0 1 4 0 1 2 2 0 0-2 2-1-7-5 0-3 3-2 2 0 2 2 1-1z"/><path d="M512 793l0 15 1 1 11-1-1-1-1 1-8 0-1-1 0-5 3-1-3-2 0-3 3-2z"/><path d="M1283 793l3 0 2 2 0 2-6 7 2 0 4-5 6 5 0-2-4-4 0-3 2-2 3 0z"/><path d="M1272 848l0 6 5 1-1 4 5 0-2-3 3-2-7 0-2-2 0-3 1-1 10 0-1-1z"/><path d="M278 1058l-4 0-2 4 0 7 1 3 2 1-2-5 0-5 2-4 4 1 1 9 1 0 0-8z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="916" y="11" width="6" height="8"/><path d="M377 728l-2 4 0 4 2 4 2 0 1-1 0-10z"/><path d="M941 796l1 3 8 0 2-2-2-3-8 0z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1209" y="102" width="2" height="21"/></g><g fill="#242424" stroke="#242424"><path d="M1017 9l-2 0-6 23-2 3 1 1 2-3 1-7 2-3 1-7z"/><path d="M1396 9l-2 2-4 16-3 6 0 3 2-2 0-3 5-13z"/><path d="M1223 849l-2 1-1 4 1 2 5 2 2 2 0 2-2 2-7-1 3 2 5 0 2-2 0-5-5-2-3-3 2-2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1344" y="9" width="12" height="4"/><path d="M543 22l0 6 8-1-1-5-4-1z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1264" y="847" width="2" height="21"/></g><g fill="#242424" stroke="#242424"><path d="M1530 109l0 4 2 0 0-2 2-2 2 0 2 2 0 3 2 0-1-2 2-3 3 0 1 3 2 0 0-2-2-2-3 0-2 2-2-2-5 1-2-1z"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="940.5" cy="15" r="3.75"/></g><g fill="#242424" stroke="#242424"><path d="M834 8l1 7 2 4 0 6-3 11 4-10-1-12z"/><path d="M1402 10l-3 3 5-2 4 3 0 4-4 6 1 1 4-5 1-5-2-4z"/><path d="M482 793l-1 1 0 14 1 1 9-1-7 0-2-2 0-3 3-2 0-1-3-1 0-3 2-3z"/><path d="M1286 809l0 4 3 2 8 0 4-3-1-4-2-1 1 4-2 3-7 0-3-3 3-4z"/><path d="M1578 1058l-4 0-2 4 0 7 1 3 2 1-2-4 0-7 3-4 3 2 1 9 1 0 0-8z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="293" cy="582.5" rx="2" ry="6.5"/><ellipse cx="276.5" cy="1065.5" rx="2.5" ry="5.5"/><ellipse cx="1836.5" cy="1065.5" rx="2.5" ry="5.5"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="927" y="1087" width="2" height="19"/></g><g fill="#242424" stroke="#242424"><path d="M1436 726l-3 2-1 9 3 5 3 0 3-3-5 2-3-3 0-8 3-3 4 4 1-2-3-3z"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><path d="M1393 105l-3 3 0 2 2 2 4 1 2-8z"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><path d="M1178 75l0 5-1 1-52 0 52 0 1-1z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M513 78l2 4 8 0 1-4-1-1z"/></g><g fill="#242424" stroke="#242424"><path d="M732 10l-3 2-1 6 2 3 4 1-5-5 0-2 4-4 3 1 2 2 0 2 2-1-3-4z"/><path d="M1438 103l-4 3 2 0 2-2 3 2 1 10-2 3-6-1 2 2 5 0 2-4 0-8-1-3z"/><path d="M642 519l1 5 3-4 3 1 1 4 4-5 3 2 0 2 2-1-1-3-2-1-5 2-3-2-2 1z"/><path d="M527 791l0 23 1 1 0-12 3-2 1 1 0-2-1 1-3-2 0-8z"/><path d="M1217 812l0-1-8 0-2-6-2 6-9 0 1 1z"/><path d="M459 809l0 3 4 3 7 0 4-4-1-3-2 0 2 3-3 3-7 0-2-2 0-2 3-2-2-1z"/></g><g fill="#050505" stroke="#050505"><path d="M920 8l0 2 3 1-1 10 6 0 0-1-4-1 0-8 4-1 0-2z"/></g><g fill="#76a2a4" stroke="#76a2a4"><path d="M1151.5 879h59"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="1056.5" cy="1065.5" rx="2.5" ry="5.5"/></g><g fill="#242424" stroke="#242424"><path d="M618 79l-10 0 0 1 7 0 1 1-3 6-1 9 1 0 1-8 4-7z"/><path d="M1036 791l-1 0 0 24 1-1 0-11 4-2-4-2z"/><path d="M840 792l-1 1 0 8 6 0 0-8-1-1 0 2-2 2-2-2z"/><path d="M8 1058l0 1 3-1 3 4 0 7-3 3-2 0-3-4 1 4 4 2 2-1 2-4 0-7-3-4z"/><path d="M781 1058l0 2 3-2 3 3-4 4 4 3-2 6 4-3 0-3-3-2 2-3 0-3-2-2z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M700 795l-2 2 0 8 2 2 3-5-1-6z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1265 69l11 0 1 1-1 5 3-1 0-6-5 0-1-1-7 0z"/></g><g fill="#242424" stroke="#242424"><path d="M527 31l-4-1-5-6-1 3-3 3-5 2 2 1 7-5 8 5z"/><path d="M515 653l-2 1 2 2 0 4-7 10 5 0-2-2 5-6 1-6z"/><path d="M1161 791l0 23 1 1 0-12 4-2-4-2 0-8z"/><path d="M848 792l-1 1 0 8 6 0 0-8-1-1 0 2-3 2z"/><path d="M1416 849l-1 2 2 3-4 3 4 2 0 3-2 2-5-1 2 2 4 0 3-3 0-2-3-3 2-2 0-4z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="873.5" cy="810" rx="4.5" ry="3"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1846 854l0 4 8 0 1-2-3-4-2 1-1-1z"/></g><g fill="#242424" stroke="#242424"><path d="M1328 368l3 2 0 11-4 3 8 0-3-3 0-14z"/><path d="M291 575l-2 3-1 5 2 6 5 1 3-4-2 0-3 4-3-3 0-9 3-3 3 3 1-1-2-2z"/><path d="M887 792l3 7 0 12-3 6 1 0 3-6 1-8-3-10z"/></g><g fill="#050505" stroke="#050505"><path d="M1503 103l-3 1 2 2 0 12-2 2-1-1 0 2 7 0-3-3z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="1130.5" cy="810.5" rx="5.5" ry="2.5"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M976 1087l-1 1 2 3 0 14-2 2 1 2 3-7 0-8z"/></g><g fill="#242424" stroke="#242424"><rect x="876" y="6" width="1" height="27"/><path d="M1378 791l0 24 1-1 0-12 4-1-4-2 0-7z"/><path d="M1342 793l-4 1 2 1 0 4-9 9 1 1 7-5 3-7z"/><path d="M1314 1058l-2 3 1 1 3-4 4 4 0 7-3 4-3-3-1 1 1 2 4 0 3-4 0-7-2-4z"/></g><g fill="#050505" stroke="#050505"><path d="M1213 803l-4-3-2-7-2 3 1 2-2 3-5 2 0 1 3 0 5-4 3 3z"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="541.5" cy="797.5" r="3.5"/></g><g fill="#242424" stroke="#242424"><rect x="641" y="6" width="1" height="27"/><path d="M295 364l-5 0-1 2 5-1 2 2-1 5-6 8 4-1-1-2 5-6 0-4z"/><path d="M590 727l1 2-1 6-6 7 9 0 0-1-5 0-1-1 5-6 0-6z"/><path d="M663 791l0 23 1 0 0-10 4-2-4-1 0-10z"/></g><g fill="#548f92" stroke="#548f92"><path d="M601 625l-2 1 0 10-4 2 9 0 0-1-3-1z"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="1293" cy="810.5" rx="5" ry="2.5"/></g><g fill="#242424" stroke="#242424"><path d="M624 519l0 3 3-1 4 3 0 4-4 3-4-2 0 2 4 1 3-1 2-2 0-6-4-3-1 1z"/><path d="M392 659l0 1 2 0 6-4 7 4-5-4-2-5-2 1 1 1-4 5z"/><path d="M922 762l3 5-3 6 3-4 5 4-3-5 0-2 3-4-2 0-1 3-2 0z"/><path d="M1043 791l0 3 3 7 0 7-3 7 0 3 2-3 2-8-1-10z"/><path d="M1400 849l-3 2 0 4 8 5 0 2-3 2 0 1 2 0 2-2 0-4-8-5z"/><path d="M1621 849l-3 2 0 4 8 5 0 2-3 2 0 1 2 0 2-2 0-4-8-5z"/></g><g fill="#050505" stroke="#050505"><path d="M562 85l0 1 5 0 1 5 5-2-2 1-2-2 1-2 6 0-3-2-6 1-1-2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1653" y="861" width="8" height="5"/><circle cx="1320.5" cy="20.5" r="3.5"/><path d="M462 810l1 3 7 0 2-2-4-3-3 0z"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1216 621l-4 0 0 17 1 0 0-5 3-2-3-3 0-4z"/></g><g fill="#efe3cb" stroke="#efe3cb"><ellipse cx="1255.5" cy="855.5" rx="2.5" ry="4.5"/></g><g fill="#242424" stroke="#242424"><path d="M1306 6l-1 1 0 14 2-1 0-5 3-1 0-1-3-1 0-5z"/><path d="M1231 68l-3 1 2 2-1 3-6 0-1 1 2 1-2 3 5 0-2-2 2-2 4-1z"/><path d="M535 514l0 13-2 2 2 1 0 4 1 0 0-13 2-2-2-2 0-3z"/><path d="M1392 792l-2 7-4 4 2 0 4-5 2 3 4 2-5-6z"/><path d="M798 1058l-4 0-2 4 0 7 1 3 3 2 5-4-2 0-3 3-3-3 0-9 3-3 3 3 1-1z"/><path d="M967 1093l-2 2 0 3 5 2 1 2-3 2-1-1-2 0 0 1 6 0 1-4-3-1-3-3 2-2 2 1 1-1z"/></g><g fill="#548f92" stroke="#548f92"><path d="M996 622l-5-1-4 2-2 4 1 7 1 0 0-8 5-4 4 1z"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="733.5" cy="15.5" r="3.5"/></g><g fill="#dbdedd" stroke="#dbdedd"><path d="M1124.5 74h50"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1839 850l-2-2-5-1-5 2-1 4 3 3 2 0 1-1-2 0-2-2 0-2 3-3 5 1 2 3 1 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1299 102l-1 1 0 19 1 1 0-8 3-2-3-3z"/><path d="M551 651l-1 1 3 7 0 8-3 7 1 1 3-7 0-10z"/><path d="M462 792l0 4-6 7 1 1 5-5 6 4 1-1-5-4z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M541 810l1 2 10-1-1-3-9 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1520 103l-3 0 1 4-3 6 0 8 2-10 4-7z"/><path d="M556 514l0 20 1 0 0-8 3-3-3-1 0-8z"/><rect x="601" y="791" width="2" height="16"/><path d="M936 806l8 0 1 2 2 0 1-2 8 0 1-1-21 0z"/><path d="M1405 813l-3-1-5-6-2 4-6 3 0 1 6-2 1-2 2 0 5 4 2 0z"/><path d="M1440 852l0 8 1 1-2 2-10 0 10 0 1 5 1 0 0-12 3-2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="512" y="12" width="12" height="3"/><circle cx="546.5" cy="15" r="3.25"/><path d="M730 794l-1 1 0 6 5 0 1-1-1-5z"/></g><g fill="#242424" stroke="#242424"><path d="M1422 102l0 21 1 0 0-10 2-2-2-2 0-6z"/><path d="M534 1058l1 1 2-1 3 4-1 9-2 2-3-3-2 0 1 2 4 2 4-5 0-6-3-5z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="999" y="799" width="11" height="3"/><path d="M787 808l0 3 2 1 1-1 5 1 2-1 0-3z"/></g><g fill="#242424" stroke="#242424"><path d="M857 11l0 2 3 0 1 2 2 0 1-2 3 0-1-2-3-1 0-2-2 0-1 3z"/><path d="M874 793l-10 0 6 0 2 2 0 2-9 7 7-3 4-5z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="784" y="794" width="5" height="7"/></g><g fill="#242424" stroke="#242424"><path d="M788 8l-1 2 0 9 4 1-2-2 0-7 2-1 0-2z"/><path d="M1278 102l-1 0 0 14-2 1 2 3 1-1-1-3 1-1 0-5 2-1 0-2-2-1z"/><path d="M295 259l1 5-4 2 4 3 0 3-2 2 2 0 2-2 0-3-3-2 2-3 0-3z"/><path d="M842 805l1 1 11 0 1 2-2 1 4 1 0-5z"/></g><g fill="#050505" stroke="#050505"><path d="M1241 805l-5 0-1-1 3-2 1-2-1-2-2 4-4 0 1 2-1 1-5 0 0 1z"/></g><g fill="#548f92" stroke="#548f92"><path d="M808 621l-3 3 4-2 3 2 1 2-3 5 1 2 3-5 0-4-1-2z"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="590.5" cy="798" r="3.25"/><circle cx="1257.5" cy="798" r="3.25"/><ellipse cx="1833" cy="851.5" rx="4" ry="2.5"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1474 862l0 4 2 2 3-1-2 0-2-3 4-4 4 1 3 3 0-2-2-2-7 0z"/><path d="M1061 1062l-2 0 1 5-2 5-3 0-1-3-2 1 2 3 3 1 3-2z"/></g><g fill="#242424" stroke="#242424"><rect x="882" y="28" width="22" height="1"/><path d="M561 78l3 2 0 3 2-1 0-2 2-2 2 0 2 2 0 3 2 1-1-4 3-2-10 0-1-1z"/><path d="M475 78l-3 8 0 7 2 7 2 1-3-6 0-11 3-6z"/><path d="M476 651l-2 1-2 7 0 8 2 7 2 0-3-5 0-12z"/><path d="M444 653l12 0 1 1-1 4 3-1 0-4-2-1-12 0z"/><path d="M444 661l1 3 5 0 1 1 0 3-2 1 1 1 4 0-2-2 0-3 2-1-1-1-6 0-1-2z"/><path d="M1301 791l-2 1 1 4-5 1 0 1 4 1 1 6 1-1z"/><path d="M1481 848l-1-1-1 1-8 0 4 1 0 4-4 4 2 0 3-3 3 2 0-2-2-2 0-3z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1198 795l4 1 3-1 2-3 2 3 6 1 0-2-6 0-1-2-2 0-1 2-6 0z"/></g><g fill="#242424" stroke="#242424"><path d="M567 7l0 10 2 0 2-5-3-2 3-2z"/><path d="M422 668l1 4 1-1-1-2 3-2 6 0 2 2-1 3 2-1 0-3-3-2-7 0z"/><path d="M919 1089l-1 0 0 6-5 7 5-5 4 3-3-7z"/></g><g fill="#050505" stroke="#050505"><path d="M1239 849l1 6-7 10 4 0-1-2 5-7 0-5z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="583" y="623" width="6" height="6"/><rect x="793" y="623" width="6" height="6"/><rect x="1004" y="623" width="6" height="6"/><rect x="1214" y="623" width="6" height="6"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1505" y="847" width="1" height="21"/></g><g fill="#242424" stroke="#242424"><rect x="1368" y="102" width="1" height="21"/><path d="M374 729l0 10 1 2 4 1 2-1 2-6-2 0 0 4-2 2-2 0-3-5 1-5z"/><path d="M528 1065l-2-1 0 2-6 6 0 2 8 0 1-1-5 0-1-1z"/></g><g fill="#050505" stroke="#050505"><path d="M1809 855l-2 5 5 0 2 2 0 3 1 0 0-3 2-2-2-2 0-2-3 4-2 0-1-1 1-4z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="569" y="27" width="11" height="3"/><rect x="1189" y="27" width="11" height="3"/><ellipse cx="1480" cy="863.5" rx="4" ry="2.5"/></g><g fill="#242424" stroke="#242424"><path d="M1272 863l0 3 3 2 1-1-3-2 2-3 6 0 2 2 0 3 1 0 0-4-3-2-5 0z"/></g><g fill="#050505" stroke="#050505"><path d="M1195 6l-3 4 1 4 2-1 2 1-1-3 2-1 0-2z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="484" y="8" width="13" height="2"/><path d="M1212 23l2 1 10 0 1-2-7 0-1-1 1-1z"/><rect x="1217" y="31" width="13" height="2"/><rect x="1346" y="31" width="14" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M1554 107l-2 0 1 1 0 12-2 4 3-4 1-5z"/><path d="M855 791l0 11 2 0 0-4 3-2-2 0-1-5z"/></g><g fill="#050505" stroke="#050505"><path d="M766 9l-1 1-1 11 4-1-1-10z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1669 862l0 5 1 1 8 0 0-1-6 0-1-1 0-3 2-2z"/></g><g fill="#242424" stroke="#242424"><rect x="953" y="6" width="1" height="20"/><path d="M1372 372l-3 1-5-1 3 3 0 9 1 0 0-9z"/><rect x="552" y="791" width="2" height="13"/></g><g fill="#050505" stroke="#050505"><path d="M1403 791l0 3-2 2-3 0 3 0 2 2 0 8 1 1 0-16z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1247" y="82" width="8" height="4"/><circle cx="757" cy="804" r="3"/><path d="M1651 849l-1 6 4 1 1-5-1-2z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="792" y="8" width="12" height="2"/><rect x="943" y="31" width="12" height="2"/><path d="M559 90l4 2-2 1 1 1 6 0 1-1-4 0-1-1 3-1-3-2z"/></g><g fill="#242424" stroke="#242424"><path d="M1293 111l-1 1 1 4-2 2-2 0-2-3-2 0 1 3 2 1 5-1 2-2z"/><path d="M1486 846l-1 5-3 1 0 1 3 1 1 4 1-1 0-9z"/></g><g fill="#050505" stroke="#050505"><path d="M863 16l-2 0 0 3-5 7 1 1 3-3 1-3 3 1 1-1-2-2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1425" y="623" width="5" height="6"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="885" y="9" width="13" height="2"/><rect x="967" y="8" width="12" height="2"/><path d="M547 520l-4 4 0 4 2 2 4 0 0-1-3 0-2-3 2-4 3 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1128 803l5 1-2-2 2-2 6-1-11 0 2 2z"/><path d="M1060 1059l-2-1-5 1-1 10 1 0 1-9 4-1 2 2z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M676 794l0 2 10 0 0-3-2 1-7-1z"/><circle cx="653" cy="804" r="3"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><circle cx="484" cy="83" r="3"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="792" y="19" width="12" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M593 24l0 8 3 1 1-2-2-2 2-2-2-3z"/><path d="M1252 102l-1 1 0 14 1 0 0-5 2-2-2-3z"/><path d="M742 791l0 13 1 0 0-4 4-3-4-1 0-5z"/><path d="M880 791l-1 1 0 11 1 1 1-5 3-1 0-1-4-1 1-4z"/><path d="M1795 851l0 4 7 4 1 2 0-3-7-4 0-2 2-1 0-2z"/></g><g fill="#050505" stroke="#050505"><path d="M920 797l1 3-1 8 5-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M817 577l-1 2-34 0 34 0z"/></g><g fill="#548f92" stroke="#548f92"><path d="M1217 621l4 3 0 4-4 2 0 1 2 0 3-2 1-4-2-3z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1672" y="863" width="8" height="3"/></g><g fill="#888888" stroke="#888888"><rect x="1220" y="103" width="7" height="4"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1291" y="23" width="12" height="2"/><path d="M957 762l0 1 3 1 0 9 2-1-1-9z"/><path d="M1146 793l0 1 8 0 1 4 2 0 0-5z"/></g><g fill="#242424" stroke="#242424"><path d="M740 23l-2 0 0 2-4 4-4-1-1 1 1 1 6 0z"/><path d="M1218 87l1 1 7-3 2 2 4 1-4-2-4-5 0 2-3 3z"/><path d="M1270 369l-3 1-2-3-3 3-3-1 0 2 11 0z"/><path d="M941 756l-2 3-1 5 1 9 1 0-1-9z"/><path d="M750 794l0 2 13-1-5-1-1-3-1 0-1 3z"/><path d="M1072 803l-1 1-13 0 0 1 5 0 3 2 1-2 5 0z"/><path d="M960 1088l-2 7 0 6 2 7 1 0 0-2-2-2 0-12 2-2 0-2z"/></g><g fill="#050505" stroke="#050505"><path d="M511 7l-1 1 0 8 5 1-4-3 3-3z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="424" y="668" width="9" height="3"/><ellipse cx="1564.5" cy="1068.5" rx="2.5" ry="3.5"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1408 623l-2 5 0 4 3 5 1-1-3-5 0-3 3-4z"/></g><g fill="#d4dcdb" stroke="#d4dcdb"><path d="M553 57.5v35"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="571" y="6" width="12" height="2"/><rect x="1331" y="22" width="2" height="11"/></g><g fill="#242424" stroke="#242424"><path d="M1327 12l-5-1-2-4-1 4-6 0 0 1z"/><path d="M966 8l-3 1 0 10 4-5-3-1 0-2 3-1z"/><path d="M1140 22l-1 5-2 1 1 2 5 0 0-2-2-1z"/><path d="M406 77l0 4-4 1 0 1 3 0 1 2 2 0 0-8z"/><path d="M1204 105l-3 8-6 6 4-2 4-5z"/><path d="M946 767l3-4 3 0 1 4 1 0 2-4-1 1-2-2-5 1-1-1z"/><rect x="902" y="802" width="17" height="1"/><path d="M1145 810l1-1 11 0 2-1-7 0-1-2-2 0-1 2-3 0z"/></g><g fill="#548f92" stroke="#548f92"><path d="M1441 621l-4 1 0 6 1 1 4-2-3-1z"/></g><g fill="#a48e68" stroke="#a48e68"><rect x="1199" y="386" width="33" height="1"/><path d="M483 532l0 1 1-1 30 0 1 2-1-2z"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="1451.5" cy="853" r="2.75"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="447" y="98" width="12" height="2"/><rect x="1285" y="386" width="12" height="2"/><rect x="1127" y="791" width="11" height="2"/><rect x="729" y="806" width="11" height="2"/><rect x="592" y="812" width="11" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M1304 23l-1 1 2 2 0 7 2-1 0-7-1-2z"/><rect x="1269" y="791" width="1" height="16"/><path d="M946 1087l0 13 1 1 0-6 3-2-3-1 0-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M1202.5 579h34"/></g><g fill="#ffffff" stroke="#ffffff"><ellipse cx="596.5" cy="17" rx="3.5" ry="2"/><circle cx="968" cy="801.5" r="2.75"/><rect x="1419" y="798" width="6" height="4"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><circle cx="1264.5" cy="378" r="2.75"/></g><g fill="#efe3cb" stroke="#efe3cb"><rect x="1274" y="863" width="8" height="3"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="884" y="17" width="11" height="2"/><rect x="870" y="21" width="2" height="10"/><path d="M375 727l0 2 2-2 4 2 0 5 2 0-2-7-2-1z"/><rect x="1260" y="812" width="11" height="2"/><rect x="1424" y="812" width="11" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M622 23l0 3 2 1 9-2-8 0-1-2z"/></g><g fill="#050505" stroke="#050505"><path d="M1020 800l-1 1 0 7 4 1-3-3 0-3 2-2 2 0z"/></g><g fill="#548f92" stroke="#548f92"><path d="M1147 841.5v33"/></g><g fill="#242424" stroke="#242424"><path d="M498 8l-1 2 3 2-3 2 1 2 2 0 1-1 0-6z"/><path d="M486 666l0 1 7 0 1 1 0 5 1 0 0-7z"/><path d="M1365 793l-3 0 0 12 1 0 0-9 3-2z"/><path d="M1454 848l-1 1 2 2 0 3-3 3-4-2 1 2 5 0 2-2 0-5z"/></g><g fill="#050505" stroke="#050505"><path d="M639 791l0 13 1-5 3-1 0-1-3-1z"/></g><g fill="#b8a788" stroke="#b8a788"><path d="M483 533.5v32"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1008" y="734" width="4" height="6"/></g><g fill="#888888" stroke="#888888"><rect x="1311" y="122" width="11" height="2"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1461" y="846" width="1" height="15"/></g><g fill="#242424" stroke="#242424"><path d="M583 27l-3-1-1 1 2 1 0 2-1 1-5 0 0 2 7-2z"/><path d="M688 791l-2 0 1 5-4 2 5 0 1-1 0-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M995.5 579h31"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M1442 628l3 3 0 3-3 3 2 1 2-3 0-5-1-2z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="533" y="78" width="10" height="2"/><path d="M1240 108l-2 2 1 4 3 1 2-1-3-1-1-3 3-1 0-1z"/></g><g fill="#242424" stroke="#242424"><rect x="1356" y="7" width="3" height="8"/><path d="M1331 16l0 5 2 0 1-2 3 0-4-4z"/><path d="M938 25l0 6 2 2 2 0 0-2-2-1 0-5z"/></g><g fill="#050505" stroke="#050505"><path d="M799 791l-1 5-2 1 2 2 1 5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M994.5 583h30"/></g><g fill="#b8a788" stroke="#b8a788"><path d="M1199 387.5v30"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="547.5" cy="525.5" r="2.5"/></g><g fill="#888888" stroke="#888888"><rect x="1197" y="67" width="9" height="2"/><rect x="1218" y="118" width="9" height="2"/><rect x="1244" y="121" width="9" height="2"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="654" y="8" width="9" height="2"/><rect x="622" y="13" width="2" height="9"/><path d="M1218 67l0 8 3 0 1-1-3-2 2-3z"/><path d="M624 518l2-2 5 0 1-2-7 0z"/><path d="M444 660l2 0 1-2 8 0 0-1-10 0z"/><path d="M1019 793l1 1 6 0 3 3 0-4z"/></g><g fill="#242424" stroke="#242424"><path d="M1252 366l0 12 1 1 1-9z"/><path d="M650 794l9 2 0-2-4 0-2-3z"/><path d="M674 791l0 7 5 0 0-1-4-1 2-5z"/><path d="M1061 791l-1 1 0 7 3 1-2-3 2-6z"/><path d="M550 806l3 3-2 5 2 0 1-1 0-7z"/><path d="M785 806l0 8 3 0 0-2-2-1 0-3 3-1z"/><path d="M1820 1058l5 0 2 2-3 5 0 2 1 0 0-2 4-7z"/></g><g fill="#050505" stroke="#050505"><path d="M740 16l-6 5 6 1z"/><path d="M816 791l-3 2 1 5 3-1z"/></g><g fill="#be902e" stroke="#be902e"><path d="M743.5 583h29"/><path d="M784.5 583h29"/><path d="M1205.5 583h29"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="567" y="79" width="4" height="5"/><rect x="486" y="653" width="4" height="5"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><ellipse cx="1290" cy="114" rx="2" ry="3"/></g><g fill="#888888" stroke="#888888"><rect x="1265" y="116" width="9" height="2"/><rect x="1241" y="380" width="9" height="2"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="488" y="14" width="9" height="2"/><path d="M1651 863l0 5 9 0-1-1-6 0-1-5z"/></g><g fill="#242424" stroke="#242424"><path d="M1263 110l1 3 10-1 0-1-7 1-2-2z"/><path d="M1239 367l0 10 4 0 0-2-1 1-2-1 0-7z"/><path d="M521 521l1 3 9 0 1-1-8 0-1-2z"/><path d="M402 663l-5 1 2 1 0 7 1 1 0-8z"/><path d="M1824 860l6 0 2 3 3-3 7 0z"/></g><g fill="#050505" stroke="#050505"><path d="M1343 7l-1 1 0 6 4 1-3-3 2-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M995.5 585h28"/><path d="M1205.5 585h28"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M1219 735l-1 5 4 0 1-2z"/><path d="M810 810l1 2 2-1 7 1 1-1-1-1z"/><circle cx="1635.5" cy="860.5" r="2.5"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><rect x="1335" y="105" width="5" height="4"/></g><g fill="#888888" stroke="#888888"><rect x="1216" y="26" width="9" height="2"/><rect x="1346" y="26" width="9" height="2"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1331" y="6" width="2" height="9"/></g><g fill="#242424" stroke="#242424"><path d="M1240 105l1 1 6 0 1-2-2 1-4-3z"/><path d="M553 517l-4 0-1-3-2 3-3 0 0 1 10 0z"/><path d="M375 707l3 2 0 6 1 0 0-6 2-2z"/><path d="M1238 797l-6-1-3 2 0 3 2 1-1-3 2-2 5 1z"/><path d="M1308 1058l-7 0-1 6 1 1 2-1-1-4 2-2z"/></g><g fill="#be902e" stroke="#be902e"><path d="M643.5 582h27"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M596 30l10 0-1-2-2 1-6-1z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="481" y="28" width="8" height="2"/><rect x="662" y="28" width="8" height="2"/><rect x="908" y="28" width="8" height="2"/><rect x="1129" y="28" width="8" height="2"/><path d="M251 354l1-1 11 0 0-1-11 0z"/><rect x="523" y="527" width="9" height="2"/><rect x="1424" y="730" width="2" height="8"/><path d="M966 756l2 4 0 6 2 0-1-6z"/></g><g fill="#242424" stroke="#242424"><path d="M748 28l-2 0 1 5-2 2 1 1 3-4z"/><path d="M397 78l-1 0-2 8 4-1z"/><path d="M1286 106l0 1 9 0 0-1-3 0-2-3-2 3z"/><path d="M586 707l2 2 0 5 1 1 0-6 3-1-1-1z"/><path d="M1434 707l-6 0 3 2 0 6 1-1 0-5z"/></g><g fill="#050505" stroke="#050505"><path d="M895 17l4 1 1 4 1 0 0-6 1-1-2 0-1 2z"/><path d="M567 27l1 4 6 1 0-1-4 0-2-2 2-3z"/><path d="M428 77l0 9 4-2-3-2 0-5z"/><path d="M269 1039l2 2 0 5 1 1 0-6 3-1-1-1z"/><path d="M528 1039l2 2 0 5 1 1 0-6 3-1-1-1z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1220" y="71" width="9" height="2"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1217" y="7" width="12" height="1"/><rect x="496" y="28" width="8" height="2"/><rect x="647" y="28" width="8" height="2"/><rect x="597" y="31" width="8" height="2"/><path d="M1434 107l-1 6 1 4 1 0 0-10z"/></g><g fill="#242424" stroke="#242424"><path d="M1207 68l2 3-2 4 2 0 1-1 0-6z"/><path d="M1008 707l2 2 1 6 0-6 3-1-1-1z"/><path d="M970 767l-2 0 0 6-2 3 1 1 3-7z"/><path d="M970 794l-2-1 0-2-2 3-5 0 0 1 9 0z"/><path d="M1815 849l-3 2-2 3 1 1 1-2 3 2z"/><path d="M1673 858l2 2-1 2 4 0-1-2 2-2z"/><path d="M1449 862l1 4 12 0-9 0-2-2 0-3z"/></g><g fill="#050505" stroke="#050505"><path d="M1373 372l2 4 0 8 1-1 0-6-1-4z"/><path d="M1845 863l9 0-3-1 1-3 1 0-6 0 3 2-2 2z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="966" y="17" width="8" height="2"/><path d="M1232 625l-4 6 1 1 3 0z"/><path d="M1182 798l-1 0-3 6 4 0z"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M611 581l-2 0 0 2-2 1 0 4 4-4z"/></g><g fill="#888888" stroke="#888888"><rect x="1195" y="104" width="8" height="2"/><rect x="568" y="534" width="12" height="1"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1346" y="6" width="9" height="2"/><rect x="507" y="20" width="8" height="2"/><rect x="522" y="20" width="8" height="2"/><rect x="1184" y="20" width="8" height="2"/><rect x="923" y="28" width="7" height="2"/><rect x="1144" y="28" width="7" height="2"/><rect x="657" y="524" width="2" height="8"/><path d="M1014 727l-5-1-3 2 0 2 1 1 0-2 3-2 4 1z"/><path d="M1219 726l-1 1 1 1 1-1 2 1 1 5 1-5-2-2z"/><rect x="625" y="806" width="11" height="1"/><rect x="678" y="812" width="8" height="2"/><rect x="264" y="1062" width="2" height="8"/></g><g fill="#242424" stroke="#242424"><path d="M867 17l3 3 2 0 0-5z"/><path d="M533 84l0 6 3 1 1-1-3-2 0-2 2-2z"/><path d="M741 806l-1 2 2 1 0 5 1 1 0-9z"/></g><g fill="#be902e" stroke="#be902e"><path d="M743.5 577h24"/><path d="M743.5 579h24"/><path d="M1412.5 579h24"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1231" y="798" width="6" height="3"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="870" y="7" width="2" height="7"/><rect x="1199" y="20" width="7" height="2"/><path d="M1293 110l-2 0-1-2-1 2-3 1-1 3 2 0 1-3z"/><rect x="1545" y="113" width="2" height="8"/><rect x="293" y="474" width="2" height="7"/><rect x="642" y="524" width="2" height="8"/><rect x="544" y="663" width="2" height="7"/><path d="M1452 847l-5 3 0 4 1 0 0-3 5-3z"/></g><g fill="#242424" stroke="#242424"><path d="M570 93l-1 1 5 0 1 1 0 4 1-5-1-1z"/><path d="M576 799l0 5 4-3 1 1 0-2z"/></g><g fill="#050505" stroke="#050505"><path d="M826 16l1 1 0 8 1 0 0-10z"/><circle cx="1344" cy="29.5" r="2.25"/><rect x="667" y="84" width="1" height="11"/><path d="M538 90l1 2-1 4 4 0-2-2 0-2 2-2z"/><path d="M637 806l2 3 0 6 1-1 0-7z"/></g><g fill="#be902e" stroke="#be902e"><path d="M505.5 611h23"/></g><g fill="#f2f5f4" stroke="#f2f5f4"><path d="M1310 106l1 1 1-1 6 1 1-2-8 0z"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><rect x="417" y="84" width="4" height="4"/><path d="M1285 369l1 2 8-1 0-1z"/></g><g fill="#888888" stroke="#888888"><path d="M567 514l5 2 5-2z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="406" y="86" width="2" height="7"/><rect x="1530" y="114" width="2" height="7"/><rect x="296" y="578" width="2" height="7"/><rect x="293" y="685" width="2" height="7"/><rect x="678" y="791" width="7" height="2"/><rect x="576" y="805" width="1" height="10"/><rect x="812" y="812" width="7" height="2"/><rect x="846" y="812" width="7" height="2"/><path d="M534 1059l-2 2 0 8 1 0z"/></g><g fill="#242424" stroke="#242424"><path d="M1212 28l0 3 2 2 2 0 0-2-2-1 1-2z"/><path d="M518 93l0 1 3 0 2 2-2 2 1 1 2-2 0-2-2-2z"/><path d="M290 484l0 1 8 0-3-3z"/><path d="M548 520l3 4-1 6 2-2 0-5z"/><path d="M618 531l-2 0-2-2-4 3 7 0z"/><path d="M290 695l0 1 7 0-2-3z"/><path d="M764 805l0 1 5 2 0-5z"/><path d="M589 806l-1 1 0 6 3 1 0-2-2-1z"/><path d="M1256 806l0 8 3 0-2-3z"/><path d="M261 1074l6 0 1-1-2-2-2 0z"/></g><g fill="#050505" stroke="#050505"><path d="M516 93l-4 0-2 2 0 2 3 1-2-2 2-2 3 0z"/><rect x="831" y="798" width="1" height="13"/><rect x="797" y="806" width="2" height="8"/></g><g fill="#be902e" stroke="#be902e"><path d="M650.5 578h22"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M810 633l-5 5 4 0-1-2z"/></g><g fill="#c0392b" stroke="#c0392b"><path d="M518 552l-2 1 1 2-4 4 1 1 5-6z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="515" y="9" width="8" height="2"/><rect x="597" y="26" width="8" height="2"/><path d="M416 92l0 6 3 0-1-4z"/><rect x="398" y="97" width="10" height="1"/><rect x="1379" y="110" width="2" height="7"/><path d="M1228 118l2 5 1 0 1-4z"/><rect x="1064" y="791" width="7" height="2"/></g><g fill="#242424" stroke="#242424"><rect x="420" y="97" width="10" height="1"/><path d="M1421 741l0 1 7 0-3-3-2 2z"/><path d="M842 810l0 3 4 1-2-3 1-1-1-1z"/></g><g fill="#050505" stroke="#050505"><path d="M764 799l0 1 3 0 2 2 0-5z"/><path d="M1308 1039l3 3 0 5 0-5 3-2-1-1z"/><path d="M1304 1064l4 4-2 5 3-4-1-4z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M568 517l1 1 2-1 5 1 1-1-1-1-3 1-4-1z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1186" y="8" width="6" height="2"/><rect x="530" y="95" width="7" height="2"/><rect x="258" y="374" width="6" height="2"/><rect x="614" y="519" width="1" height="9"/><rect x="1347" y="805" width="1" height="9"/><rect x="543" y="812" width="7" height="2"/><rect x="789" y="812" width="7" height="2"/></g><g fill="#242424" stroke="#242424"><path d="M1193 15l-2-1-5 2 0 2z"/><rect x="1404" y="29" width="7" height="2"/><rect x="1228" y="103" width="3" height="4"/><path d="M1312 119l-4 0 0 5 3-1-2-2z"/><rect x="253" y="382" width="9" height="1"/><path d="M1347 804l5-3-5-2z"/><path d="M13 826l-2 0 0 8 1 0z"/></g><g fill="#050505" stroke="#050505"><path d="M1404 26l-1-1-4 5 4 0-1-2z"/><path d="M796 707l3 2 0 6 0-5 3-2-1-1z"/><path d="M1085 810l-2 0 2 3-3 3 3-1 1-2z"/></g><g fill="#548f92" stroke="#548f92"><path d="M1409 622l1 1 3-1 4 1-2-2z"/><path d="M1418 636l-8 1 0 1 7 0z"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="612" y="573" width="6" height="2"/><path d="M1435 854l-2-2-3 3 3 1z"/></g><g fill="#888888" stroke="#888888"><rect x="1268" y="73" width="7" height="2"/><rect x="1228" y="78" width="6" height="2"/><rect x="1194" y="84" width="6" height="2"/><rect x="1206" y="84" width="6" height="2"/><rect x="1275" y="84" width="6" height="2"/><rect x="1398" y="119" width="6" height="2"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M537 84l1 1 7-1-3-1z"/><rect x="543" y="95" width="6" height="2"/><path d="M1343 107l-2 0-1 3-3 0 2 2 3-2z"/><rect x="649" y="526" width="2" height="6"/><rect x="424" y="672" width="9" height="1"/><rect x="945" y="809" width="2" height="6"/><rect x="1064" y="808" width="2" height="6"/></g><g fill="#242424" stroke="#242424"><path d="M1197 15l6 3 1-2-5-2z"/><path d="M394 92l0 6 3 0-2-3 0-3z"/><path d="M990 792l-1 0-3 8 2-1 0-3z"/><path d="M1420 808l0 5 3 1 0-2-2-1 0-3z"/><path d="M1850 847l-1 2-4 0 0 1 7 0z"/></g><g fill="#050505" stroke="#050505"><path d="M1082 25l1 3 3 2-2-6z"/><path d="M1242 25l1 3 3 2-2-6z"/><path d="M539 808l0 4 1 2 2 0-2-3 1-3z"/></g><g fill="#a48e68" stroke="#a48e68"><path d="M1202.5 417h19"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1398" y="106" width="2" height="6"/><rect x="1810" y="854" width="3" height="5"/><rect x="1848" y="854" width="4" height="3"/></g><g fill="#888888" stroke="#888888"><rect x="1199" y="73" width="7" height="2"/><rect x="1263" y="84" width="6" height="2"/><rect x="1386" y="119" width="6" height="2"/><rect x="940" y="1105" width="8" height="1"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1199" y="8" width="5" height="2"/><rect x="1347" y="14" width="8" height="1"/><rect x="496" y="20" width="6" height="2"/><rect x="1342" y="22" width="6" height="2"/><rect x="521" y="89" width="6" height="2"/><rect x="1538" y="115" width="2" height="6"/><rect x="986" y="801" width="1" height="8"/><rect x="800" y="1061" width="1" height="8"/><rect x="1823" y="1068" width="2" height="6"/></g><g fill="#242424" stroke="#242424"><path d="M1113 10l-6 1 0 2 4-2 2 1z"/><path d="M764 22l-1-1-4 5 2 0z"/><path d="M1239 793l-3 0-2-2-2 2-5 0z"/><rect x="709" y="805" width="1" height="8"/><path d="M986 810l3 7 1 0-2-4 0-3z"/><path d="M1437 848l-2 0-2-2-6 2z"/></g><g fill="#050505" stroke="#050505"><path d="M1363 372l-1 1-3-1 0 5z"/></g><g fill="#ffffff" stroke="#ffffff"><circle cx="1220" cy="730" r="2"/><rect x="1634" y="851" width="3" height="4"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M596 622l3 3 2-1-1-3z"/></g><g fill="#888888" stroke="#888888"><rect x="1216" y="78" width="5" height="2"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><rect x="530" y="605" width="8" height="1"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="508" y="89" width="5" height="2"/><path d="M513 99l2 1 6-1-1-1-1 1-2-1z"/><rect x="1263" y="104" width="2" height="5"/><rect x="521" y="515" width="2" height="5"/><rect x="945" y="768" width="2" height="5"/><rect x="1149" y="800" width="2" height="5"/><rect x="541" y="806" width="9" height="1"/><path d="M1794 863l2 2 5 0 0-2-1 1z"/><rect x="1312" y="1062" width="1" height="8"/><path d="M281 1070l-2-1 0 2-3 1 0 2 3-1z"/><path d="M1832 1070l2 3 3 1 0-2-2 0-1-3z"/><path d="M940 1095l-1-1-4 3-2 0 0 1 3 0z"/></g><g fill="#242424" stroke="#242424"><circle cx="624" cy="11" r="2"/><path d="M769 20l-1 2 5 4 0-2z"/><path d="M571 91l5 0 2-2-4 0z"/><path d="M1244 108l2 2 0 2-2 1 2 1 1-4z"/><path d="M1126 791l-3 1 0 4 3-3z"/><path d="M1486 865l-7 3 5 0z"/><path d="M936 1100l0 6 3 0-2-2z"/></g><g fill="#be902e" stroke="#be902e"><path d="M1415.5 583h17"/></g><g fill="#548f92" stroke="#548f92"><path d="M586 600l-3-1-3 3-2 0-2-2 2 2-2 1z"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><rect x="487" y="93" width="4" height="3"/></g><g fill="#888888" stroke="#888888"><rect x="1311" y="103" width="7" height="1"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1337" y="118" width="2" height="5"/><rect x="1287" y="366" width="5" height="2"/><rect x="953" y="768" width="2" height="5"/><rect x="576" y="791" width="1" height="7"/><rect x="1347" y="791" width="1" height="7"/><rect x="1001" y="797" width="7" height="1"/><rect x="805" y="803" width="7" height="1"/><rect x="1120" y="803" width="8" height="1"/><rect x="1134" y="803" width="7" height="1"/><path d="M464 806l0 1 5 1 2-1z"/><rect x="789" y="806" width="8" height="1"/><rect x="678" y="809" width="7" height="1"/><rect x="845" y="809" width="8" height="1"/><path d="M8 1060l-2 1 0 6 1 0 0-6z"/></g><g fill="#242424" stroke="#242424"><rect x="899" y="10" width="3" height="4"/><path d="M544 79l2 2-1 2 2 1 0-4z"/><path d="M1374 807l-7 1 0 1 7-1z"/><path d="M674 810l0 3 4 1-3-3 2-1z"/><path d="M940 1088l-1 1 1 5 2-4z"/></g><g fill="#050505" stroke="#050505"><path d="M1218 707l3 2 0 2 3-3-1-1z"/><path d="M473 796l0 4 2-2 2 0 0-1z"/><path d="M707 800l3 4 0-5z"/></g><g fill="#be902e" stroke="#be902e"><path d="M1416.5 585h16"/></g><g fill="#ffffff" stroke="#ffffff"><rect x="1241" y="110" width="4" height="2"/></g><g fill="#888888" stroke="#888888"><rect x="1222" y="69" width="5" height="2"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><path d="M1232 389.5v15"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1458" y="119" width="5" height="2"/><path d="M513 652l-4 1-1 2 4-1z"/><rect x="390" y="663" width="7" height="1"/><rect x="442" y="669" width="7" height="1"/><rect x="1440" y="731" width="1" height="7"/><rect x="1064" y="799" width="7" height="1"/><rect x="819" y="803" width="7" height="1"/><rect x="1832" y="864" width="2" height="4"/><path d="M1581 1070l-2-1 0 2-3 3 4-2z"/><path d="M1300 1071l1 2 4 1-1-2z"/></g><g fill="#242424" stroke="#242424"><path d="M1383 102l-3 6 1 2z"/><path d="M1470 119l-2 0 1 3-2 2 2 0z"/><rect x="1251" y="381" width="2" height="6"/><rect x="291" y="680" width="3" height="4"/><rect x="1422" y="726" width="4" height="3"/><rect x="709" y="791" width="1" height="7"/><rect x="623" y="792" width="1" height="7"/><path d="M1029 798l-2 2-3 0 5 1z"/><path d="M1031 807l-7 1 0 1 7-1z"/><path d="M1839 853l-7 3 4 0z"/></g><g fill="#548f92" stroke="#548f92"><rect x="810" y="637" width="5" height="2"/><rect x="1436" y="636" width="6" height="2"/></g><g fill="#b8a788" stroke="#b8a788"><path d="M515 534.5v15"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M717.5 579h14"/><rect x="797" y="731" width="3" height="4"/><rect x="1042" y="1063" width="3" height="4"/></g><g fill="#888888" stroke="#888888"><path d="M1243 69l6-1-5-1z"/><path d="M933 1089l3 1 3-2-5 0z"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><path d="M1234 389.5v14"/></g><g fill="#dbdedd" stroke="#dbdedd"><path d="M705.5 577h14"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1131" y="11" width="6" height="1"/><path d="M1247 76l-2 0-3 3 2 0z"/><rect x="543" y="89" width="5" height="2"/><rect x="1244" y="375" width="5" height="2"/><rect x="403" y="663" width="6" height="1"/><rect x="419" y="663" width="6" height="1"/><rect x="479" y="663" width="6" height="1"/><rect x="455" y="669" width="6" height="1"/><path d="M1291 806l0 1 6 1-2-2z"/><path d="M831 812l3 6-1-6z"/><rect x="1401" y="849" width="5" height="2"/><rect x="1622" y="849" width="5" height="2"/><path d="M1637 849l1 6 1 0 0-4z"/></g><g fill="#242424" stroke="#242424"><path d="M865 22l-1 1 1 2 3 1z"/><path d="M1241 117l-1 4 3 1-2-2z"/><path d="M1380 118l3 7-2-7z"/><rect x="1359" y="378" width="1" height="6"/><path d="M1284 382l-1 1 1 5 0-4 2-1z"/><path d="M611 516l2 0 2 2-1-4z"/><rect x="1155" y="799" width="2" height="4"/><path d="M520 1060l3-2 3 2 1-1-1-1-5 0z"/></g><g fill="#050505" stroke="#050505"><path d="M1339 19l1-1 6 0 0-1-7 1z"/><path d="M1576 44l4 4 0-3z"/><rect x="1362" y="806" width="4" height="3"/></g><g fill="#be902e" stroke="#be902e"><path d="M479.5 611h14"/></g><g fill="#548f92" stroke="#548f92"><path d="M591 627l-5 4 3-1z"/><rect x="1001" y="634" width="2" height="4"/><path d="M576 636l-6 2 5 0z"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M294 159l-3 3 1 1 2-1z"/></g><g fill="#0e6b70" stroke="#0e6b70"><path d="M986 635l3 3 2 0-3-3z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="627" y="9" width="4" height="2"/><rect x="1229" y="113" width="5" height="2"/><path d="M247 380l5 3 0-2z"/><rect x="392" y="651" width="6" height="1"/><rect x="401" y="651" width="6" height="1"/><rect x="492" y="663" width="6" height="1"/><rect x="584" y="726" width="5" height="2"/><rect x="516" y="793" width="6" height="1"/><rect x="818" y="793" width="6" height="1"/><rect x="1332" y="793" width="6" height="1"/><rect x="1366" y="793" width="6" height="1"/><rect x="768" y="809" width="1" height="6"/><rect x="1224" y="849" width="5" height="2"/><rect x="1233" y="849" width="5" height="2"/><rect x="1667" y="858" width="6" height="1"/><path d="M1679 861l2 3 2-1-1-2z"/><rect x="1396" y="863" width="5" height="2"/><rect x="1617" y="863" width="5" height="2"/><rect x="1276" y="867" width="6" height="1"/><path d="M779 1072l5 2-3-3z"/></g><g fill="#242424" stroke="#242424"><path d="M1106 28l2 2 3 0-4-3z"/><path d="M834 792l-3 5 2 0z"/><path d="M817 798l5 3 0-2-2 0-2-2z"/><path d="M813 798l-4 1-1 2 5-2z"/><path d="M1881 826l-1 1 3 3 0-4z"/><rect x="262" y="1058" width="3" height="3"/></g><g fill="#050505" stroke="#050505"><path d="M623 800l1 3 3-1z"/></g><g fill="#bb974c" stroke="#bb974c"><path d="M730.5 577h13"/></g><g fill="#548f92" stroke="#548f92"><rect x="992" y="636" width="5" height="2"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><path d="M1211 879l2 1 0 2 3-3z"/></g><g fill="#0e6b70" stroke="#0e6b70"><rect x="796" y="629" width="5" height="2"/><path d="M1432 629l-1-1-3 3 2 0z"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1144" y="11" width="5" height="1"/><rect x="1224" y="14" width="5" height="1"/><path d="M399 85l-1 1 3 3 1-1z"/><rect x="289" y="259" width="5" height="2"/><rect x="263" y="380" width="5" height="2"/><rect x="433" y="663" width="5" height="1"/><rect x="768" y="791" width="1" height="5"/><rect x="561" y="793" width="5" height="1"/><rect x="646" y="794" width="4" height="2"/><rect x="516" y="800" width="6" height="1"/><rect x="1440" y="846" width="1" height="5"/><rect x="1410" y="849" width="5" height="2"/><rect x="1799" y="849" width="4" height="2"/><rect x="1270" y="858" width="5" height="1"/><rect x="1282" y="858" width="5" height="1"/></g><g fill="#242424" stroke="#242424"><rect x="843" y="16" width="3" height="3"/><rect x="665" y="78" width="2" height="5"/><rect x="428" y="87" width="1" height="5"/><rect x="665" y="96" width="2" height="5"/><path d="M291 470l3 3 0-3-1-1z"/><rect x="854" y="812" width="3" height="2"/><rect x="1679" y="865" width="3" height="3"/></g><g fill="#050505" stroke="#050505"><path d="M1123 797l1 3 3-1z"/></g><g fill="#be902e" stroke="#be902e"><path d="M508.5 607h12"/></g><g fill="#bb974c" stroke="#bb974c"><path d="M731.5 579h12"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1146" y="20" width="4" height="2"/><path d="M394 87l-1-1-3 3 2 0z"/><rect x="1511" y="103" width="5" height="1"/><rect x="289" y="273" width="4" height="2"/><rect x="293" y="379" width="5" height="1"/><rect x="1287" y="382" width="6" height="1"/><rect x="454" y="663" width="5" height="1"/><rect x="281" y="689" width="5" height="1"/><rect x="485" y="793" width="5" height="1"/><rect x="807" y="793" width="5" height="1"/><rect x="1679" y="858" width="5" height="1"/></g><g fill="#242424" stroke="#242424"><rect x="628" y="801" width="7" height="1"/></g><g fill="#be902e" stroke="#be902e"><rect x="539" y="605" width="7" height="1"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><path d="M528.5 611h10"/></g><g fill="#cee1e2" stroke="#cee1e2"><path d="M1004.5 600h10"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="481" y="666" width="4" height="1"/><rect x="514" y="669" width="4" height="1"/><rect x="971" y="794" width="4" height="1"/><rect x="671" y="801" width="6" height="1"/><rect x="674" y="805" width="4" height="1"/><rect x="527" y="1060" width="1" height="4"/></g><g fill="#242424" stroke="#242424"><rect x="1269" y="19" width="3" height="3"/><rect x="721" y="28" width="3" height="2"/><rect x="843" y="28" width="3" height="2"/><rect x="1099" y="28" width="3" height="2"/><rect x="1238" y="864" width="4" height="1"/></g><g fill="#76a2a4" stroke="#76a2a4"><rect x="1442" y="621" width="3" height="2"/></g><g fill="#b8a788" stroke="#b8a788"><path d="M486.5 565h10"/></g><g fill="#b8c2cc" stroke="#b8c2cc"><rect x="490" y="82" width="3" height="2"/></g><g fill="#888888" stroke="#888888"><rect x="1312" y="107" width="4" height="1"/></g><g fill="#cee1e2" stroke="#cee1e2"><path d="M794.5 600h9"/><path d="M1215.5 600h9"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="309" y="55" width="4" height="1"/><rect x="309" y="160" width="4" height="1"/><rect x="486" y="800" width="4" height="1"/></g><g fill="#242424" stroke="#242424"><rect x="1047" y="20" width="2" height="2"/><rect x="1166" y="20" width="2" height="2"/><rect x="473" y="791" width="1" height="4"/><rect x="686" y="812" width="3" height="2"/></g><g fill="#be902e" stroke="#be902e"><path d="M482.5 607h9"/></g><g fill="#b8a788" stroke="#b8a788"><path d="M633.5 576h9"/></g><g fill="#888888" stroke="#888888"><rect x="1312" y="119" width="4" height="1"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><rect x="1131" y="20" width="3" height="2"/><rect x="451" y="94" width="4" height="1"/><rect x="1551" y="103" width="2" height="3"/><rect x="939" y="774" width="2" height="3"/></g><g fill="#242424" stroke="#242424"><rect x="309" y="686" width="4" height="1"/><rect x="609" y="799" width="2" height="2"/><rect x="473" y="801" width="1" height="4"/><rect x="609" y="809" width="2" height="3"/></g><g fill="#be902e" stroke="#be902e"><path d="M804.5 585h8"/></g><g fill="#bb974c" stroke="#bb974c"><path d="M991 575l0 3 4 1-3 0z"/><path d="M735.5 583h8"/></g><g fill="#c1a770" stroke="#c1a770"><path d="M676.5 577h8"/><path d="M495.5 606h8"/></g><g fill="#b8a788" stroke="#b8a788"><path d="M635.5 582h8"/></g><g fill="#ffffff" stroke="#ffffff"><path d="M1217.5 21h7"/></g><g fill="#888888" stroke="#888888"><rect x="571" y="518" width="2" height="2"/></g><g fill="#e7e7e7" stroke="#e7e7e7"><path d="M1120 131l0 2 3 2-2-1z"/><rect x="612" y="581" width="1" height="3"/></g><g fill="#8a6d3b" stroke="#8a6d3b"><rect x="594" y="602" width="4" height="1"/></g><g fill="#cee1e2" stroke="#cee1e2"><path d="M795.5 605h7"/><path d="M1216.5 605h7"/></g><g fill="#5e5e5e" stroke="#5e5e5e"><path d="M1339.5 19h7"/><rect x="1237" y="104" width="3" height="2"/><rect x="1448" y="118" width="2" height="2"/><rect x="1492" y="118" width="2" height="2"/><rect x="1277" y="120" width="1" height="3"/><rect x="1287" y="371" width="4" height="1"/><rect x="1307" y="793" width="3" height="1"/><rect x="680" y="797" width="3" height="1"/><rect x="1853" y="849" width="3" height="1"/></g><g fill="#242424" stroke="#242424"><rect x="899" y="23" width="2" height="2"/><rect x="264" y="353" width="3" height="2"/><rect x="309" y="581" width="4" height="1"/><rect x="1212" y="804" width="4" height="1"/></g><g fill="#050505" stroke="#050505"><path d="M1804 859l-2 5 2-2z"/></g><g fill="#be902e" stroke="#be902e"><rect x="626" y="576" width="3" height="2"/><path d="M560.5 605h7"/><path d="M522.5 606h7"/></g><g fill="#548f92" stroke="#548f92"><rect x="1201" y="574" width="1" height="4"/><rect x="1201" y="584" width="1" height="4"/></g></g><g class="tx"></g></svg></figure><p><i class="g">patrol.py v0.9 · 시드 0 · MuJoCo 3.17.0 실제 실행</i></p></div><div><p><b class="t">그림에서 볼 곳</b></p><div class="tb"><table><colgroup><col style="width:18%"><col style="width:82%"></colgroup><tbody><tr><th scope="row" class="t"><i class="t">노란 선</i></th><td class="t">로봇 경로. CP1 앞에서 낙하물을 피해 돌아감</td></tr><tr><th scope="row"><i class="t">빨간 ×</i></th><td>기록한 낙하물 위치</td></tr><tr><th scope="row"><i class="t">아래 띠</i></th><td>상태가 바뀐 시각</td></tr></tbody></table></div><p><b class="t">로그 앞부분 (demo_log.csv)</b></p><pre>t_s,state
+0.05,S2
+1.55,S8
+3.55,S4
+9.6,S2
+12.15,S3</pre></div></div><p class="src">11일차 · 예시 결과물 · 로봇 B</p></div></li>
+<li class="dk-slide" id="p9"><div class="dk-head"><a class="dk-no" href="#p9">9쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p8">이전 쪽</a><a href="#p10">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 통합 기록 예시문 · 로봇 A</span></h3><p class="lede">통합 기록 전문이다. 잇는 순서 · 데모 한 판 · 찾은 문제 · 남은 일. 숫자는 예시.</p><div class="card w"><pre>robot_A/docs/integration.md</pre><div class="card"><div class="cols" style="--c:50fr 50fr"><div><p><b>통합 기록 — 음료 진열 로봇팔</b></p><p><i class="g">04 Development · 작성 박(개발) · 검토 최(QA) · 11일차 · 숫자는 예시(가상)</i></p><p><b class="t">잇는 순서 (하나씩 붙이고 매번 돌린다)</b></p><div class="tb"><table><colgroup><col style="width:8%"><col style="width:31%"><col style="width:31%"><col style="width:30%"></colgroup><thead class="s"><tr><th>단계</th><th>이은 것</th><th>시험</th><th>결과</th></tr></thead><tbody><tr><th scope="row"><i class="t">1</i></th><td>장면 + 인식</td><td>병 10개 위치·색</td><td>10/10</td></tr><tr><th scope="row"><i class="t">2</i></th><td>+ 역기구학 + 이동</td><td>병 위로 손끝 이동</td><td>오차 3 mm</td></tr><tr><th scope="row"><i class="t">3</i></th><td>+ 집게</td><td>I-01 병 1개 집어 칸에 놓기</td><td>성공</td></tr><tr><th scope="row"><i class="t">4</i></th><td>+ 상태 기계 + 안전 + 기록</td><td>한 판 (10병)</td><td>9/10, 164 초, 낙하 <i class="g">0</i></td></tr></tbody></table></div><p><b class="t">데모 한 판 (시드 0)</b></p><p>9개를 맞는 칸에 놓았다. 1개는 집기 2회 실패 후 건너뜀(전이표대로)</p></div><div><p><b class="t">통합에서 찾은 문제</b></p><div class="tb"><table><colgroup><col style="width:26%"><col style="width:35%"><col style="width:39%"></colgroup><thead class="s"><tr><th>문제</th><th>원인</th><th>조치</th></tr></thead><tbody><tr><th scope="row"><i class="t">손끝이 병 위에서</i> <i class="t">멈추지 않고 지나침</i></th><td>이동이 도착을 '관절 오차'로, 상태 기계는 '손끝 오차'로 봄</td><td>software.md 에 도착 기준을 손끝 5 mm 로 통일</td></tr><tr><th scope="row"><i class="t">카메라 좌표와 로봇</i> <i class="t">좌표가 2 cm</i> <i class="t">어긋남</i></th><td>box_cam 위치를 장면과 다르게 씀</td><td>장면 파일에서 읽게 고침</td></tr></tbody></table></div><p><b class="t">남은 일</b></p><p>30회 평가(12일차)</p></div></div></div></div><p class="src">11일차 · 예시문 · 파일 robot_A/docs/integration.md · 숫자는 설명용 가상의 값</p></div></li>
+<li class="dk-slide" id="p10"><div class="dk-head"><a class="dk-no" href="#p10">10쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p9">이전 쪽</a><a href="#p11">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 통합 기록 예시문 · 로봇 B</span></h3><p class="lede">통합 기록 전문이다. 잇는 순서 · 데모 한 판 · 찾은 문제 · 남은 일. B 는 실제 실행 결과.</p><div class="card w"><pre>robot_B/docs/integration.md</pre><div class="card"><div class="cols" style="--c:50fr 50fr"><div><p><b>통합 기록 — 창고 순찰 바퀴 로봇</b></p><p><i class="g">04 Development · 작성 오(개발) · 검토 정(QA) · 11일차 · patrol.py v0.9 실제 실행</i></p><p><b class="t">잇는 순서</b></p><div class="tb"><table><colgroup><col style="width:9%"><col style="width:37%"><col style="width:28%"><col style="width:25%"></colgroup><thead class="s"><tr><th>단계</th><th>이은 것</th><th>시험</th><th>결과</th></tr></thead><tbody><tr><th scope="row"><i class="t">1</i></th><td>장면 + 라이다</td><td>광선 271개 거리</td><td>선반·낙하물에 닿음</td></tr><tr><th scope="row"><i class="t">2</i></th><td>+ 경로 추종</td><td>CP1 까지</td><td>도착 0.2 m 안</td></tr><tr><th scope="row"><i class="t">3</i></th><td>+ 상태 기계</td><td>I-01 체크포인트 5곳</td><td>5/5</td></tr><tr><th scope="row"><i class="t">4</i></th><td>+ 낙하물 판정 + 우회 + 기록</td><td>한 판 (시드 0)</td><td>아래</td></tr></tbody></table></div><p><b class="t">데모 한 판 (시드 0)</b></p><p>체크포인트 5/5 · 50.3 초 · 충돌 0 · 낙하물 2/2 기록(오차 0.20, 0.17 m) · 멈춤 1번 → 우회</p></div><div><p><b class="t">통합에서 찾은 문제</b></p><div class="tb"><table><colgroup><col style="width:27%"><col style="width:41%"><col style="width:32%"></colgroup><thead class="s"><tr><th>문제</th><th>원인</th><th>조치</th></tr></thead><tbody><tr><th scope="row"><i class="t">처음부터 충돌</i> <i class="t">50번으로 나옴</i></th><td>충돌 검사가 <b>로봇 자기 몸</b>도 장애물로 셈</td><td>검사에서 로봇 몸 제외</td></tr><tr><th scope="row"><i class="t">경로 옆 낙하물에</i> <i class="t">부딪힘</i></th><td>'앞'을 각도 ±25° 로 봐서 몸 옆 물체를 놓침</td><td>'몸 폭 안, 앞 0.3 m' 로 바꿈</td></tr></tbody></table></div><p><b class="t">단순화 (알고 쓰기)</b></p><p>로봇은 속도 명령대로 옮겼다(바퀴 마찰 없음). 낙하물 판정은 시뮬레이터가 아는 물체 이름을 썼다</p><p><b class="t">남은 일</b></p><p>30회 평가(12일차)</p></div></div></div></div><p class="src">11일차 · 예시문 · 파일 robot_B/docs/integration.md · 숫자는 설명용 가상의 값</p></div></li>
+<li class="dk-slide" id="p11"><div class="dk-head"><a class="dk-no" href="#p11">11쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p10">이전 쪽</a><a href="#p12">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 통합 기록 예시문 · 로봇 C</span></h3><p class="lede">통합 기록 전문이다. 잇는 순서 · 데모 한 판 · 찾은 문제 · 남은 일. 숫자는 예시.</p><div class="card w"><pre>robot_C/docs/integration.md</pre><div class="card"><div class="cols" style="--c:50fr 50fr"><div><p><b>통합 기록 — 바닥 물건 줍는 Stretch</b></p><p><i class="g">04 Development · 작성 장(개발) · 검토 임(QA) · 11일차 · 숫자는 예시(가상)</i></p><p><b class="t">잇는 순서</b></p><div class="tb"><table><colgroup><col style="width:8%"><col style="width:35%"><col style="width:28%"><col style="width:29%"></colgroup><thead class="s"><tr><th>단계</th><th>이은 것</th><th>시험</th><th>결과</th></tr></thead><tbody><tr><th scope="row"><i class="t">1</i></th><td>장면 + 물건 찾기</td><td>물건 5개 위치</td><td>오차 2 cm</td></tr><tr><th scope="row"><i class="t">2</i></th><td>+ 접근</td><td>물건 옆 0.6 m 멈춤</td><td>5/5</td></tr><tr><th scope="row"><i class="t">3</i></th><td>+ 팔·집게</td><td>I-01 컵 1개 수거함에</td><td>성공</td></tr><tr><th scope="row"><i class="t">4</i></th><td>+ 상태 기계 + 접힘 검사 + 기록</td><td>한 판 (5개)</td><td>4/5, 271 초, 충돌 0</td></tr></tbody></table></div><p><b class="t">데모 한 판 (시드 0)</b></p><p>4개를 넣었다. 상자 1개는 두 번 다 미끄러져 건너뜀</p></div><div><p><b class="t">통합에서 찾은 문제</b></p><div class="tb"><table><colgroup><col style="width:24%"><col style="width:43%"><col style="width:33%"></colgroup><thead class="s"><tr><th>문제</th><th>원인</th><th>조치</th></tr></thead><tbody><tr><th scope="row"><i class="t">접근 후 팔이 물건</i> <i class="t">반대쪽으로 펴짐</i></th><td>몸 방향(yaw) 단위를 base 는 도, arm 은 rad 로 씀</td><td>모두 rad 로 (software.md 규칙)</td></tr><tr><th scope="row"><i class="t">한 판이 6분 넘게</i> <i class="t">걸림</i></th><td>찾기를 물건마다 다시 함</td><td>처음 한 번 찾고 목록을 씀</td></tr></tbody></table></div><p><b class="t">남은 일</b></p><p>30회 평가(12일차). 한 판이 느려 30회에 약 2.5 시간 → 밤새 돌리기</p></div></div></div></div><p class="src">11일차 · 예시문 · 파일 robot_C/docs/integration.md · 숫자는 설명용 가상의 값</p></div></li>
+<li class="dk-slide" id="p12"><div class="dk-head"><a class="dk-no" href="#p12">12쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p11">이전 쪽</a><a href="#p13">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 데모를 남기는 법</span></h3><p class="lede">데모는 '돌아갔다'로 끝내지 않는다. <b>다시 돌릴 수 있게</b> 남긴다.</p><div class="tb"><table><colgroup><col style="width:16%"><col style="width:40%"><col style="width:44%"></colgroup><thead class="s"><tr><th>남길 것</th><th>어떻게</th><th>왜</th></tr></thead><tbody><tr><th scope="row"><i class="t">시드</i></th><td>run.py --seed 0</td><td>같은 시드 = 같은 장면·같은 결과 → 다시 볼 수 있다</td></tr><tr><th scope="row"><i class="t">영상</i></th><td>뷰어 화면 녹화 또는 렌더링 저장</td><td>숫자로 안 보이는 이상한 움직임을 본다</td></tr><tr><th scope="row"><i class="t">로그</i></th><td>상태가 바뀔 때마다 시각·상태 한 줄 (csv)</td><td>전이표와 대조, 12일차 실패 원인 찾기</td></tr><tr><th scope="row"><i class="t">결과 한 줄</i></th><td>results.csv 에 판정 함수 결과</td><td>12일차 30회 평가와 같은 형식</td></tr><tr><th scope="row"><i class="t">코드 판</i></th><td>저장소 커밋 번호</td><td>어떤 코드로 돌렸는지</td></tr></tbody></table></div><p class="src">11일차 · 데모</p></div><p class="dk-err"><b>고쳐 읽기</b>시드가 같아도 코드 판이나 난수를 쓰는 순서가 달라지면 장면이 달라질 수 있습니다. 설정, 장면, 실행 명령과 환경도 남깁니다. <a href="../../team/index.html#day11" data-site-key="team" data-site-path="team/index.html#day11">팀프로젝트에서 보기</a></p></li>
+<li class="dk-slide" id="p13"><div class="dk-head"><a class="dk-no" href="#p13">13쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p12">이전 쪽</a><a href="#p14">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 전공자는 이렇게 한다</span></h3><p class="lede">실물 로봇은 컴퓨터 안 → 일부 실물 → 전체 실물 순으로 <b>단계를 나눠</b> 통합한다. 우리는 강의로만 본다.</p><div class="tb"><table><colgroup><col style="width:26%"><col style="width:36%"><col style="width:38%"></colgroup><thead class="s"><tr><th>전공자가 하는 일</th><th>무엇으로</th><th>왜</th></tr></thead><tbody><tr><th scope="row"><i class="t">SIL (소프트웨어 통합)</i></th><td>시뮬레이터 + 실제 코드</td><td>우리가 오늘 한 것</td></tr><tr><th scope="row"><i class="t">HIL (일부 실물)</i></th><td>실제 제어기·모터 + 시뮬레이션 몸</td><td>타이밍·통신 문제는 실물에서만 나온다</td></tr><tr><th scope="row"><i class="t">실물 통합 시험</i></th><td>시험장, 안전 울타리</td><td>마찰·흔들림·조명 같은 실제 조건</td></tr><tr><th scope="row"><i class="t">로그 기록 도구</i></th><td>센서·명령을 통째로 녹화하고 다시 재생</td><td>같은 상황을 몇 번이고 다시 본다</td></tr></tbody></table></div><dl><dt>SIL</dt><dd>software-in-the-loop</dd><dt>HIL</dt><dd>hardware-in-the-loop. 실물 일부를 시뮬레이션과 함께 돌리는 시험</dd></dl><p class="src">11일차 · 강의·예시 (수강생 산출물 아님)</p></div></li>
+<li class="dk-slide" id="p14"><div class="dk-head"><a class="dk-no" href="#p14">14쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p13">이전 쪽</a><a href="#p15">다음 쪽</a></span></div><div class="rd"><h3><span><i class="t">11일차</i> 에이전트에게 맡기는 법</span></h3><p class="lede">메인 반복문을 맡길 때는 <b>잇는 순서와 로그 형식</b>을 정해 준다.</p><div class="cols" style="--c:52fr 48fr"><div><p><b class="t">요청 예</b></p><div class="card"><p>src/run.py 에 main(seed) 를 만들어 줘. 매 0.05 초마다 lidar.scan → obstacle → fsm.step → follow.cmd 순서로 부르고, 상태가 바뀔 때만 logs/run_{seed}.csv 에 "t_s,state" 한 줄을 써 줘. 끝나면 judge.py 결과를 results.csv 에 한 줄 더해 줘. 다른 모듈은 고치지 마.</p></div></div><div><p><b class="t">받은 결과 검토</b></p><div class="tb"><table><colgroup><col style="width:23%"><col style="width:77%"></colgroup><thead class="s"><tr><th>확인</th><th>방법</th></tr></thead><tbody><tr><th scope="row"><i class="t">같은 결과</i></th><td>같은 시드로 두 번 → results 줄이 같은가</td></tr><tr><th scope="row"><i class="t">순서</i></th><td>로그의 상태 순서가 전이표에 있는 화살표인가</td></tr><tr><th scope="row"><i class="t">처음 이상한 값</i></th><td>충돌·시간이 터무니없으면 검사 도구부터</td></tr><tr><th scope="row"><i class="t">기록</i></th><td>integration.md 에 문제·원인·조치</td></tr></tbody></table></div></div></div><p class="src">11일차 · 에이전트 가이드</p></div></li>
+<li class="dk-slide" id="p15"><div class="dk-head"><a class="dk-no" href="#p15">15쪽</a><span class="dk-of">/ 15</span><span class="dk-pn"><a href="#p14">이전 쪽</a></span></div><div class="rd"><h3><span>11일차 정리</span></h3><p><b class="t">학습 목표</b> <i class="g">① 하나씩 붙이기 · ② 어긋나는 곳 · ③ 데모 한 판 · ④ 단순화 기록</i></p><div class="card t"><p><b class="t">통합</b> 센서 쪽부터 하나씩, 붙일 때마다 돌린다</p></div><div class="card t"><p><b class="t">어긋남</b> 단위 · 좌표 · 기준 · 시험 도구 · 요구사항의 뜻</p></div><div class="card t"><p><b class="t">데모</b> 시드 · 영상 · 로그 · 결과 한 줄 · 코드 판을 남겨 다시 돌릴 수 있게</p></div><p><i class="t">다음 날 제출 ▶ src/run.py, 데모 영상, logs/, docs/integration.md</i><br><i class="t">다음 강의 ▶ 12일차 · 30회 평가 (스테이지 05 Verification)</i></p><p class="src">11일차 · 정리</p></div></li>
+</ol></main>
+<footer class="dk-foot wrap"><p>원본은 팀프로젝트 11일차 통합과 데모.pdf(1,588,784바이트, 2026-12-28 저장, sha256 ff12d3a6db09b1fd…)입니다.</p><p>글의 자리와 크기는 PDFium 161.0.8216.0(pypdfium2 5.16.1)으로 PDF의 글자 층에서 읽었고, 표와 카드와 그림은 쪽 그림의 색면을 OpenCV로 나누어 찾았습니다. 쪽 그림은 싣지 않았습니다.</p><p>교안의 글과 그림은 수업 자료에서 옮기거나 다시 그린 것이고, 저작권은 각 저작권자에게 있습니다.</p></footer>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {"found": "{n}쪽 찾음", "none": "맞는 쪽이 없습니다.", "page": "{n}쪽", "expand": "교안 확대", "collapse": "나란히 보기", "unavailable": "교안 이미지가 없어 슬라이드의 텍스트를 표시합니다."};
+  var root = document.documentElement;
+  var bar = document.getElementById('dk-bar');
+  function setBar() { if (bar) root.style.setProperty('--dk-bar-h', bar.offsetHeight + 'px'); }
+  setBar();
+  if (window.ResizeObserver && bar) new ResizeObserver(setBar).observe(bar);
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.dk-slide'));
+  var total = slides.length;
+  for (const button of document.querySelectorAll('.dk-zoom')) {
+    button.addEventListener('click', () => {
+      const expanded = button.closest('.dk-compare').classList.toggle('is-expanded');
+      button.textContent = expanded ? WORDS.collapse : WORDS.expand;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+  // The slide pictures are optional: a copy of the site without them shows the text of each page in their place.
+  for (const image of document.querySelectorAll('.dk-frame img')) {
+    function showTranscript() {
+      const slide = image.closest('.dk-slide');
+      image.parentElement.hidden = true;
+      const zoom = slide.querySelector('.dk-zoom');
+      if (zoom) zoom.hidden = true;
+      const transcript = slide.querySelector('.dk-text');
+      if (transcript) {
+        transcript.open = true;
+        transcript.querySelector('summary').textContent = WORDS.unavailable;
+      }
+    }
+    if (image.complete && !image.naturalWidth) showTranscript();
+    else image.addEventListener('error', showTranscript, {once:true});
+  }
+  var form = document.getElementById('dk-go');
+  var num = document.getElementById('dk-n');
+  function jump(n) {
+    n = Math.max(1, Math.min(total, n));
+    var id = 'p' + n;
+    if (location.hash === '#' + id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    } else {
+      location.hash = id;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt(num.value, 10);
+    if (n) jump(n);
+  });
+  // The page near the top of the window becomes the jump box's placeholder.
+  if (window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) num.placeholder = en.target.id.slice(1); });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    slides.forEach(function (s) { seen.observe(s); });
+  }
+  // Search: every word typed must occur on the page; case and spaces are ignored.
+  var q = document.getElementById('dk-q');
+  var hits = document.getElementById('dk-hits');
+  var count = document.getElementById('dk-count');
+  var pages = null, timer = 0;
+  function flatten(text) {
+    var s = '', at = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (/\s/.test(c)) continue;
+      s += c.toLowerCase();
+      at.push(i);
+    }
+    return { s: s, at: at };
+  }
+  function index() {
+    if (!pages) {
+      pages = slides.map(function (s) {
+        var pre = s.querySelector('.rd'), words = [], node, tex = false, was;  // the page drawn again
+        for (var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); (node = walk.nextNode());) {
+          if (node.parentNode.closest('.tx-m, .cm-reading')) continue;  // search the original text once
+          was = tex; tex = !!node.parentNode.closest('.tx');  // a formula in a line belongs to its neighbours
+          if (words.length && (tex || was)) words[words.length - 1] += node.data; else words.push(node.data);
+        }
+        var text = words.join(' ');
+        return { n: parseInt(s.id.slice(1), 10), text: text, flat: flatten(text) };
+      });
+    }
+    return pages;
+  }
+  function snippet(p, word) {
+    var k = p.flat.s.indexOf(word), from = p.flat.at[k], to = p.flat.at[k + word.length - 1] + 1;
+    var a = Math.max(0, from - 30), b = Math.min(p.text.length, to + 60);
+    var clean = function (t) { return t.replace(/\s+/g, ' '); };
+    var span = document.createElement('span');
+    span.className = 'h-s';
+    span.appendChild(document.createTextNode((a > 0 ? '… ' : '') + clean(p.text.slice(a, from))));
+    var mark = document.createElement('mark');
+    mark.textContent = clean(p.text.slice(from, to));
+    span.appendChild(mark);
+    span.appendChild(document.createTextNode(clean(p.text.slice(to, b)) + (b < p.text.length ? ' …' : '')));
+    return span;
+  }
+  function run() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.textContent = '';
+    if (!words.length) { hits.hidden = true; count.textContent = ''; return; }
+    var found = index().filter(function (p) {
+      return words.every(function (w) { return p.flat.s.indexOf(w) >= 0; });
+    });
+    found.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#p' + p.n;
+      var n = document.createElement('span');
+      n.className = 'h-p';
+      n.textContent = WORDS.page.replace('{n}', p.n);
+      a.appendChild(n);
+      a.appendChild(snippet(p, words[0]));
+      li.appendChild(a);
+      hits.appendChild(li);
+    });
+    hits.hidden = found.length === 0;
+    count.textContent = found.length ? WORDS.found.replace('{n}', found.length) : WORDS.none;
+  }
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+  q.addEventListener('focus', function () { if (hits.childNodes.length) hits.hidden = false; });
+  hits.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a) return;
+    hits.hidden = true;
+    setBar();  // the bar is shorter now; the jump below must use its new height
+    if (a.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) el.scrollIntoView();
+    }
+  });
+})();
+</script><script defer src="../../editor.js"></script>
+<script>
+(function(){
+  'use strict';
+  var nav = document.getElementById('site-nav');
+  if (!nav) return;
+  var root = nav.getAttribute('data-site-root') || '';
+  var IS_MAIN = false;
+  var BUILT_JOINED = ["ch1", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch2", "ch20", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "cone", "day2", "depth", "detgrad", "dwa", "exercise", "exercise1", "exercise2", "exercise3", "generative", "glossary", "guide", "hbkb", "index", "labcopy", "linalg", "materials", "midterm", "midterm1", "midterm2", "midterm3", "midterm4", "midterm5", "nn", "notebooks", "notebooks1", "notebooks2", "notebooks3", "notebooks4", "notebooks5", "rank", "solutions", "symbols", "team", "trainer", "transformer", "wiki"];
+  var PAGES = {"index": {"title": "로봇 수업 색인", "path": "index.html"}, "ch1": {"title": "1장 로봇과 피드백 제어", "path": "ch1/index.html"}, "ch2": {"title": "2장 좌표계와 회전", "path": "ch2/index.html"}, "day2": {"title": "손끝과 관절 사이", "path": "day2/index.html"}, "ch4": {"title": "4장 MuJoCo 입문", "path": "ch4/index.html"}, "ch5": {"title": "5장 ROS 2 기초", "path": "ch5/index.html"}, "ch6": {"title": "6장 URDF와 시각화", "path": "ch6/index.html"}, "ch7": {"title": "7장 하드웨어: 서보, 센서, 직렬 통신", "path": "ch7/index.html"}, "ch8": {"title": "8장 센서와 칼만 필터: 흔들리는 숫자에서 진짜 값 찾기", "path": "ch8/index.html"}, "ch9": {"title": "9장 로봇 비전: 카메라로 세상을 재기", "path": "ch9/index.html"}, "ch10": {"title": "10장 사람 자세와 동작 추정: 로봇이 사람을 읽는 법", "path": "ch10/index.html"}, "depth": {"title": "깊이 모호성 그림 풀이", "path": "depth/index.html"}, "ch11": {"title": "11장 SLAM 입문: 지도를 그리며 내 위치 찾기", "path": "ch11/index.html"}, "ch12": {"title": "12장 PID 제어: 목표를 따라가는 가장 오래된 지혜", "path": "ch12/index.html"}, "ch13": {"title": "13장 경로 계획: 부딪히지 않는 길 찾기", "path": "ch13/index.html"}, "ch14": {"title": "14장 내비게이션: 바퀴 로봇을 목적지까지", "path": "ch14/index.html"}, "dwa": {"title": "동적 창(DWA) 그림 풀이", "path": "dwa/index.html"}, "ch15": {"title": "15장 매니퓰레이션: 물건을 잡고 옮기기", "path": "ch15/index.html"}, "cone": {"title": "마찰 원뿔 그림 풀이", "path": "cone/index.html"}, "ch16": {"title": "16장 MPC 맛보기: 앞을 내다보며 움직이기", "path": "ch16/index.html"}, "ch17": {"title": "17장 강화 학습: 시행착오로 배우는 로봇", "path": "ch17/index.html"}, "ch18": {"title": "18장 모방 학습: 보고 따라 하는 로봇", "path": "ch18/index.html"}, "ch19": {"title": "19장 로봇 파운데이션 모델과 언어 지시", "path": "ch19/index.html"}, "ch20": {"title": "20장 sim2real: 시뮬레이션에서 현실로", "path": "ch20/index.html"}, "team": {"title": "팀프로젝트 따라잡기", "path": "team/index.html"}, "glossary": {"title": "로봇공학 용어집", "path": "glossary/index.html"}, "wiki": {"title": "기구학 위키 여덟 편", "path": "wiki/index.html"}, "materials": {"title": "변환 행렬 자료실", "path": "materials/index.html"}, "hbkb": {"title": "HB Robotics Knowledge Base: 용어 기준과 읽기 지도", "path": "hbkb/index.html"}, "nn": {"title": "딥러닝 기초: 직선 하나에서 ResNet-18까지", "path": "nn/index.html"}, "transformer": {"title": "트랜스포머: 토큰에서 로봇의 정책까지", "path": "transformer/index.html"}, "generative": {"title": "생성 모델: 잡음에서 로봇의 움직임까지", "path": "generative/index.html"}, "detgrad": {"title": "행렬식과 그레이디언트 그리고 다변수 함수", "path": "detgrad/index.html"}, "symbols": {"title": "노름, 그리스 문자, 소프트맥스와 시그모이드", "path": "symbols/index.html"}, "linalg": {"title": "벡터 공간에서 노름과 랭크까지", "path": "linalg/index.html"}, "rank": {"title": "랭크는 차원을 세고 노름은 크기를 잰다", "path": "rank/index.html"}, "guide": {"title": "혼자 푸는 사다리", "path": "guide/index.html"}, "trainer": {"title": "꺼내는 순서", "path": "trainer/index.html"}, "notebooks": {"title": "파이썬 실습 노트북: 안내와 날짜별 목록", "path": "notebooks/index.html"}, "notebooks1": {"title": "파이썬 실습 노트북 1: 2026년 9월 7일~17일", "path": "notebooks1/index.html"}, "notebooks2": {"title": "파이썬 실습 노트북 2: 2026년 9월 18일~10월 8일", "path": "notebooks2/index.html"}, "notebooks3": {"title": "파이썬 실습 노트북 3: 2026년 10월 12일~11월 12일", "path": "notebooks3/index.html"}, "notebooks4": {"title": "파이썬 실습 노트북 4: 가변 객체, 자료형과 제어문 실습 문제", "path": "notebooks4/index.html"}, "notebooks5": {"title": "파이썬 실습 노트북 5: 함수 실습 문제", "path": "notebooks5/index.html"}, "solutions": {"title": "사다리 정답 풀이", "path": "solutions/index.html"}, "midterm": {"title": "중간고사 예상문제 풀이 증보", "path": "midterm/index.html"}, "midterm1": {"title": "예상문제 풀이 Ⅰ 파이썬 실행 결과 예측", "path": "midterm1/index.html"}, "midterm2": {"title": "예상문제 풀이 Ⅱ 파이썬 개념", "path": "midterm2/index.html"}, "midterm3": {"title": "예상문제 풀이 Ⅲ 인공지능(딥러닝)", "path": "midterm3/index.html"}, "midterm4": {"title": "예상문제 풀이 Ⅳ 로봇 1~6장", "path": "midterm4/index.html"}, "midterm5": {"title": "예상문제 풀이 Ⅳ 로봇 7~12장", "path": "midterm5/index.html"}, "exercise": {"title": "실습 저장소로 시험 대비: 안내와 장별 지도", "path": "exercise/index.html"}, "exercise1": {"title": "실습 저장소로 시험 대비 1: 1권 1~5장", "path": "exercise1/index.html"}, "exercise2": {"title": "실습 저장소로 시험 대비 2: 1권 6~9장", "path": "exercise2/index.html"}, "exercise3": {"title": "실습 저장소로 시험 대비 3: 1권 10~20장, 2권, 책 밖의 주제", "path": "exercise3/index.html"}, "labcopy": {"title": "강의 코드 실험실 (사본)", "path": "labcopy/index.html"}};
+  var WORDS = {"deep_missing": "이 주소가 가리키는 페이지는 아직 이 사이트에 들어오지 않았습니다. 원래 주소에서 따로 엽니다.", "deep_separate": "이 주소가 가리키는 페이지는 이 사이트 밖에 따로 있습니다. 원래 주소에서 엽니다.", "deep_open": "따로 열기"};
+
+  // Joining: site.json lists the pages that are in the site now. A link to a page that has not joined goes to
+  // its standalone url in a new tab and shows the "new tab" mark; a link to a joined page stays in the site.
+  function applyJoined(joined) {
+    var links = document.querySelectorAll('a[data-site-key]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var key = a.getAttribute('data-site-key');
+      var path = a.getAttribute('data-site-path');
+      var url = a.getAttribute('data-site-url');
+      if (path && joined.indexOf(key) >= 0) {
+        a.setAttribute('href', root + path);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.remove('site-out');
+      } else if (url) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        a.classList.add('site-out');
+      }
+    }
+  }
+  var joinedNow = BUILT_JOINED.slice();
+  var external = nav.hasAttribute('data-site-external');  // a page outside the site has no site.json beside it
+  var ready = (window.fetch && !external ? fetch(root + 'site.json', {cache: 'no-store'})
+    : Promise.reject(new Error('no site.json here')))
+    .then(function (r) { if (!r.ok) throw new Error('site.json ' + r.status); return r.json(); })
+    .then(function (site) {
+      if (site && Array.isArray(site.joined)) { joinedNow = site.joined; applyJoined(joinedNow); }
+      return joinedNow;
+    })
+    .catch(function () { return joinedNow; });  // links stay as built
+
+  // The page list closes on Escape and on a click outside it.
+  var more = nav.querySelector('details.snav-more');
+  if (more) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && more.open) { more.open = false; var s = more.querySelector('summary'); if (s) s.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+  }
+
+  var toTop = nav.querySelector('.snav-top');
+  // The course image sprites are local build outputs. Retain each slide link and its label.
+  function missingImage(image) {
+    const frame = image.closest('.sslide-f, .sdeck .cover');
+    if (!frame) return;
+    const link = frame.closest('.sslide-a');
+    if (link) {
+      image.remove();
+      frame.append(link.title);
+      frame.classList.add('sslide-caption');
+    } else {
+      frame.remove();
+    }
+  }
+  document.querySelectorAll('.sslide-f img, .sdeck .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) missingImage(image);
+    else image.addEventListener('error', () => missingImage(image), {once: true});
+  });
+  function syncTopButton() {
+    var atTop = window.scrollY <= 0;
+    if (toTop.hidden !== atTop) toTop.hidden = atTop;
+  }
+  window.addEventListener('scroll', syncTopButton, {passive: true});
+  window.addEventListener('pageshow', syncTopButton);
+  syncTopButton();
+  toTop.addEventListener('click', function () {
+    nav.querySelector('.snav-home').focus({preventScroll: true});
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reduced ? 'instant' : 'smooth'});
+  });
+
+  // Landing on #anchor (a fresh load, or a link from another page). Two things
+  // carry the reader past the section or short of it:
+  // - The page's CSS scrolls smoothly (scroll-behavior: smooth), so the
+  //   browser's own jump to the section after load is an animation over the
+  //   whole page. A jump made while it runs does not stop it, and it ends past
+  //   the section (seen in the viewer on 2026-12-10: the link from chapter 5 to
+  //   hbkb#m-ch5 ended a screen or two too low). So the page scrolls without
+  //   animation until the landing is over.
+  // - Late layout changes (web fonts, formulas typeset by MathJax, 3D views
+  //   that build themselves) move the section, sometimes by thousands of
+  //   pixels. Whenever the scroll stands still, look where the section is and
+  //   jump to it if it is not in its place.
+  // The landing ends at the reader's first wheel, touch, pointer, mouse or key;
+  // when the address names another section; when the page moves while nothing
+  // in it changed size and the section is not in its place (find in page,
+  // assistive tools, a page script); when the section has stood in its place
+  // for 1.5 s after the load and the page's late changes; or after 15 s.
+  // Back, Forward and a reload keep the place the browser restores.
+  var landing = false;
+  function afterTypeset(tries, done) {
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(done, done);
+      return;
+    }
+    if (tries > 0) setTimeout(function () { afterTypeset(tries - 1, done); }, 200);
+  }
+  function landOn(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var de = document.documentElement, behavior = de.style.scrollBehavior;
+    var t0 = Date.now(), quiet = t0, there = 0, still = 0, jumps = 0;
+    landing = true;
+    de.style.scrollBehavior = 'auto';
+    function end() {
+      if (!landing) return;
+      landing = false;
+      de.style.scrollBehavior = behavior;
+    }
+    var inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+    inputs.forEach(function (t) {
+      window.addEventListener(t, end, {passive: true, capture: true, once: true});
+    });
+    // a late change has happened: look again at the next still frame, and
+    // wait 1.5 s more before ending
+    function changed() { quiet = Date.now(); still = 9; }
+    window.addEventListener('load', changed);
+    var fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(changed, changed);
+    if (fonts && fonts.addEventListener) fonts.addEventListener('loadingdone', changed);
+    if (document.querySelector('script[src*="mathjax"]')) afterTypeset(150, changed);
+    // there, or the page ends (or starts) before the section reaches its place
+    function placed(y) {
+      var q = place(el), bottom = de.scrollHeight - window.innerHeight;
+      return Math.abs(q.off) <= 2 || (q.off > 0 && y >= bottom - 1) ||
+        (q.off < 0 && y <= 0);
+    }
+    // the section's top, the page's height and the window's size: scroll
+    // anchoring moves the page only when one of them changes
+    function sizes() {
+      return [place(el).top, de.scrollHeight, window.innerWidth, window.innerHeight];
+    }
+    function resized(a, b) {
+      return Math.abs(a[0] - b[0]) >= 0.5 || a[1] !== b[1] || a[2] !== b[2] ||
+        a[3] !== b[3];
+    }
+    var lastY = window.pageYOffset, seen = sizes();
+    function step() {
+      if (!landing) return;
+      var now = Date.now();
+      if (now - t0 > 15000 || (location.hash && hashId() !== id)) { end(); return; }
+      var y = window.pageYOffset, s;
+      if (Math.abs(y - lastY) >= 0.5) {
+        // the page moved while nothing changed size, and not to the section: the
+        // reader's or a script's doing (find in page, assistive tools); leave it
+        s = sizes();
+        if (!resized(s, seen) && !placed(y)) { end(); return; }
+        lastY = y; seen = s; still = 0;
+      } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        seen = sizes();
+        if (placed(y)) {
+          if (!there) there = now;
+          var loaded = document.readyState === 'complete';
+          if (loaded && now - there > 1500 && now - quiet > 1500) { end(); return; }
+        } else if (jumps < 12) {
+          jumps++; there = 0; still = 0;
+          el.scrollIntoView();
+          lastY = window.pageYOffset; seen = sizes();
+        } else { end(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function navigationType() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return n ? n.type : '';
+    } catch (e) { return ''; }
+  }
+  var kind = location.hash ? navigationType() : '';
+  if (location.hash && kind !== 'back_forward' && kind !== 'reload') {
+    var landId = hashId();
+    if (landId && !(IS_MAIN && isPageLink(landId))) landOn(landId);
+  }
+
+  // Clicking a link to a section of this page: the smooth scroll aims at where
+  // the section is at the click. What grows on the way (3D views that build
+  // themselves near the screen, formulas typeset late, web fonts) pushes the
+  // section down, and the scroll ends short of it. When the scroll stands still
+  // where it was heading, look where the section is and scroll on to it; keep
+  // watching a little while for late growth. Stop for good when the reader takes
+  // over: a wheel, touch, pointer or key; another address (Back, Forward, a
+  // script); or a scroll that neither the browser nor scroll anchoring explains.
+  var follow = 0;
+  ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { follow++; },
+      {passive: true, capture: true});
+  });
+  function hashId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (err) { return null; }
+  }
+  // the section's distance from where it should stand (its scroll-margin and
+  // the page's scroll-padding), and its top in page coordinates
+  function place(el) {
+    var root = getComputedStyle(document.documentElement);
+    var pad = parseFloat(root.scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    var top = el.getBoundingClientRect().top;
+    return {off: top - margin - pad, top: window.pageYOffset + top};
+  }
+  function followTo(el, id) {
+    var de = document.documentElement, run = ++follow, tries = 0, still = 0;
+    var lastY = -1, settled = 0, until = Date.now() + 20000;
+    var p = place(el), end = de.scrollHeight - window.innerHeight;
+    // the scroll should stop at want; the section's top was then at was
+    var want = Math.max(0, Math.min(end, window.pageYOffset + p.off)), was = p.top;
+    function step() {
+      if (run !== follow || Date.now() > until || hashId() !== id) return;
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) >= 0.5) { lastY = y; still = 0; } else still++;
+      if (still >= 10 && still % 10 === 0) {  // stood still for about ten frames
+        var q = place(el), d = y - want, grown = q.top - was;
+        end = de.scrollHeight - window.innerHeight;
+        // scroll anchoring moves the page by at most what changed above the
+        // section; any other move is the reader's or a script's
+        if (Math.abs(d) > 3 && !(d * grown > 0 && Math.abs(d) <= Math.abs(grown) + 3)) {
+          return;
+        }
+        if (Math.abs(q.off) <= 2 || (q.off > 0 && y >= end - 1)) {
+          // there, or the page ends before the section reaches its place
+          want = y; was = q.top;
+          if (!settled) settled = Date.now();
+          else if (Date.now() - settled > 2500) return;
+        } else if (tries < 6) {
+          tries++; settled = 0; still = 0;
+          want = Math.max(0, Math.min(end, y + q.off)); was = q.top;
+          el.scrollIntoView();
+        } else return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // on the main page #<key> and #<key>/<anchor> open another page of the site
+  function isPageLink(h) {
+    var cut = h.indexOf('/');
+    if (cut < 0) cut = h.indexOf('--');
+    return Object.prototype.hasOwnProperty.call(PAGES, cut < 0 ? h : h.slice(0, cut));
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch (err) { return; }
+    if (!id || (IS_MAIN && isPageLink(id))) return;
+    var el = document.getElementById(id);
+    if (el) followTo(el, id);
+  });
+
+  if (!IS_MAIN) return;
+
+  // Deep links: #<key> or #<key>/<anchor> opens that page (and section) of the site.
+  function parse() {
+    var h = location.hash ? location.hash.slice(1) : '';
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    // #<key>/<anchor>; #<key>--<anchor> is accepted too, in case a viewer passes on only plain anchors.
+    var cut = h.indexOf('/'), sep = 1;
+    if (cut < 0) { cut = h.indexOf('--'); sep = 2; }
+    var key = cut < 0 ? h : h.slice(0, cut);
+    var anchor = cut < 0 ? '' : h.slice(cut + sep);
+    if (!Object.prototype.hasOwnProperty.call(PAGES, key)) return null;  // an ordinary anchor on this page
+    return {key: key, anchor: anchor};
+  }
+  function show(target) {
+    var page = PAGES[target.key];
+    if (target.key === "index") {
+      var el = target.anchor && document.getElementById(target.anchor);
+      if (el) el.scrollIntoView();
+      return;
+    }
+    if (page.path && joinedNow.indexOf(target.key) >= 0) {
+      location.replace(root + page.path + (target.anchor ? '#' + encodeURIComponent(target.anchor) : ''));
+      return;
+    }
+    var item = document.getElementById('site-page-' + target.key);
+    var box = document.getElementById('site-deep');
+    var list = document.getElementById('site-pages');
+    if (!list) return;
+    var disclosure = list.querySelector('details.index-fold');
+    if (disclosure) disclosure.open = true;
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'site-deep';
+      box.className = 'spages-deep';
+      var inner = list.querySelector('.spages-in') || list;
+      inner.insertBefore(box, inner.querySelector('.spages-groups'));
+    }
+    box.textContent = (page.path ? WORDS.deep_missing : WORDS.deep_separate) + ' ';
+    var a = document.createElement('a');
+    // A page that lives only in the site has the site's deep link as its url; its anchors follow a slash.
+    a.href = page.url + (target.anchor ? (page.url.indexOf('#') >= 0 ? '/' : '#') + encodeURIComponent(target.anchor) : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = page.title + ' ' + WORDS.deep_open;
+    box.appendChild(a);
+    var marked = list.querySelectorAll('.spages-hit');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('spages-hit');
+    if (item) item.classList.add('spages-hit');
+    list.scrollIntoView();
+  }
+  function route() {
+    var target = parse();
+    if (!target) return;
+    var page = PAGES[target.key];
+    // A page already joined at build time opens at once; otherwise wait for site.json (or its failure).
+    if (page.path && joinedNow.indexOf(target.key) >= 0) { show(target); return; }
+    ready.then(function () { show(target); });
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+
+/*site-preview*/
+(function(){
+  'use strict';
+  // Hover previews (site/preview.py): load the module when a pointer first moves over a link or a picture, or a link
+  // first gets the keyboard focus. Nothing on a device without hover, nothing for touch, nothing from a file. The bar
+  // and the lists of contents (nav) load nothing: their links have no previews.
+  try { if (location.protocol === 'file:' || !window.matchMedia || matchMedia('(any-hover: none)').matches) return; }
+  catch (e) { return; }
+  var nav = document.getElementById('site-nav');
+  if (!nav || nav.hasAttribute('data-site-external')) return;
+  var cfg = {"here":"decks/team11","folders":["","ch1","ch10","ch11","ch12","ch13","ch14","ch15","ch16","ch17","ch18","ch19","ch2","ch20","ch4","ch5","ch6","ch7","ch8","ch9","cone","day2","depth","detgrad","dwa","exercise","exercise1","exercise2","exercise3","generative","glossary","hbkb","labcopy","linalg","materials","midterm","midterm1","midterm2","midterm3","midterm4","midterm5","nn","notebooks","notebooks1","notebooks2","notebooks3","notebooks4","notebooks5","rank","solutions","symbols","team","trainer","transformer","wiki"],"folder":null,"deck":"team11","v":1};
+  cfg.root = nav.getAttribute('data-site-root') || '';
+  var pending = null, loading = false;
+  function wanted(t) {
+    return t && t.nodeType === 1 && t.closest && t.closest('a[href],img') && !t.closest('nav,[data-no-preview]');
+  }
+  function note(e) {
+    if (e.type === 'pointermove') {
+      if (e.buttons || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+    } else {
+      try { if (!e.target.matches(':focus-visible')) return; } catch (x) { return; }
+    }
+    if (!wanted(e.target)) return;
+    pending = {type: e.type, target: e.target, x: e.clientX, y: e.clientY, t: Date.now()};
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = cfg.root + 'preview.js';
+    s.async = true;
+    s.onload = function () {
+      off();
+      if (window.SitePreview) window.SitePreview.boot(cfg, pending);
+    };
+    s.onerror = off;
+    document.head.appendChild(s);
+  }
+  // A pointer that leaves says nothing about a focus: a Tab can scroll the page under a still pointer.
+  function gone(e) {
+    if (!pending) return;
+    var leave = pending.type === 'focusin' ? 'focusout' : 'pointerout';
+    if (e.type === 'pointerdown' || (e.type === leave && !pending.target.contains(e.relatedTarget))) pending = null;
+  }
+  function off() {
+    document.removeEventListener('pointermove', note, true);
+    document.removeEventListener('focusin', note, true);
+    document.removeEventListener('pointerout', gone, true);
+    document.removeEventListener('focusout', gone, true);
+    document.removeEventListener('pointerdown', gone, true);
+  }
+  document.addEventListener('pointermove', note, {capture: true, passive: true});
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerout', gone, true);
+  document.addEventListener('focusout', gone, true);
+  document.addEventListener('pointerdown', gone, true);
+})();
+</script>
+</body></html>
